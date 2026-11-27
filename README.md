@@ -47,3 +47,10 @@ skills in `.agents/skills/` (UI rules in
 agent setup comes from [Android Agent Kit](https://github.com/raghavsatyadev/Android-Agent-Kit).
 
 Tooling: Android Studio Otter | 2025.2.1 Canary 1.
+
+## Support
+
+Free to use. If it helps you, [pay by UPI (India)](https://raghavsatyadev.github.io/donate/) or scan:
+<!-- Add when the profile is live: [GitHub Sponsors](https://github.com/sponsors/raghavsatyadev) -->
+
+<img src="https://raghavsatyadev.github.io/donate/upi-qr.png" width="180" alt="UPI QR code for satyadev@goaxb">
