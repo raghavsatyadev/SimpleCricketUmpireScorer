@@ -117,5 +117,5 @@ memory/
 /.agents/
 /.claude/
 /.gemini/
-/tmp/agents-replaced/
+/tmp/
 # <<< agent-workflow project kit <<<
