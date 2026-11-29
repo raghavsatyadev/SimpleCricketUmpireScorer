@@ -2,9 +2,9 @@
 
 # 🏏 SCUS — Simple Cricket Umpire Scorer
 
-**Tap once per ball, run, or wicket to score a local cricket match — live overs, run rates, chase targets, and match history on Android, desktop, and iOS.**
+**Tap once per ball, run, or wicket to score a local cricket match — live overs, run rates, chase targets, and match history on Android and iOS.**
 
-[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Desktop%20%7C%20iOS-0f766e?style=flat-square)](#for-developers)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS-0f766e?style=flat-square)](#for-developers)
 [![UI](https://img.shields.io/badge/UI-Material%203%20Expressive-7c3aed?style=flat-square)](#what-it-does)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 
@@ -37,11 +37,10 @@
 ```bash
 ./gradlew :androidCMP:assembleDebug        # Android debug APK
 ./gradlew :androidCMP:assembleRelease      # Android release APK (requires signing config)
-./gradlew :desktopCMP:run                  # Desktop app
 bash scripts/ci-local.sh                   # ktfmt + compile check
 ```
 
-Modules: `composeApp` (shared Compose Multiplatform UI & scoring logic), `androidCMP`, `desktopCMP`, and `iosApp`. Coding agents start at [AGENTS.md](AGENTS.md).
+Modules: `composeApp` (shared Compose Multiplatform UI & scoring logic), `androidCMP`, and `iosApp`. Coding agents start at [AGENTS.md](AGENTS.md).
 
 </details>
 

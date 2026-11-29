@@ -20,8 +20,6 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
   }
 
-  jvm("desktop")
-
   listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
     iosTarget.binaries.framework {
       baseName = "SCUSLib"
@@ -53,7 +51,6 @@ kotlin {
 dependencies {
   androidRuntimeClasspath(libs.compose.ui.tooling)
   add("kspAndroid", libs.room3.compiler.mp)
-  add("kspDesktop", libs.room3.compiler.mp)
   add("kspIosSimulatorArm64", libs.room3.compiler.mp)
   add("kspIosArm64", libs.room3.compiler.mp)
 }

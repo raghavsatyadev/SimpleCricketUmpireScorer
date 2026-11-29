@@ -29,4 +29,4 @@ rootProject.buildFileName = "project.gradle.kts"
 
 rootProject.name = "SCUS"
 
-include(":composeApp", ":androidCMP", ":desktopCMP")
+include(":composeApp", ":androidCMP")
