@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
@@ -51,7 +52,7 @@ fun StaggeredEntrance(
   modifier: Modifier = Modifier,
   content: @Composable () -> Unit,
 ) {
-  val animate = play && animationsEnabled()
+  val animate = play && animationsEnabled() && !LocalInspectionMode.current
   val progress = remember { Animatable(if (animate) 0f else 1f) }
   LaunchedEffect(Unit) {
     if (progress.value < 1f) {

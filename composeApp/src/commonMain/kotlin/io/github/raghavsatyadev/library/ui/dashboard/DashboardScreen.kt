@@ -55,18 +55,15 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
-import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
-import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.StaggeredEntrance
 import io.github.raghavsatyadev.library.support.components.ThemeModeButton
 import io.github.raghavsatyadev.library.support.components.sharedContainer
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.components.staggerDelayMillis
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
-import io.github.raghavsatyadev.library.support.theme.AppTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -94,7 +91,7 @@ fun DashboardScreen(
   // Null until the database answers, so the empty state never flashes before the list.
   val matchRecords by viewModel.matchRecordsFlow.collectAsStateWithLifecycle(initialValue = null)
 
-  DashboardUI(
+  DashboardContent(
     matchRecords = matchRecords ?: emptyList(),
     loaded = matchRecords != null,
     onAddMatchClick = onAddMatchClick,
@@ -105,18 +102,20 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun DashboardUI(
+fun DashboardContent(
   matchRecords: List<MatchRecord>,
   loaded: Boolean = true,
   onAddMatchClick: () -> Unit,
   onMatchClick: (MatchRecord) -> Unit,
   onCopyMatchRecord: (MatchRecord) -> Unit,
   onDeleteMatchRecord: (MatchRecord) -> Unit,
+  modifier: Modifier = Modifier,
+  initialPendingDelete: MatchRecord? = null,
 ) {
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
   val listState = rememberLazyListState()
   val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-  var pendingDelete by remember { mutableStateOf<MatchRecord?>(null) }
+  var pendingDelete by remember(initialPendingDelete) { mutableStateOf(initialPendingDelete) }
   pendingDelete?.let { record ->
     DeleteMatchDialog(
       onConfirm = {
@@ -128,7 +127,8 @@ private fun DashboardUI(
   }
   Scaffold(
     modifier =
-      Modifier.windowInsetsPadding(WindowInsets.systemBars)
+      modifier
+        .windowInsetsPadding(WindowInsets.systemBars)
         .nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       AppToolBar(
@@ -317,19 +317,4 @@ private fun DeleteMatchDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
       }
     },
   )
-}
-
-@LightRealDevicePreview
-@DarkRealDevicePreview
-@Composable
-fun DashboardScreenPreview() {
-  AppTheme {
-    DashboardUI(
-      matchRecords = getSampleRecords(),
-      onAddMatchClick = {},
-      onMatchClick = {},
-      onCopyMatchRecord = {},
-      onDeleteMatchRecord = {},
-    )
-  }
 }

@@ -14,18 +14,33 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.navigation.AppNavHost
 import io.github.raghavsatyadev.library.support.navigation.AppRoutes
+import io.github.raghavsatyadev.library.support.theme.AppTheme
+import io.github.raghavsatyadev.library.ui.dashboard.DashboardContent
+import io.github.raghavsatyadev.library.ui.dashboard.sampleDashboardRecords
 import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
+  val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+
+  MainScreenContent(isLoading = isLoading) { AppNavHost(AppRoutes.Dashboard) }
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
+fun MainScreenContent(
+  isLoading: Boolean,
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
+) {
   val motion = MaterialTheme.motionScheme
-  val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
-  Box(modifier = Modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.surface)) {
-    AppNavHost(AppRoutes.Dashboard)
+  Box(modifier = modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.surface)) {
+    content()
 
     AnimatedVisibility(
       visible = isLoading,
@@ -39,6 +54,74 @@ fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
       ) {
         ContainedLoadingIndicator()
       }
+    }
+  }
+}
+
+@LightRealDevicePreview
+@Composable
+private fun MainScreenIdleLightPreview() {
+  AppTheme(darkTheme = false) {
+    MainScreenContent(isLoading = false) {
+      DashboardContent(
+        matchRecords = sampleDashboardRecords(),
+        loaded = true,
+        onAddMatchClick = {},
+        onMatchClick = {},
+        onCopyMatchRecord = {},
+        onDeleteMatchRecord = {},
+      )
+    }
+  }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun MainScreenIdleDarkPreview() {
+  AppTheme(darkTheme = true) {
+    MainScreenContent(isLoading = false) {
+      DashboardContent(
+        matchRecords = sampleDashboardRecords(),
+        loaded = true,
+        onAddMatchClick = {},
+        onMatchClick = {},
+        onCopyMatchRecord = {},
+        onDeleteMatchRecord = {},
+      )
+    }
+  }
+}
+
+@LightRealDevicePreview
+@Composable
+private fun MainScreenLoadingLightPreview() {
+  AppTheme(darkTheme = false) {
+    MainScreenContent(isLoading = true) {
+      DashboardContent(
+        matchRecords = sampleDashboardRecords(),
+        loaded = true,
+        onAddMatchClick = {},
+        onMatchClick = {},
+        onCopyMatchRecord = {},
+        onDeleteMatchRecord = {},
+      )
+    }
+  }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun MainScreenLoadingDarkPreview() {
+  AppTheme(darkTheme = true) {
+    MainScreenContent(isLoading = true) {
+      DashboardContent(
+        matchRecords = sampleDashboardRecords(),
+        loaded = true,
+        onAddMatchClick = {},
+        onMatchClick = {},
+        onCopyMatchRecord = {},
+        onDeleteMatchRecord = {},
+      )
     }
   }
 }

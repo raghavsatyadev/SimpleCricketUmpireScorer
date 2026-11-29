@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
-import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.StatusPill
 import io.github.raghavsatyadev.library.support.components.StatusTone
@@ -73,9 +72,7 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.getMatchTimings
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.toBasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
-import io.github.raghavsatyadev.library.support.models.db.match_record.TeamDetail
 import io.github.raghavsatyadev.library.support.theme.AppMotion
-import io.github.raghavsatyadev.library.support.theme.AppTheme
 import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -108,12 +105,12 @@ fun MatchCompleteScreen(
   val team1Details = remember(matchRecord) { matchRecord?.toBasicMatchUIDetails(true) }
   val team2Details = remember(matchRecord) { matchRecord?.toBasicMatchUIDetails(false) }
 
-  MatchCompleteUI(
-    onBack,
-    matchRecord,
-    team1Details,
-    team2Details,
-    Modifier.sharedMatchContainer(matchId, fullScreen = true),
+  MatchCompleteContent(
+    matchRecord = matchRecord,
+    team1Details = team1Details,
+    team2Details = team2Details,
+    onBack = onBack,
+    modifier = Modifier.sharedMatchContainer(matchId, fullScreen = true),
   )
 }
 
@@ -136,18 +133,21 @@ private fun <T> AnimatedContentTransitionScope<T>.dataSwap(
     SizeTransform(clip = false)
 
 @Composable
-private fun MatchCompleteUI(
-  onBack: () -> Unit,
+fun MatchCompleteContent(
   matchRecord: MatchRecord?,
   team1Details: BasicMatchUIDetails?,
   team2Details: BasicMatchUIDetails?,
+  onBack: () -> Unit = {},
   modifier: Modifier = Modifier,
+  initialShowTeam1: Boolean? = null,
 ) {
   val motion = MaterialTheme.motionScheme
   var showTeam1 by
-    remember(matchRecord) {
+    remember(matchRecord, initialShowTeam1) {
       mutableStateOf(
-        matchRecord?.status == MatchStatus.TEAM_1_WON || matchRecord?.status == MatchStatus.DRAW
+        initialShowTeam1
+          ?: (matchRecord?.status == MatchStatus.TEAM_1_WON ||
+            matchRecord?.status == MatchStatus.DRAW)
       )
     }
   val details: BasicMatchUIDetails? = if (showTeam1) team1Details else team2Details
@@ -427,28 +427,4 @@ private fun TeamToggleLabel(name: String?, fallback: String, modifier: Modifier 
     overflow = TextOverflow.Ellipsis,
     modifier = modifier,
   )
-}
-
-@DarkRealDevicePreview
-@Composable
-private fun MatchCompleteUIPreview() {
-  val sampleMatchRecord =
-    MatchRecord(
-      matchRecordId = "sample_id",
-      startDateTime = 0L,
-      endDateTime = 0L,
-      team1Detail = TeamDetail(teamName = "Team 1", runs = 150, wickets = 5, balls = 120),
-      team2Detail = TeamDetail(teamName = "Team 2", runs = 145, wickets = 8, balls = 120),
-      ballsPerInning = 120,
-      didTeam1WonToss = true,
-      isTeam1BattingFirst = true,
-      isFirstInningComplete = true,
-      rrrAtSecondInningStart = "7.5",
-      status = MatchStatus.TEAM_2_WON,
-      matchAdminID = "admin_id",
-    )
-  val team1Details = sampleMatchRecord.toBasicMatchUIDetails(true)
-  val team2Details = sampleMatchRecord.toBasicMatchUIDetails(false)
-
-  AppTheme { MatchCompleteUI(onBack = {}, sampleMatchRecord, team1Details, team2Details) }
 }
