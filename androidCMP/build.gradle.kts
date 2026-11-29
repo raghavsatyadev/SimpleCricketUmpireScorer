@@ -33,7 +33,7 @@ android {
     }
   }
   namespace = libs.versions.nameSpace.get()
-  compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 1 } }
+  compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 2 } }
   buildToolsVersion = libs.versions.buildTools.get()
 
   defaultConfig {
