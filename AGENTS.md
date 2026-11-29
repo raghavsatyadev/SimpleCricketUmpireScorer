@@ -11,7 +11,7 @@ base branch `master`. Values also live in `agent-kit.env`.
 
 - Do only what the task asks: no unrequested features, tests, files, docs or refactors.
 - Ask only when blocked, or before an action that needs approval (push, PR).
-- Before "done", run the check for the change (android-build.md); if none can run, say why.
+- Before "done", run the check for the change (build-and-format.md); if none can run, say why.
 - When done and checked, stop. Report in five lines or fewer, in ASD-STE100 Simplified Technical English.
 - Claude Code: medium effort for scoped edits; high for native or architecture work. A second
   agent only for a review the user asked for.
@@ -26,13 +26,11 @@ base branch `master`. Values also live in `agent-kit.env`.
 | Rule | Read it when |
 | --- | --- |
 | [project.md](.agents/rules/project.md) | *always* — this app's overrides of the shared rules and skills (theme, build, git, device notes); wins over them |
-| [android-build.md](.agents/rules/android-build.md) | before calling any task done — the code must compile |
-| [format.md](.agents/rules/format.md) | touching any Kotlin — ktfmt Google style is mandatory |
+| [build-and-format.md](.agents/rules/build-and-format.md) | *always* — ktfmt Google style + code must compile before done |
 | [artemis-mobile-testing.md](.agents/rules/artemis-mobile-testing.md) | *on demand* — using ARTEMIS MCP tools |
 | [branch-pr-policy.md](.agents/rules/branch-pr-policy.md) | *always* — see the summary below |
 | [parallel-agents.md](.agents/rules/parallel-agents.md) | the user asks for agents in parallel worktrees — pin the base commit, cap Gradle memory, clean up after |
 | [migration.md](.agents/rules/migration.md) | *always* — moving code to CMP; never edit `app` or `support` |
-| [compose-previews.md](.agents/rules/compose-previews.md) | *on demand* — rendering a `@Preview` to an image with `android studio render-compose-preview` |
 
 ## Skills — `.agents/skills/`
 
