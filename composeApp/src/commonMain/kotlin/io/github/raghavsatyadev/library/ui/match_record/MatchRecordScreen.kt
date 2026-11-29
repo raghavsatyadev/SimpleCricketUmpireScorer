@@ -46,11 +46,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CelebrationKind
 import io.github.raghavsatyadev.library.support.components.CelebrationOverlay
+import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.firstInningSampleDetails
+import io.github.raghavsatyadev.library.support.components.secondInningChaseSampleDetails
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isMatchCompleted
 import io.github.raghavsatyadev.library.support.theme.AppMotion
+import io.github.raghavsatyadev.library.support.theme.AppTheme
 import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
@@ -312,6 +317,38 @@ fun MatchRecordContent(
         modifier = Modifier.fillMaxSize(),
       )
     }
+  }
+}
+
+@LightRealDevicePreview
+@Composable
+private fun MatchRecordFirstInningLightPreview() {
+  AppTheme(darkTheme = false) { MatchRecordContent(record = firstInningSampleDetails) }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun MatchRecordFirstInningDarkPreview() {
+  AppTheme(darkTheme = true) { MatchRecordContent(record = firstInningSampleDetails) }
+}
+
+@LightRealDevicePreview
+@Composable
+private fun MatchRecordChaseLightPreview() {
+  AppTheme(darkTheme = false) { MatchRecordContent(record = secondInningChaseSampleDetails) }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun MatchRecordChaseDarkPreview() {
+  AppTheme(darkTheme = true) { MatchRecordContent(record = secondInningChaseSampleDetails) }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun MatchRecordResetDialogDarkPreview() {
+  AppTheme(darkTheme = true) {
+    MatchRecordContent(record = secondInningChaseSampleDetails, showResetDialog = true)
   }
 }
 

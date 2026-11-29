@@ -55,15 +55,19 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
+import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
+import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.StaggeredEntrance
 import io.github.raghavsatyadev.library.support.components.ThemeModeButton
+import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
 import io.github.raghavsatyadev.library.support.components.sharedContainer
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.components.staggerDelayMillis
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
+import io.github.raghavsatyadev.library.support.theme.AppTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -195,6 +199,83 @@ fun DashboardContent(
       //       .animateContentSize()
       // )
     }
+  }
+}
+
+@LightRealDevicePreview
+@Composable
+private fun DashboardPopulatedLightPreview() {
+  AppTheme(darkTheme = false) {
+    DashboardContent(
+      matchRecords = sampleDashboardRecords(),
+      loaded = true,
+      onAddMatchClick = {},
+      onMatchClick = {},
+      onCopyMatchRecord = {},
+      onDeleteMatchRecord = {},
+    )
+  }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun DashboardPopulatedDarkPreview() {
+  AppTheme(darkTheme = true) {
+    DashboardContent(
+      matchRecords = sampleDashboardRecords(),
+      loaded = true,
+      onAddMatchClick = {},
+      onMatchClick = {},
+      onCopyMatchRecord = {},
+      onDeleteMatchRecord = {},
+    )
+  }
+}
+
+@LightRealDevicePreview
+@Composable
+private fun DashboardEmptyLightPreview() {
+  AppTheme(darkTheme = false) {
+    DashboardContent(
+      matchRecords = emptyList(),
+      loaded = true,
+      onAddMatchClick = {},
+      onMatchClick = {},
+      onCopyMatchRecord = {},
+      onDeleteMatchRecord = {},
+    )
+  }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun DashboardEmptyDarkPreview() {
+  AppTheme(darkTheme = true) {
+    DashboardContent(
+      matchRecords = emptyList(),
+      loaded = true,
+      onAddMatchClick = {},
+      onMatchClick = {},
+      onCopyMatchRecord = {},
+      onDeleteMatchRecord = {},
+    )
+  }
+}
+
+@DarkRealDevicePreview
+@Composable
+private fun DashboardDeleteDialogDarkPreview() {
+  val records = sampleDashboardRecords()
+  AppTheme(darkTheme = true) {
+    DashboardContent(
+      matchRecords = records,
+      loaded = true,
+      onAddMatchClick = {},
+      onMatchClick = {},
+      onCopyMatchRecord = {},
+      onDeleteMatchRecord = {},
+      initialPendingDelete = records.first(),
+    )
   }
 }
 

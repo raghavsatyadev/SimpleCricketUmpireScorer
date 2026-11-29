@@ -16,11 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
 import io.github.raghavsatyadev.library.support.navigation.AppNavHost
 import io.github.raghavsatyadev.library.support.navigation.AppRoutes
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import io.github.raghavsatyadev.library.ui.dashboard.DashboardContent
-import io.github.raghavsatyadev.library.ui.dashboard.sampleDashboardRecords
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
