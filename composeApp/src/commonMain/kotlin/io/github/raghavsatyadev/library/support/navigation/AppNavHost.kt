@@ -1,10 +1,7 @@
 package io.github.raghavsatyadev.library.support.navigation
 
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -108,25 +105,17 @@ fun AppNavHost(vararg elements: AppRoutes) {
       LocalPredictiveBackInProgress provides inPredictiveBack,
       LocalBackStack provides backStack,
     ) {
+      fun popTransform(from: Scene<NavKey>): ContentTransform =
+        if (from.grows()) fadeThrough else quickFade
       NavDisplay(
         sceneState = sceneState,
         navigationEventState = navigationEventState,
         transitionSpec = { if (targetState.grows()) fadeThrough else quickFade },
-        popTransitionSpec = { if (initialState.grows()) fadeThrough else quickFade },
-        predictivePopTransitionSpec = { predictivePopTransition(animate = animate) },
+        popTransitionSpec = { popTransform(initialState) },
+        predictivePopTransitionSpec = { popTransform(initialState) },
       )
     }
   }
-}
-
-/**
- * Predictive back: exact linear reverse of the fade transition, scrubbed (`0f..1f`) by NavDisplay
- * with the swipe progress.
- */
-private fun predictivePopTransition(animate: Boolean): ContentTransform {
-  if (!animate) return EnterTransition.None togetherWith ExitTransition.None
-  val linearFloat = tween<Float>(PREDICTIVE_BACK_MILLIS, easing = LinearEasing)
-  return fadeIn(linearFloat) togetherWith fadeOut(linearFloat)
 }
 
 /** How long the list stays behind a growing card: about as long as the transform takes. */
@@ -137,5 +126,3 @@ private const val HOLD_FADE_MILLIS = 120
 private const val QUICK_FADE_IN_MILLIS = 150
 
 private const val QUICK_FADE_OUT_MILLIS = 90
-
-private const val PREDICTIVE_BACK_MILLIS = 300
