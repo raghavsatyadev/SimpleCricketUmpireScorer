@@ -1,0 +1,38 @@
+name: Release
+
+# On a version tag (v*): builds every download and opens a draft GitHub release with them.
+# Write the notes and publish it by hand. The Play Store .aab is built locally.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    uses: ./.github/workflows/android-apk.yml
+    secrets: inherit
+
+  publish:
+    needs: [android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download builds
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+
+      - name: Name the files
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          mkdir out
+          cp "$(ls artifacts/apk/*.apk | head -1)" "out/SCUS-$ver.apk"
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -l out
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --generate-notes --title "SCUS $GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"
