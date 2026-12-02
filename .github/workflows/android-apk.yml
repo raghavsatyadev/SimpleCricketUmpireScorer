@@ -11,8 +11,6 @@ on:
         required: true
       ANDROID_SECRET_PROPERTIES:
         required: true
-  push:
-    branches: ['ci/release-workflows']
 
 jobs:
   apk:
