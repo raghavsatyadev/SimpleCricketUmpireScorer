@@ -5,7 +5,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-    branches: ['ci/release-workflows']
 
 permissions:
   contents: write
@@ -32,12 +31,6 @@ jobs:
           cp "$(find artifacts/apk -name "*.apk" | head -1)" "out/SCUS-$ver.apk"
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
-
-      - name: Upload the named files (test run)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: release-out
-          path: out/*
 
       - name: Draft the release
         if: github.ref_type == 'tag'
