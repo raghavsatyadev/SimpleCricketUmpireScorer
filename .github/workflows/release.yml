@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           ver="${GITHUB_REF_NAME#v}"; [ "$GITHUB_REF_TYPE" = tag ] || ver=0.0.0-test
           mkdir out
-          cp "$(ls artifacts/apk/*.apk | head -1)" "out/SCUS-$ver.apk"
+          cp "$(find artifacts/apk -name "*.apk" | head -1)" "out/SCUS-$ver.apk"
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
 
