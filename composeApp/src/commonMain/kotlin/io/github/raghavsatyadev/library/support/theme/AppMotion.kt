@@ -71,7 +71,7 @@ object AppMotion {
   val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
   private const val SCRUB_DURATION_MILLIS = 350
-  private const val SCREEN_TRANSFORM_STIFFNESS = 380f
+  private const val SCREEN_TRANSFORM_STIFFNESS = 700f
   private const val DRIFT_PERIOD_MILLIS = 60_000
 }
 

@@ -128,7 +128,11 @@ fun Modifier.sharedContainer(
         enter = enter,
         exit = exit,
         boundsTransform = BoundsTransform { _, _ -> spec },
-        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+        resizeMode =
+          SharedTransitionScope.ResizeMode.scaleToBounds(
+            ContentScale.FillWidth,
+            Alignment.TopCenter,
+          ),
         clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(animatedCorner)),
       )
       // Each side keeps its own final layout (no reflow) and the moving bounds clip it. Unlike a
@@ -154,8 +158,8 @@ private fun rememberSuppressSharedForPredictiveBack(visibility: AnimatedVisibili
 }
 
 /** How long the closing screen holds before it fades, and how long the fade takes. */
-private const val LATE_FADE_DELAY_MILLIS = 200
-private const val LATE_FADE_MILLIS = 120
+private const val LATE_FADE_DELAY_MILLIS = 120
+private const val LATE_FADE_MILLIS = 90
 
 /**
  * A piece of content, such as a score, that moves from where it sits on one screen to where it sits

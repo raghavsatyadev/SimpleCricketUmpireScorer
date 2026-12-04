@@ -22,6 +22,7 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.raghavsatyadev.library.support.components.LocalPredictiveBackInProgress
@@ -97,8 +98,10 @@ fun AppNavHost(vararg elements: AppRoutes) {
       )
     val navigationEventState = rememberNavigationEventState(sceneState)
     NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = onBack)
+    val transitionState = navigationEventState.transitionState
     val inPredictiveBack =
-      navigationEventState.transitionState is NavigationEventTransitionState.InProgress
+      transitionState is NavigationEventTransitionState.InProgress &&
+        transitionState.latestEvent.swipeEdge != NavigationEvent.EDGE_NONE
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides this,
@@ -119,9 +122,9 @@ fun AppNavHost(vararg elements: AppRoutes) {
 }
 
 /** How long the list stays behind a growing card: about as long as the transform takes. */
-private const val HOLD_MILLIS = 380
+private const val HOLD_MILLIS = 180
 
-private const val HOLD_FADE_MILLIS = 120
+private const val HOLD_FADE_MILLIS = 80
 
 private const val QUICK_FADE_IN_MILLIS = 150
 
