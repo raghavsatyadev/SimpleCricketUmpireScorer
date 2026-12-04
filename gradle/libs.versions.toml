@@ -61,6 +61,7 @@ serialization = "1.13.0"
 sonarqube = "7.6.0.18749"
 splashscreen = "1.2.0"
 stability-analyzer = "0.15.0"
+hotswan = "2.4.0"
 startup = "1.2.0"
 work-manager = "2.12.0"
 
@@ -176,6 +177,7 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }
 room3 = { id = "androidx.room3", version.ref = "room3" }
 stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", version.ref = "stability-analyzer" }
+hotswan-compiler = { id = "com.github.skydoves.compose.hotswan.compiler", version.ref = "hotswan" }
 
 [bundles]
 kotlin = [

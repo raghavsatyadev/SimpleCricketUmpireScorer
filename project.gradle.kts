@@ -18,6 +18,7 @@ plugins {
   alias(libs.plugins.compose.compiler) apply false
 
   alias(libs.plugins.stability.analyzer) apply false
+  alias(libs.plugins.hotswan.compiler) apply false
 
   alias(libs.plugins.room3) apply false
 
