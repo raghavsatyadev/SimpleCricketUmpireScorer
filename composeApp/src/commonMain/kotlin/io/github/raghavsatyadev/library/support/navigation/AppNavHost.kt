@@ -22,8 +22,6 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
-import androidx.navigationevent.NavigationEventTransitionState
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.raghavsatyadev.library.support.components.LocalPredictiveBackInProgress
 import io.github.raghavsatyadev.library.support.components.LocalSharedTransitionScope
@@ -96,23 +94,20 @@ fun AppNavHost(vararg elements: AppRoutes) {
         sharedTransitionScope = this,
         onBack = onBack,
       )
-    val navigationEventState = rememberNavigationEventState(sceneState)
-    NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = onBack)
-    val transitionState = navigationEventState.transitionState
-    val inPredictiveBack =
-      transitionState is NavigationEventTransitionState.InProgress &&
-        transitionState.latestEvent.swipeEdge != NavigationEvent.EDGE_NONE
+    val backEventState = rememberNavigationEventState(sceneState)
+    val idleNavEventState = rememberNavigationEventState(sceneState)
+    NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides this,
-      LocalPredictiveBackInProgress provides inPredictiveBack,
+      LocalPredictiveBackInProgress provides false,
       LocalBackStack provides backStack,
     ) {
       fun popTransform(from: Scene<NavKey>): ContentTransform =
         if (from.grows()) fadeThrough else quickFade
       NavDisplay(
         sceneState = sceneState,
-        navigationEventState = navigationEventState,
+        navigationEventState = idleNavEventState,
         transitionSpec = { if (targetState.grows()) fadeThrough else quickFade },
         popTransitionSpec = { popTransform(initialState) },
         predictivePopTransitionSpec = { popTransform(initialState) },
