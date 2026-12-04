@@ -7,23 +7,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +69,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.celebrate_runs
 import scus.composeapp.generated.resources.celebrate_wicket
+import scus.composeapp.generated.resources.end_inning
+import scus.composeapp.generated.resources.end_match
 import scus.composeapp.generated.resources.ic_refresh
 import scus.composeapp.generated.resources.match_record_title
 import scus.composeapp.generated.resources.reset_match
@@ -222,12 +229,36 @@ fun MatchRecordContent(
       AppToolBar(
         title = title,
         onNavigateBack = onBack,
+        centerTitle = false,
         actions = {
           IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
             Icon(
               painter = painterResource(Res.drawable.ic_refresh),
               contentDescription = stringResource(Res.string.reset_match),
             )
+          }
+          if (record != null) {
+            FilledTonalButton(
+              shapes = ButtonDefaults.shapes(),
+              onClick = if (record.isFirstInningComplete) onEndMatch else onEndInning,
+              colors =
+                ButtonDefaults.filledTonalButtonColors(
+                  containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                  contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+              modifier = Modifier.padding(end = 8.dp),
+            ) {
+              Text(
+                text =
+                  if (record.isFirstInningComplete) {
+                    stringResource(Res.string.end_match)
+                  } else {
+                    stringResource(Res.string.end_inning)
+                  },
+                style = MaterialTheme.typography.labelLarge,
+              )
+            }
           }
         },
       )
@@ -247,16 +278,21 @@ fun MatchRecordContent(
       return@Scaffold
     }
     Box(
-      modifier = Modifier.fillMaxSize().onGloballyPositioned { overlayOrigin = it.positionInRoot() }
+      modifier =
+        Modifier.fillMaxSize().onGloballyPositioned { overlayOrigin = it.positionInRoot() },
+      contentAlignment = Alignment.TopCenter,
     ) {
       Column(
         modifier =
-          Modifier.fillMaxSize().padding(padding).padding(16.dp).graphicsLayer {
-            alpha = contentAlpha.value
-          }
+          Modifier.fillMaxSize()
+            .widthIn(max = 640.dp)
+            .padding(padding)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .graphicsLayer { alpha = contentAlpha.value }
       ) {
-        // The match details take what is left above the score and scroll only when they do not fit
-        // (a short screen, a large font); the score and the scoring buttons never scroll away.
+        // The match header, hero scoreboard, and Bento rate pills share the upper space evenly so
+        // the live score and overs own the focal center without dead top whitespace; scoring
+        // controls stay pinned at the bottom.
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
           Column(
             modifier =
@@ -264,29 +300,26 @@ fun MatchRecordContent(
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight),
             horizontalAlignment = Alignment.CenterHorizontally,
-            // The header at the top, the rates just above the score.
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.SpaceEvenly,
           ) {
             MatchHeader(record = record, matchId = matchId, modifier = Modifier.fillMaxWidth())
+            MatchScore(
+              record = record,
+              matchId = matchId,
+              lastWasUndo = lastWasUndo,
+              slide = slide,
+              fade = fade,
+              animate = animate,
+              showEditOversDialog = onShowEditOversDialog,
+              onScorePositioned = { scoreCenter = it },
+              modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            )
             MatchRates(
               record = record,
-              endInning = onEndInning,
-              endMatch = onEndMatch,
-              modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+              modifier = Modifier.fillMaxWidth(),
             )
           }
         }
-        MatchScore(
-          record = record,
-          matchId = matchId,
-          lastWasUndo = lastWasUndo,
-          slide = slide,
-          fade = fade,
-          animate = animate,
-          showEditOversDialog = onShowEditOversDialog,
-          onScorePositioned = { scoreCenter = it },
-          modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        )
         ScoringButtons(
           add = add,
           undo = undo,

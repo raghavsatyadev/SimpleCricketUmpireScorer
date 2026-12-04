@@ -33,7 +33,7 @@ fun AppTheme(
     }
   MaterialExpressiveTheme(
     colorScheme = colorScheme,
-    typography = getAppTypoGraphy(),
+    typography = getAppTypoGraphy(darkTheme = darkTheme),
     motionScheme = MotionScheme.expressive(),
     shapes = appShapes,
     content = content,

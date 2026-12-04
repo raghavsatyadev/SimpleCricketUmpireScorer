@@ -1,46 +1,52 @@
 <div align="center">
 
-# 🏏 SCUS — Simple Cricket Umpire Scorer
+# SCUS: Simple Cricket Umpire Scorer
 
-**Tap once per ball, run, or wicket to score a local cricket match — live overs, run rates, chase targets, and match history on Android and iOS.**
+**Score local cricket matches one ball, run, or wicket at a time with live overs, run rates, chase targets, and match history on Android and iOS.**
 
-[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS-0f766e?style=flat-square)](#for-developers)
-[![UI](https://img.shields.io/badge/UI-Material%203%20Expressive-7c3aed?style=flat-square)](#what-it-does)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS-1b6b46?style=flat-square)](#for-developers)
+[![Framework](https://img.shields.io/badge/Compose-Multiplatform-3b4cca?style=flat-square)](#what-it-does)
+[![License: MIT](https://img.shields.io/badge/License-MIT-d97706?style=flat-square)](LICENSE)
+
+[Download](../../releases)
 
 </div>
 
-| Matches | New match | Scoring |
-| :---: | :---: | :---: |
-| ![Match list](docs/screenshots/dashboard.png) | ![Create match](docs/screenshots/create-match.png) | ![Scoring](docs/screenshots/scoring.png) |
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" width="31%" alt="Match list" />
+  <img src="docs/screenshots/create-match.png" width="31%" alt="Create match" />
+  <img src="docs/screenshots/scoring.png" width="31%" alt="Live scoring" />
+</p>
 
-| Result | Empty state | Safe delete |
-| :---: | :---: | :---: |
-| ![Match result](docs/screenshots/match-complete.png) | ![Empty state](docs/screenshots/empty.png) | ![Delete confirmation](docs/screenshots/delete-confirm.png) |
+<p align="center">
+  <img src="docs/screenshots/match-complete.png" width="31%" alt="Match result" />
+  <img src="docs/screenshots/empty.png" width="31%" alt="Empty state" />
+  <img src="docs/screenshots/delete-confirm.png" width="31%" alt="Delete confirmation" />
+</p>
 
 ---
 
 ## What It Does
 
-- **Fast match setup:** Enter team names, overs per innings, toss winner, and batting order in seconds — or duplicate any past match for an instant rematch.
-- **One-handed live scoring:** Large buttons for runs, legal balls, and wickets with quick undo, automatic over tracking, and live current/required run rates.
-- **Visual chase feedback:** An innings progress bar shifts color when the chasing team falls behind the required rate, with celebrations on wickets and every 50-run milestone.
-- **Match history &amp; results:** Browse won, lost, drawn, and in-progress matches at a glance, review full team summaries, and switch cleanly between light, dark, and system themes.
+- **Quick match setup:** Enter team names, overs per innings, toss winner, and batting order in a few taps, or copy a past match for an instant rematch.
+- **One-handed live scoring:** Large buttons for runs, legal balls, and wickets sit at the bottom of the screen with instant undo, automatic over counts, and live current and required run rates.
+- **Clear chase progress:** An innings progress bar changes color when the chasing side falls behind the required rate, with animations on wickets and every 50-run milestone.
+- **Saved match history:** Browse won, lost, drawn, and active matches offline, inspect full innings summaries, and switch between light, dark, and system themes.
 
 ---
 
 ## For Developers
 
 <details>
-<summary>Build commands &amp; project layout</summary>
+<summary>Build from source &amp; developer notes</summary>
 
 ```bash
-./gradlew :androidCMP:assembleDebug        # Android debug APK
-./gradlew :androidCMP:assembleRelease      # Android release APK (requires signing config)
-bash scripts/ci-local.sh                   # ktfmt + compile check
+./gradlew :androidCMP:assembleDevDebug      # Android debug APK
+./gradlew :androidCMP:assembleProdRelease   # Android release APK (requires signing config)
+bash scripts/ci-local.sh                    # ktfmt + compile check
 ```
 
-Modules: `composeApp` (shared Compose Multiplatform UI & scoring logic), `androidCMP`, and `iosApp`. Coding agents start at [AGENTS.md](AGENTS.md).
+Modules: `composeApp` (shared Compose Multiplatform UI and scoring logic), `androidCMP`, and `iosApp`. Coding agents start at [AGENTS.md](AGENTS.md).
 
 </details>
 

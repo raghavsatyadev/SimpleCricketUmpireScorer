@@ -13,6 +13,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ fun AppToolBar(
   actions: @Composable RowScope.() -> Unit = {},
   onNavigateBack: (() -> Unit)? = null,
   scrollBehavior: TopAppBarScrollBehavior? = null,
+  centerTitle: Boolean = true,
 ) {
   val colors =
     TopAppBarDefaults.topAppBarColors(
@@ -70,7 +72,7 @@ fun AppToolBar(
       colors = colors,
       scrollBehavior = scrollBehavior,
     )
-  } else {
+  } else if (centerTitle) {
     CenterAlignedTopAppBar(
       modifier = modifier.fillMaxWidth(),
       title = {
@@ -78,6 +80,24 @@ fun AppToolBar(
           text = title,
           style = MaterialTheme.typography.titleLarge,
           fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      },
+      navigationIcon = navigationIcon,
+      actions = actions,
+      colors = colors,
+    )
+  } else {
+    TopAppBar(
+      modifier = modifier.fillMaxWidth(),
+      title = {
+        Text(
+          text = title,
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       },
       navigationIcon = navigationIcon,

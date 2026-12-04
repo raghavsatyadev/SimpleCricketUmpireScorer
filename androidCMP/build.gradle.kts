@@ -75,6 +75,7 @@ androidComponents {
 dependencies {
   implementation(projects.composeApp)
   implementation(libs.bundles.android.mp)
+  implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
   debugImplementation(libs.compose.ui.tooling)
   // debugImplementation(libs.bundles.update.libs)
 }

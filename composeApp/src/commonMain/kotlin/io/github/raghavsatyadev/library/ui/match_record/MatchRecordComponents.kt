@@ -19,32 +19,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
 import io.github.raghavsatyadev.library.support.components.InningsProgressBar
 import io.github.raghavsatyadev.library.support.components.StatusPill
 import io.github.raghavsatyadev.library.support.components.StatusTone
@@ -60,26 +56,14 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
-import scus.composeapp.generated.resources.add_ball
-import scus.composeapp.generated.resources.add_run
-import scus.composeapp.generated.resources.add_wicket
 import scus.composeapp.generated.resources.batting
 import scus.composeapp.generated.resources.crr
 import scus.composeapp.generated.resources.edit_total_overs
-import scus.composeapp.generated.resources.end_inning
-import scus.composeapp.generated.resources.end_match
-import scus.composeapp.generated.resources.ic_add
 import scus.composeapp.generated.resources.ic_edit
-import scus.composeapp.generated.resources.ic_minus
 import scus.composeapp.generated.resources.in_progress
-import scus.composeapp.generated.resources.minus_ball
-import scus.composeapp.generated.resources.minus_run
-import scus.composeapp.generated.resources.minus_wicket
 import scus.composeapp.generated.resources.overs
 import scus.composeapp.generated.resources.required_runs_balls
 import scus.composeapp.generated.resources.rrr
-import scus.composeapp.generated.resources.runs
-import scus.composeapp.generated.resources.wickets
 
 /**
  * A score or overs value swapping in: it slides a little and fades on the quick effects spring, so
@@ -116,70 +100,113 @@ private fun isBehind(record: BasicMatchUIDetails): Boolean {
 }
 
 /**
- * The end-innings action and the rates: the current rate, and in a chase the target and the rate it
- * needs, side by side to keep the score and the buttons below them in view.
+ * Compact 2- or 3-up flat tonal Bento stat pills for CRR, Required runs/balls, and RRR — replacing
+ * thin wireframe dividers with semantic stadium-navy / pitch-emerald / ball-amber containers.
  */
 @Composable
-internal fun MatchRates(
-  record: BasicMatchUIDetails,
-  endInning: () -> Unit,
-  endMatch: () -> Unit,
+internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifier) {
+  val scheme = MaterialTheme.colorScheme
+  val crrParts = splitLabelValue(stringResource(Res.string.crr, record.currentCRR), ':')
+
+  Row(
+    modifier = modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    RateBentoPill(
+      label = crrParts.first,
+      value = crrParts.second,
+      container = scheme.secondaryContainer,
+      onContainer = scheme.onSecondaryContainer,
+      modifier = Modifier.weight(1f),
+    )
+
+    if (record.isFirstInningComplete) {
+      val reqParts =
+        splitLabelValue(
+          stringResource(Res.string.required_runs_balls, record.requiredRunsBalls),
+          '\n',
+        )
+      val behind = isBehind(record)
+      RateBentoPill(
+        label = reqParts.first,
+        value = reqParts.second,
+        container = if (behind) scheme.tertiaryContainer else scheme.primaryContainer,
+        onContainer = if (behind) scheme.onTertiaryContainer else scheme.onPrimaryContainer,
+        modifier = Modifier.weight(1.2f),
+      )
+
+      val rrrParts = splitLabelValue(stringResource(Res.string.rrr, record.currentRRR), ':')
+      RateBentoPill(
+        label = rrrParts.first,
+        value = rrrParts.second,
+        container = scheme.surfaceContainerLow,
+        onContainer = scheme.onSurface,
+        modifier = Modifier.weight(1f),
+      )
+    } else {
+      RateBentoPill(
+        label = stringResource(Res.string.overs),
+        value = record.totalOvers,
+        container = scheme.surfaceContainerLow,
+        onContainer = scheme.onSurface,
+        modifier = Modifier.weight(1f),
+      )
+    }
+  }
+}
+
+private fun splitLabelValue(formatted: String, delimiter: Char): Pair<String, String> {
+  val index = formatted.indexOf(delimiter)
+  return if (index >= 0) {
+    formatted.substring(0, index).trim() to formatted.substring(index + 1).trim()
+  } else {
+    "" to formatted.trim()
+  }
+}
+
+@Composable
+private fun RateBentoPill(
+  label: String,
+  value: String,
+  container: Color,
+  onContainer: Color,
   modifier: Modifier = Modifier,
 ) {
-  val isFirstInningComplete = record.isFirstInningComplete
-  Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    Button(
-      shapes = ButtonDefaults.shapes(),
-      onClick = if (isFirstInningComplete) endMatch else endInning,
+  Surface(
+    shape = MaterialTheme.shapes.large,
+    color = container,
+    contentColor = onContainer,
+    modifier = modifier,
+  ) {
+    Column(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-      Text(
-        text =
-          if (isFirstInningComplete) {
-            stringResource(Res.string.end_match)
-          } else {
-            stringResource(Res.string.end_inning)
-          }
-      )
-    }
-    Spacer(modifier = Modifier.height(8.dp))
-    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
-    Spacer(modifier = Modifier.height(8.dp))
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.Center,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      val rateModifier = if (isFirstInningComplete) Modifier.weight(1f) else Modifier
-      Text(
-        text = stringResource(Res.string.crr, record.currentCRR),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = rateModifier,
-      )
-      if (isFirstInningComplete) {
+      if (label.isNotEmpty()) {
         Text(
-          text = stringResource(Res.string.required_runs_balls, record.requiredRunsBalls),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
+          text = label,
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.SemiBold,
+          color = onContainer.copy(alpha = 0.78f),
           textAlign = TextAlign.Center,
-          modifier = Modifier.weight(1f),
-        )
-        Text(
-          text = stringResource(Res.string.rrr, record.currentRRR),
-          style = MaterialTheme.typography.titleMedium,
-          textAlign = TextAlign.End,
-          modifier = Modifier.weight(1f),
         )
       }
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = onContainer,
+        textAlign = TextAlign.Center,
+      )
     }
-    Spacer(modifier = Modifier.height(8.dp))
-    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
   }
 }
 
 /**
- * The score, the overs and how much of the innings is bowled, kept in view above the scoring
- * buttons. The score and overs share keys with the dashboard card, so they fly into place as the
- * screen grows out of it.
+ * Hero scoreboard: high-impact `Google Sans Flex` scoreboard numerals (`opsz 144, wght 750, wdth
+ * 92, ROND 60, "tnum"`) + overs + innings progress bar.
  */
 @Composable
 internal fun MatchScore(
@@ -203,9 +230,9 @@ internal fun MatchScore(
       transitionSpec = { dataSwap(slide, fade, animate, retract = lastWasUndo) },
       label = "runs",
     ) {
-      Text(text = it, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
+      Text(text = it, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
     }
-    Spacer(modifier = Modifier.height(4.dp))
+    Spacer(modifier = Modifier.height(2.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
       // Balances the edit button, so the overs stay centred under the score.
       if (!isFirstInningComplete) Spacer(modifier = Modifier.size(EDIT_BUTTON_SIZE))
@@ -215,7 +242,12 @@ internal fun MatchScore(
         transitionSpec = { dataSwap(slide, fade, animate, retract = lastWasUndo) },
         label = "overs",
       ) {
-        Text(text = it, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        Text(
+          text = it,
+          style = MaterialTheme.typography.headlineMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          fontWeight = FontWeight.Bold,
+        )
       }
       if (!isFirstInningComplete) {
         IconButton(
@@ -231,7 +263,7 @@ internal fun MatchScore(
         }
       }
     }
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(14.dp))
     InningsProgressBar(
       progress = inningsProgress(record),
       behind = isBehind(record),
@@ -241,153 +273,8 @@ internal fun MatchScore(
 }
 
 /**
- * The scoring buttons, pinned to the bottom of the screen so the umpire can always reach them:
- * wickets on top, then the undo row, then the two big add buttons for balls and runs.
- */
-@Composable
-internal fun ScoringButtons(
-  add: (() -> Unit) -> Unit,
-  undo: (() -> Unit) -> Unit,
-  setWicket: (shouldAdd: Boolean) -> Unit,
-  setBall: (balls: Int, shouldAdd: Boolean) -> Unit,
-  setRun: (runs: Int, shouldAdd: Boolean) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  ConstraintLayout(modifier = modifier) {
-    val (labelOvers, labelRuns, labelWickets, spaceMinusTop) = createRefs()
-    val (btnMinusBall, btnAddBall, btnMinusRun, btnAddRun, btnMinusWicket, btnAddWicket) =
-      createRefs()
-
-    createHorizontalChain(btnAddBall, btnAddRun)
-
-    FloatingActionButton(
-      onClick = { add { setWicket(true) } },
-      containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-      modifier =
-        Modifier.constrainAs(btnAddWicket) {
-          centerHorizontallyTo(btnAddRun)
-          top.linkTo(parent.top)
-          bottom.linkTo(spaceMinusTop.top, 12.dp)
-        },
-    ) {
-      Icon(
-        painter = painterResource(Res.drawable.ic_add),
-        contentDescription = stringResource(Res.string.add_wicket),
-      )
-    }
-    Text(
-      modifier =
-        Modifier.constrainAs(labelWickets) {
-          centerHorizontallyTo(parent)
-          centerVerticallyTo(btnAddWicket)
-        },
-      textAlign = TextAlign.Center,
-      text = stringResource(Res.string.wickets),
-      style = MaterialTheme.typography.titleLarge,
-    )
-    FloatingActionButton(
-      onClick = { undo { setWicket(false) } },
-      containerColor = MaterialTheme.colorScheme.secondaryContainer,
-      modifier =
-        Modifier.constrainAs(btnMinusWicket) {
-          centerHorizontallyTo(btnAddBall)
-          top.linkTo(parent.top)
-          bottom.linkTo(spaceMinusTop.top, 12.dp)
-        },
-    ) {
-      Icon(
-        painter = painterResource(Res.drawable.ic_minus),
-        contentDescription = stringResource(Res.string.minus_wicket),
-      )
-    }
-
-    HorizontalDivider(
-      modifier =
-        Modifier.constrainAs(spaceMinusTop) {
-          centerHorizontallyTo(parent)
-          bottom.linkTo(btnMinusRun.top, 12.dp)
-        },
-      thickness = 1.dp,
-      color = MaterialTheme.colorScheme.outlineVariant,
-    )
-
-    FloatingActionButton(
-      onClick = { undo { setRun(1, false) } },
-      containerColor = MaterialTheme.colorScheme.secondaryContainer,
-      modifier =
-        Modifier.constrainAs(btnMinusRun) {
-          centerHorizontallyTo(btnAddRun)
-          bottom.linkTo(labelRuns.top, 12.dp)
-        },
-    ) {
-      Icon(
-        painter = painterResource(Res.drawable.ic_minus),
-        contentDescription = stringResource(Res.string.minus_run),
-      )
-    }
-    FloatingActionButton(
-      onClick = { undo { setBall(1, false) } },
-      containerColor = MaterialTheme.colorScheme.secondaryContainer,
-      modifier =
-        Modifier.constrainAs(btnMinusBall) {
-          centerHorizontallyTo(btnAddBall)
-          bottom.linkTo(labelOvers.top, 12.dp)
-        },
-    ) {
-      Icon(
-        painter = painterResource(Res.drawable.ic_minus),
-        contentDescription = stringResource(Res.string.minus_ball),
-      )
-    }
-    Text(
-      modifier =
-        Modifier.constrainAs(labelRuns) {
-          centerHorizontallyTo(btnAddRun)
-          bottom.linkTo(btnAddRun.top)
-        },
-      textAlign = TextAlign.Center,
-      text = stringResource(Res.string.runs),
-      style = MaterialTheme.typography.titleLarge,
-    )
-    Text(
-      modifier =
-        Modifier.constrainAs(labelOvers) {
-          centerHorizontallyTo(btnAddBall)
-          bottom.linkTo(btnAddBall.top)
-        },
-      textAlign = TextAlign.Center,
-      text = stringResource(Res.string.overs),
-      style = MaterialTheme.typography.titleLarge,
-    )
-
-    LargeFloatingActionButton(
-      onClick = { add { setRun(1, true) } },
-      modifier = Modifier.constrainAs(btnAddRun) { bottom.linkTo(parent.bottom) },
-    ) {
-      Icon(
-        modifier = Modifier.size(FloatingActionButtonDefaults.LargeIconSize),
-        painter = painterResource(Res.drawable.ic_add),
-        contentDescription = stringResource(Res.string.add_run),
-      )
-    }
-    LargeFloatingActionButton(
-      onClick = { add { setBall(1, true) } },
-      modifier = Modifier.constrainAs(btnAddBall) { bottom.linkTo(parent.bottom) },
-    ) {
-      Icon(
-        modifier = Modifier.size(FloatingActionButtonDefaults.LargeIconSize),
-        painter = painterResource(Res.drawable.ic_add),
-        contentDescription = stringResource(Res.string.add_ball),
-      )
-    }
-  }
-}
-
-/**
- * The match card, kept at the top of the scoring screen: its status, both teams, and where and when
- * the match is played. Each piece shares a key with its twin on the dashboard card, so the card's
- * pieces fly into place as the screen grows out of it. Team 1 stays on the left, as on the card;
- * the batting team, whose score is the big one below, is marked instead of scored here.
+ * The match summary header at the top of the scoring screen: its status, both teams, and where and
+ * when the match is played. Each piece shares a key with its twin on the dashboard card.
  */
 @Composable
 internal fun MatchHeader(
@@ -395,74 +282,87 @@ internal fun MatchHeader(
   matchId: String,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    StatusPill(
-      text = stringResource(Res.string.in_progress),
-      tone = StatusTone.Active,
-      modifier = Modifier.sharedContent(matchStatusKey(matchId)),
-    )
-    Spacer(modifier = Modifier.height(4.dp))
-    Row(modifier = Modifier.fillMaxWidth()) {
-      listOf(true, false).forEach { team1 ->
-        val batting = team1 == record.isTeam1
-        Column(
-          modifier = Modifier.weight(1f),
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          Text(
-            text = if (batting) record.currentTeamName else record.otherTeamName,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color =
-              if (batting) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.sharedContent(teamNameKey(matchId, team1)),
-          )
-          if (batting) {
+  Surface(
+    shape = MaterialTheme.shapes.large,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = modifier,
+  ) {
+    Column(
+      modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      StatusPill(
+        text = stringResource(Res.string.in_progress),
+        tone = StatusTone.Active,
+        modifier = Modifier.sharedContent(matchStatusKey(matchId)),
+      )
+      Spacer(modifier = Modifier.height(6.dp))
+      Row(modifier = Modifier.fillMaxWidth()) {
+        listOf(true, false).forEach { team1 ->
+          val batting = team1 == record.isTeam1
+          Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+          ) {
             Text(
-              text = stringResource(Res.string.batting),
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.primary,
+              text = if (batting) record.currentTeamName else record.otherTeamName,
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+              color =
+                if (batting) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface,
+              textAlign = TextAlign.Center,
+              modifier = Modifier.sharedContent(teamNameKey(matchId, team1)),
             )
-          } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (batting) {
               Text(
-                text = record.otherTeamRunsAndWickets,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.sharedContent(teamScoreKey(matchId, team1)),
+                text = stringResource(Res.string.batting),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
               )
-              Spacer(modifier = Modifier.width(4.dp))
-              Text(
-                text = record.otherTeamOvers,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.sharedContent(teamOversKey(matchId, team1)),
-              )
+            } else {
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                  text = record.otherTeamRunsAndWickets,
+                  style = MaterialTheme.typography.titleMedium,
+                  modifier = Modifier.sharedContent(teamScoreKey(matchId, team1)),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                  text = record.otherTeamOvers,
+                  style = MaterialTheme.typography.titleMedium,
+                  modifier = Modifier.sharedContent(teamOversKey(matchId, team1)),
+                )
+              }
             }
           }
         }
       }
-    }
-    Spacer(modifier = Modifier.height(4.dp))
-    // On one line when it fits; the timings wrap whole onto a second line when it does not.
-    FlowRow(
-      horizontalArrangement = Arrangement.Center,
-      itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = record.location,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.ExtraBold,
-        modifier = Modifier.sharedContent(matchLocationKey(matchId)),
-      )
-      if (record.location.isNotBlank()) {
-        Text(text = " · ", style = MaterialTheme.typography.bodyMedium)
+      Spacer(modifier = Modifier.height(6.dp))
+      FlowRow(
+        horizontalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = record.location,
+          style = MaterialTheme.typography.bodyMedium,
+          fontWeight = FontWeight.Bold,
+          modifier = Modifier.sharedContent(matchLocationKey(matchId)),
+        )
+        if (record.location.isNotBlank()) {
+          Text(
+            text = " · ",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Text(
+          text = record.matchTimings,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.sharedContent(matchTimingsKey(matchId)),
+        )
       }
-      Text(
-        text = record.matchTimings,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.sharedContent(matchTimingsKey(matchId)),
-      )
     }
   }
 }
