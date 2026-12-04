@@ -1,0 +1,5 @@
+#!/bin/sh
+# New worktree: link the private agent files from the main checkout (agentkit.linkHook; no-op if unset).
+h="$(git config --get agentkit.linkHook)"
+[ -n "$h" ] && [ -f "$h" ] && sh "$h" "$@"
+exit 0
