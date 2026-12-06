@@ -45,11 +45,11 @@ class CreateMatchScreenViewModel(
         validateMatchDetails(matchLocation, inningOver, team1Name, team2Name)
         val matchRecord =
           MatchRecord(
-            location = matchLocation,
+            location = matchLocation.trim(),
             startDateTime = matchDateTime,
-            ballsPerInning = inningOver.toInt() * 6,
-            team1Detail = TeamDetail(teamName = team1Name),
-            team2Detail = TeamDetail(teamName = team2Name),
+            ballsPerInning = inningOver.trim().toInt() * 6,
+            team1Detail = TeamDetail(teamName = team1Name.trim()),
+            team2Detail = TeamDetail(teamName = team2Name.trim()),
             didTeam1WonToss = didTeam1WinToss,
             isTeam1BattingFirst = isTeam1BattingFirst,
             localUpdateDateTime = Clock.System.now().toEpochMilliseconds(),
@@ -64,21 +64,31 @@ class CreateMatchScreenViewModel(
     }
   }
 
+  /** Checks the fields from top to bottom, in the order the screen shows them. */
   private fun validateMatchDetails(
     matchLocation: String,
     inningOver: String,
     team1Name: String,
     team2Name: String,
   ) {
+    val overs = inningOver.trim().toIntOrNull()
     when {
-      matchLocation.isEmpty() -> throw Exception("Please enter match location")
-      inningOver.isEmpty() -> throw Exception("Please enter match overs")
-      team1Name.isEmpty() -> throw Exception("Please enter team 1 name")
-      team2Name.isEmpty() -> throw Exception("Please enter team 2 name")
+      team1Name.isBlank() -> throw Exception("Please enter team 1 name")
+      team2Name.isBlank() -> throw Exception("Please enter team 2 name")
+      team1Name.trim().equals(team2Name.trim(), ignoreCase = true) ->
+        throw Exception("Team 1 and team 2 need different names")
+      inningOver.isBlank() -> throw Exception("Please enter match overs")
+      overs == null || overs !in 1..MAX_OVERS ->
+        throw Exception("Overs per inning must be from 1 to $MAX_OVERS")
+      matchLocation.isBlank() -> throw Exception("Please enter match location")
     }
   }
 
   fun createMatchEventConsumed() {
     _createMatchRecordEvent.value = UiState.Initial
+  }
+
+  private companion object {
+    const val MAX_OVERS = 100
   }
 }

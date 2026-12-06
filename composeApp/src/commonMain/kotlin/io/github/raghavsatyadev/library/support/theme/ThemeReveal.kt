@@ -7,14 +7,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -75,14 +74,13 @@ val LocalThemeReveal = staticCompositionLocalOf<ThemeReveal?> { null }
 /**
  * The app's root: [AppTheme] in the chosen [ThemeMode], with a [ThemeReveal] host around the
  * content. Platform entry points use this instead of [AppTheme]. The mode survives configuration
- * changes; it is not stored across app restarts.
+ * changes and app restarts ([ThemeModeStore]).
  */
 @Composable
 fun AppRoot(content: @Composable () -> Unit) {
-  val appearance =
-    rememberSaveable(saver = Saver({ it.mode.name }, { Appearance(ThemeMode.valueOf(it)) })) {
-      Appearance(ThemeMode.System)
-    }
+  val store = rememberThemeModeStore()
+  val appearance = remember(store) { Appearance(store.load()) }
+  LaunchedEffect(appearance, store) { snapshotFlow { appearance.mode }.collect(store::save) }
   val dark = appearance.mode.isDark(isSystemInDarkTheme())
   SystemBarsFollow(dark)
   AppTheme(darkTheme = dark) {

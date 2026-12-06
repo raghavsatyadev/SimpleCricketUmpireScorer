@@ -89,7 +89,8 @@ object MatchRecordExtensions {
     otherTeamRuns: Int,
     currentBattingTeamBalls: Int,
   ): String {
-    val runsRequired = otherTeamRuns + 1 - currentBattingTeamRuns
+    // Stops at 0: the winning hit counts in full in the score, but nothing more is required.
+    val runsRequired = (otherTeamRuns + 1 - currentBattingTeamRuns).coerceAtLeast(0)
     val ballsRemaining = ballsPerInning - currentBattingTeamBalls
     return "$runsRequired ($ballsRemaining)"
   }

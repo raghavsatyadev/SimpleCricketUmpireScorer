@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.library.support.components.UiStateManager
 import io.github.raghavsatyadev.library.support.core.CoreScreenViewModel
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
+import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.getRRR
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isTeam1CurrentlyBatting
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.toBasicMatchUIDetails
@@ -28,9 +29,7 @@ class MatchRecordScreenViewModel(
   private var loadingJob: Job? = null
 
   /** Shows [record] at once, until the database copy arrives. Does nothing once one is shown. */
-  fun showPreview(
-    record: io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord?
-  ) {
+  fun showPreview(record: MatchRecord?) {
     if (record != null && _matchRecordEvent.value == null) {
       _matchRecordEvent.value = record.toBasicMatchUIDetails()
     }
@@ -106,23 +105,15 @@ class MatchRecordScreenViewModel(
         val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
         val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
         if (increase) {
-          if (team1CurrentlyBatting) {
-            matchRecord.team1Detail.runs += runCount
-          } else {
-            // In second inning, team 2 can only make runs till team 1's runs + 6
-            val maxRunsAllowed =
-              if (matchRecord.isFirstInningComplete) {
-                matchRecord.team1Detail.runs + 6
-              } else {
-                Int.MAX_VALUE // No limit in first inning
-              }
-
-            if (matchRecord.team2Detail.runs + runCount <= maxRunsAllowed) {
-              matchRecord.team2Detail.runs += runCount
-            } else {
-              return@withContext // Reject if exceeds limit
-            }
+          val batting =
+            if (team1CurrentlyBatting) matchRecord.team1Detail else matchRecord.team2Detail
+          val other =
+            if (team1CurrentlyBatting) matchRecord.team2Detail else matchRecord.team1Detail
+          // In the chase a single hit can pass the target by at most a six.
+          if (matchRecord.isFirstInningComplete && batting.runs + runCount > other.runs + 6) {
+            return@withContext
           }
+          batting.runs += runCount
         } else {
           if (team1CurrentlyBatting) {
             if (matchRecord.team1Detail.runs - runCount < 0) return@withContext
@@ -208,13 +199,7 @@ class MatchRecordScreenViewModel(
     viewModelScope.launch {
       withContext(ioDispatcher) {
         val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        matchRecord.status =
-          when {
-            matchRecord.team1Detail.runs == matchRecord.team2Detail.runs -> MatchStatus.DRAW
-            matchRecord.team1Detail.runs > matchRecord.team2Detail.runs -> MatchStatus.TEAM_1_WON
-            else -> MatchStatus.TEAM_2_WON
-          }
-        matchRecord.endDateTime = System.now().toEpochMilliseconds()
+        matchRecord.finish()
         matchRecordDataUtil.update(matchRecord)
       }
     }
@@ -228,5 +213,16 @@ class MatchRecordScreenViewModel(
         matchRecordDataUtil.update(matchRecord)
       }
     }
+  }
+
+  /** Sets the result from the scores and the end time. */
+  private fun MatchRecord.finish() {
+    status =
+      when {
+        team1Detail.runs == team2Detail.runs -> MatchStatus.DRAW
+        team1Detail.runs > team2Detail.runs -> MatchStatus.TEAM_1_WON
+        else -> MatchStatus.TEAM_2_WON
+      }
+    endDateTime = System.now().toEpochMilliseconds()
   }
 }
