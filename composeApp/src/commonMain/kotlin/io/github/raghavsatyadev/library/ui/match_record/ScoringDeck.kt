@@ -2,6 +2,7 @@
 
 package io.github.raghavsatyadev.library.ui.match_record
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -194,26 +195,28 @@ private fun TallyIconButton(
   pressedCorner: Dp,
   modifier: Modifier = Modifier,
 ) {
-  IconTooltip(text = contentDescription, modifier = modifier) {
-    FilledTonalIconButton(
-      onClick = onClick,
-      shapes =
-        IconButtonDefaults.shapes(
-          shape = RoundedCornerShape(restingCorner),
-          pressedShape = RoundedCornerShape(pressedCorner),
-        ),
-      colors =
-        IconButtonDefaults.filledTonalIconButtonColors(
-          containerColor = containerColor,
-          contentColor = contentColor,
-        ),
-      modifier = Modifier.size(buttonSize),
-    ) {
-      Icon(
-        modifier = Modifier.size(iconSize),
-        painter = painterResource(icon),
-        contentDescription = contentDescription,
-      )
+  Box(modifier = modifier) {
+    IconTooltip(text = contentDescription) {
+      FilledTonalIconButton(
+        onClick = onClick,
+        shapes =
+          IconButtonDefaults.shapes(
+            shape = RoundedCornerShape(restingCorner),
+            pressedShape = RoundedCornerShape(pressedCorner),
+          ),
+        colors =
+          IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+          ),
+        modifier = Modifier.size(buttonSize),
+      ) {
+        Icon(
+          modifier = Modifier.size(iconSize),
+          painter = painterResource(icon),
+          contentDescription = contentDescription,
+        )
+      }
     }
   }
 }
