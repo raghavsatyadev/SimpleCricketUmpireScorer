@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
+  alias(libs.plugins.baselineprofile)
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.hotswan.compiler)
@@ -73,8 +74,17 @@ androidComponents {
   }
 }
 
+baselineProfile {
+  automaticGenerationDuringBuild = false
+  saveInSrc = true
+  mergeIntoMain = true
+  dexLayoutOptimization = true
+}
+
 dependencies {
   implementation(projects.composeApp)
+  implementation(libs.androidx.profileinstaller)
+  "baselineProfile"(project(":baselineprofile"))
   implementation(libs.bundles.android.mp)
   implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
   debugImplementation(libs.compose.ui.tooling)

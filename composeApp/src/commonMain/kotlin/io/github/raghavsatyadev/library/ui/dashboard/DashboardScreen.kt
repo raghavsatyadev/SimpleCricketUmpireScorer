@@ -60,6 +60,7 @@ import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.ReportDrawn
 import io.github.raghavsatyadev.library.support.components.StaggeredEntrance
 import io.github.raghavsatyadev.library.support.components.ThemeModeButton
 import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
@@ -116,6 +117,7 @@ fun DashboardContent(
   modifier: Modifier = Modifier,
   initialPendingDelete: MatchRecord? = null,
 ) {
+  ReportDrawn(loaded)
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
   val listState = rememberLazyListState()
   val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }

@@ -63,6 +63,10 @@ splashscreen = "1.2.0"
 stability-analyzer = "0.15.0"
 hotswan = "2.4.0"
 startup = "1.2.0"
+baselineprofile = "1.6.0-alpha02"
+benchmark-macro = "1.6.0-alpha02"
+profileinstaller = "1.4.1"
+uiautomator = "2.4.1"
 work-manager = "2.12.0"
 
 [libraries]
@@ -153,6 +157,11 @@ coil-network-ktor-mp = { module = "io.coil-kt.coil3:coil-network-ktor3", version
 # Support
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
 
+# Baseline profile
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark-macro" }
+androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+
 # Tests
 androidx-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-junit" }
 androidx-rules = { module = "androidx.test:rules", version.ref = "androidx-test" }
@@ -162,6 +171,8 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
