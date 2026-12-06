@@ -54,6 +54,7 @@ import io.github.raghavsatyadev.library.support.components.teamOversKey
 import io.github.raghavsatyadev.library.support.components.teamScoreKey
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.oversToBalls
+import io.github.raghavsatyadev.library.support.theme.luminousLiveAccent
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
@@ -289,7 +290,12 @@ internal fun MatchHeader(
   Surface(
     shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
-    modifier = modifier,
+    modifier =
+      modifier.luminousLiveAccent(
+        active = true,
+        seedColor = MaterialTheme.colorScheme.primary,
+        cornerRadius = 24.dp,
+      ),
   ) {
     Column(
       modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
