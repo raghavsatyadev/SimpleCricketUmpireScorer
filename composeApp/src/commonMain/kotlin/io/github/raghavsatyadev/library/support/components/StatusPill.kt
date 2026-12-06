@@ -67,7 +67,7 @@ fun StatusPill(text: String, tone: StatusTone, modifier: Modifier = Modifier) {
         .luminousLiveAccent(
           active = isLive,
           seedColor = colors.primary,
-          cornerRadius = 12.dp,
+          cornerRadius = 8.dp,
           strokeWidth = 1.25.dp,
         ),
   ) {

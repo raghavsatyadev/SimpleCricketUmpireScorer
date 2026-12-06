@@ -13,6 +13,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -106,8 +107,22 @@ fun Modifier.luminousLiveAccent(
     }
 
   drawWithCache {
-    val corner = CornerRadius(cornerRadius.toPx(), cornerRadius.toPx())
-    val stroke = Stroke(width = strokeWidth.toPx())
+    val strokePx = strokeWidth.toPx()
+    val halfStroke = strokePx * 0.5f
+    val cornerPx = cornerRadius.toPx()
+    val fillCorner = CornerRadius(cornerPx, cornerPx)
+    val strokeCorner =
+      CornerRadius(
+        (cornerPx - halfStroke).coerceAtLeast(0f),
+        (cornerPx - halfStroke).coerceAtLeast(0f),
+      )
+    val stroke = Stroke(width = strokePx)
+    val strokeTopLeft = Offset(halfStroke, halfStroke)
+    val strokeSize =
+      Size(
+        (size.width - strokePx).coerceAtLeast(0f),
+        (size.height - strokePx).coerceAtLeast(0f),
+      )
 
     onDrawWithContent {
       val dx = cos(phase) * size.width * 0.42f
@@ -128,7 +143,7 @@ fun Modifier.luminousLiveAccent(
             start = start,
             end = end,
           ),
-        cornerRadius = corner,
+        cornerRadius = fillCorner,
       )
 
       drawContent()
@@ -145,7 +160,9 @@ fun Modifier.luminousLiveAccent(
             start = start,
             end = end,
           ),
-        cornerRadius = corner,
+        topLeft = strokeTopLeft,
+        size = strokeSize,
+        cornerRadius = strokeCorner,
         style = stroke,
       )
     }
