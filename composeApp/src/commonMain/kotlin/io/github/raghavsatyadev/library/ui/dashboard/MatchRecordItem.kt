@@ -52,6 +52,7 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.getTeamRunsAndWickets
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
 import io.github.raghavsatyadev.library.support.theme.AppTheme
+import io.github.raghavsatyadev.library.support.theme.luminousLiveAccent
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
@@ -103,9 +104,15 @@ fun MatchRecordItem(
       topEndPercent = 50,
       bottomEndPercent = 50,
     )
+  val isLiveMatch = matchRecord.status == MatchStatus.IN_PROGRESS
   Card(
     onClick = { onMatchClick(matchRecord) },
-    modifier = modifier,
+    modifier =
+      modifier.luminousLiveAccent(
+        active = isLiveMatch,
+        seedColor = MaterialTheme.colorScheme.primary,
+        cornerRadius = 24.dp,
+      ),
     shape = MaterialTheme.shapes.large,
     colors =
       CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
