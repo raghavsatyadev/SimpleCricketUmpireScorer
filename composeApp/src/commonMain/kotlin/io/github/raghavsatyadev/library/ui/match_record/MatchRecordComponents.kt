@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.InningsProgressBar
 import io.github.raghavsatyadev.library.support.components.StatusPill
 import io.github.raghavsatyadev.library.support.components.StatusTone
@@ -250,16 +251,19 @@ internal fun MatchScore(
         )
       }
       if (!isFirstInningComplete) {
-        IconButton(
-          onClick = showEditOversDialog,
-          shapes = IconButtonDefaults.shapes(),
-          modifier = Modifier.size(EDIT_BUTTON_SIZE),
-        ) {
-          Icon(
-            tint = MaterialTheme.colorScheme.primary,
-            painter = painterResource(Res.drawable.ic_edit),
-            contentDescription = stringResource(Res.string.edit_total_overs),
-          )
+        val editOversLabel = stringResource(Res.string.edit_total_overs)
+        IconTooltip(editOversLabel) {
+          IconButton(
+            onClick = showEditOversDialog,
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.size(EDIT_BUTTON_SIZE),
+          ) {
+            Icon(
+              tint = MaterialTheme.colorScheme.primary,
+              painter = painterResource(Res.drawable.ic_edit),
+              contentDescription = editOversLabel,
+            )
+          }
         }
       }
     }

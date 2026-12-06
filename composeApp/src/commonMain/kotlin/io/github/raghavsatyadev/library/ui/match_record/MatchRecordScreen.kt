@@ -52,6 +52,7 @@ import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CelebrationKind
 import io.github.raghavsatyadev.library.support.components.CelebrationOverlay
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.firstInningSampleDetails
 import io.github.raghavsatyadev.library.support.components.secondInningChaseSampleDetails
@@ -231,11 +232,14 @@ fun MatchRecordContent(
         onNavigateBack = onBack,
         centerTitle = false,
         actions = {
-          IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-              painter = painterResource(Res.drawable.ic_refresh),
-              contentDescription = stringResource(Res.string.reset_match),
-            )
+          val resetLabel = stringResource(Res.string.reset_match)
+          IconTooltip(resetLabel) {
+            IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
+              Icon(
+                painter = painterResource(Res.drawable.ic_refresh),
+                contentDescription = resetLabel,
+              )
+            }
           }
           if (record != null) {
             FilledTonalButton(

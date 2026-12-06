@@ -31,6 +31,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import io.github.raghavsatyadev.library.support.components.DarkPreview
+import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.LightPreview
 import io.github.raghavsatyadev.library.support.components.StatusPill
 import io.github.raghavsatyadev.library.support.components.StatusTone
@@ -332,39 +333,46 @@ fun MatchRecordItem(
             top.linkTo(txtMatchLocation.bottom)
           },
       )
-      FilledTonalIconButton(
-        onClick = { onCopyClick(matchRecord) },
-        shapes =
-          IconButtonDefaults.shapes(shape = copyShape, pressedShape = MaterialTheme.shapes.small),
-        modifier =
-          Modifier.constrainAs(btnCopy) { top.linkTo(txtMatchDuration.bottom, 10.dp) }
-            // A copy opens the create screen, which grows out of this button.
-            .sharedContainer(copyMatchKey(matchRecord.matchRecordId), corner = 20.dp),
+      val copyLabel = stringResource(Res.string.copy_match_record)
+      IconTooltip(
+        text = copyLabel,
+        modifier = Modifier.constrainAs(btnCopy) { top.linkTo(txtMatchDuration.bottom, 10.dp) },
       ) {
-        Icon(
-          painter = painterResource(Res.drawable.ic_copy),
-          contentDescription = stringResource(Res.string.copy_match_record),
-        )
+        FilledTonalIconButton(
+          onClick = { onCopyClick(matchRecord) },
+          shapes =
+            IconButtonDefaults.shapes(shape = copyShape, pressedShape = MaterialTheme.shapes.small),
+          modifier =
+            // A copy opens the create screen, which grows out of this button.
+            Modifier.sharedContainer(copyMatchKey(matchRecord.matchRecordId), corner = 20.dp),
+        ) {
+          Icon(painter = painterResource(Res.drawable.ic_copy), contentDescription = copyLabel)
+        }
       }
-      FilledTonalIconButton(
-        onClick = { onDeleteClick(matchRecord) },
-        shapes =
-          IconButtonDefaults.shapes(shape = deleteShape, pressedShape = MaterialTheme.shapes.small),
-        colors =
-          IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-          ),
+      val deleteLabel = stringResource(Res.string.delete_match_record)
+      IconTooltip(
+        text = deleteLabel,
         modifier =
           Modifier.constrainAs(btnDelete) {
             top.linkTo(txtMatchDuration.bottom, 10.dp)
             start.linkTo(btnCopy.end, margin = ButtonGroupDefaults.ConnectedSpaceBetween)
           },
       ) {
-        Icon(
-          painter = painterResource(Res.drawable.ic_delete),
-          contentDescription = stringResource(Res.string.delete_match_record),
-        )
+        FilledTonalIconButton(
+          onClick = { onDeleteClick(matchRecord) },
+          shapes =
+            IconButtonDefaults.shapes(
+              shape = deleteShape,
+              pressedShape = MaterialTheme.shapes.small,
+            ),
+          colors =
+            IconButtonDefaults.filledTonalIconButtonColors(
+              containerColor = MaterialTheme.colorScheme.errorContainer,
+              contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
+        ) {
+          Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = deleteLabel)
+        }
       }
     }
   }

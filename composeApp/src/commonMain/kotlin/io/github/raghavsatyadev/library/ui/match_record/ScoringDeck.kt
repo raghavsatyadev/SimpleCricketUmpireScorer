@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
+import io.github.raghavsatyadev.library.support.components.IconTooltip
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -193,24 +194,26 @@ private fun TallyIconButton(
   pressedCorner: Dp,
   modifier: Modifier = Modifier,
 ) {
-  FilledTonalIconButton(
-    onClick = onClick,
-    shapes =
-      IconButtonDefaults.shapes(
-        shape = RoundedCornerShape(restingCorner),
-        pressedShape = RoundedCornerShape(pressedCorner),
-      ),
-    colors =
-      IconButtonDefaults.filledTonalIconButtonColors(
-        containerColor = containerColor,
-        contentColor = contentColor,
-      ),
-    modifier = modifier.size(buttonSize),
-  ) {
-    Icon(
-      modifier = Modifier.size(iconSize),
-      painter = painterResource(icon),
-      contentDescription = contentDescription,
-    )
+  IconTooltip(text = contentDescription, modifier = modifier) {
+    FilledTonalIconButton(
+      onClick = onClick,
+      shapes =
+        IconButtonDefaults.shapes(
+          shape = RoundedCornerShape(restingCorner),
+          pressedShape = RoundedCornerShape(pressedCorner),
+        ),
+      colors =
+        IconButtonDefaults.filledTonalIconButtonColors(
+          containerColor = containerColor,
+          contentColor = contentColor,
+        ),
+      modifier = Modifier.size(buttonSize),
+    ) {
+      Icon(
+        modifier = Modifier.size(iconSize),
+        painter = painterResource(icon),
+        contentDescription = contentDescription,
+      )
+    }
   }
 }

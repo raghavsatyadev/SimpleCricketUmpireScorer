@@ -47,11 +47,14 @@ fun AppToolBar(
     )
   val navigationIcon: @Composable () -> Unit = {
     if (onNavigateBack != null) {
-      IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-        Icon(
-          painter = painterResource(Res.drawable.ic_arrow_back),
-          contentDescription = stringResource(Res.string.back),
-        )
+      val backLabel = stringResource(Res.string.back)
+      IconTooltip(backLabel) {
+        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+          Icon(
+            painter = painterResource(Res.drawable.ic_arrow_back),
+            contentDescription = backLabel,
+          )
+        }
       }
     }
   }

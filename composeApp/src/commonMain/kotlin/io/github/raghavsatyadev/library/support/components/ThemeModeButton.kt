@@ -50,35 +50,47 @@ fun ThemeModeButton(modifier: Modifier = Modifier) {
   var center by remember { mutableStateOf(Offset.Zero) }
   val mode = appearance.mode
   val systemDark = isSystemInDarkTheme()
-  IconButton(
-    onClick = { changeThemeMode(appearance, mode.next(), reveal, center, animate, systemDark) },
-    shapes = IconButtonDefaults.shapes(),
-    modifier = modifier.onGloballyPositioned { center = it.boundsInRoot().center },
-  ) {
-    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    AnimatedContent(
-      targetState = mode,
-      transitionSpec = { (fadeIn(effects) + scaleIn(effects, 0.6f)) togetherWith fadeOut(effects) },
-      label = "theme icon",
-    ) { shown ->
-      Icon(
-        painter =
-          painterResource(
-            when (shown) {
-              ThemeMode.System -> Res.drawable.ic_brightness_auto
-              ThemeMode.Light -> Res.drawable.ic_light_mode
-              ThemeMode.Dark -> Res.drawable.ic_dark_mode
-            }
-          ),
-        contentDescription =
-          stringResource(
-            when (shown) {
-              ThemeMode.System -> Res.string.theme_system
-              ThemeMode.Light -> Res.string.theme_light
-              ThemeMode.Dark -> Res.string.theme_dark
-            }
-          ),
-      )
+  val tooltipLabel =
+    stringResource(
+      when (mode) {
+        ThemeMode.System -> Res.string.theme_system
+        ThemeMode.Light -> Res.string.theme_light
+        ThemeMode.Dark -> Res.string.theme_dark
+      }
+    )
+  IconTooltip(tooltipLabel, modifier = modifier) {
+    IconButton(
+      onClick = { changeThemeMode(appearance, mode.next(), reveal, center, animate, systemDark) },
+      shapes = IconButtonDefaults.shapes(),
+      modifier = Modifier.onGloballyPositioned { center = it.boundsInRoot().center },
+    ) {
+      val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+      AnimatedContent(
+        targetState = mode,
+        transitionSpec = {
+          (fadeIn(effects) + scaleIn(effects, 0.6f)) togetherWith fadeOut(effects)
+        },
+        label = "theme icon",
+      ) { shown ->
+        Icon(
+          painter =
+            painterResource(
+              when (shown) {
+                ThemeMode.System -> Res.drawable.ic_brightness_auto
+                ThemeMode.Light -> Res.drawable.ic_light_mode
+                ThemeMode.Dark -> Res.drawable.ic_dark_mode
+              }
+            ),
+          contentDescription =
+            stringResource(
+              when (shown) {
+                ThemeMode.System -> Res.string.theme_system
+                ThemeMode.Light -> Res.string.theme_light
+                ThemeMode.Dark -> Res.string.theme_dark
+              }
+            ),
+        )
+      }
     }
   }
 }
