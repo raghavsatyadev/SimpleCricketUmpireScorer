@@ -32,6 +32,7 @@
 - **One-handed live scoring:** Large buttons for runs, legal balls, and wickets sit at the bottom of the screen with instant undo, automatic over counts, and live current and required run rates.
 - **Clear chase progress:** An innings progress bar changes color when the chasing side falls behind the required rate, with animations on wickets and every 50-run milestone.
 - **Saved match history:** Browse won, lost, drawn, and active matches offline, inspect full innings summaries, and switch between light, dark, and system themes.
+- **Quick theme switch:** A sun/moon button on the match list changes light or dark at once with a circular reveal, and matches animate into the screens they open.
 
 ---
 
