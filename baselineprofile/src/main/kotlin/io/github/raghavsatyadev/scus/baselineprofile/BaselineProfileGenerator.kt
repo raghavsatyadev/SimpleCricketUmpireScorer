@@ -1,9 +1,8 @@
-package io.github.raghavsatyadev.scus.baselineprofile
+﻿package io.github.raghavsatyadev.scus.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
 import org.junit.Rule
 import org.junit.Test
@@ -15,7 +14,6 @@ import org.junit.runner.RunWith
  * Run with `./gradlew :androidCMP:generateBaselineProfile` (CI uses a managed device).
  */
 @RunWith(AndroidJUnit4::class)
-@LargeTest
 class BaselineProfileGenerator {
   @get:Rule val rule = BaselineProfileRule()
 
