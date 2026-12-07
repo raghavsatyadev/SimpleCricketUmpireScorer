@@ -4,6 +4,7 @@ import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,13 +90,22 @@ class BaselineProfileGenerator {
   /** Types a name or place into every empty text field on the create-match form. */
   private fun MacrobenchmarkScope.fillEmptyTextFields() {
     val samples = listOf("Ahmedabad Royals", "Surat Strikers", "6", "City Ground")
-    device.findObjects(By.clazz("android.widget.EditText")).forEachIndexed { index, field ->
-      if (field.text.isNullOrBlank()) {
-        field.click()
-        field.text = samples[index % samples.size]
-        device.pressBack() // dismiss the keyboard
+    val fields = By.clazz("android.widget.EditText")
+    var index = 0
+    // Query again for every field: dismissing the keyboard recomposes the form.
+    while (true) {
+      val field = device.findObjects(fields).getOrNull(index) ?: break
+      try {
+        if (field.text.isNullOrBlank()) {
+          field.click()
+          device.findObjects(fields).getOrNull(index)?.text = samples[index % samples.size]
+          device.pressBack() // dismiss the keyboard
+          settle(300L)
+        }
+      } catch (_: StaleObjectException) {
         settle(300L)
       }
+      index++
     }
   }
 }
