@@ -31,6 +31,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          # The action's default list asks for the removed 'tools' package.
+          packages: 'platforms;android-36'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
@@ -41,6 +44,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      # The release build type always signs with the release key, so the profile build needs it.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_PROPERTIES: ${{ secrets.ANDROID_SECRET_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "ANDROID_KEYSTORE_BASE64 is not set"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf "%s\n" "$SECRET_PROPERTIES" > secret.properties
+          cp "$RUNNER_TEMP/release.jks" keystore_123456.jks
+          echo "storeFile=../keystore_123456.jks" >> secret.properties
 
       - name: Generate the baseline profile
         run: >
