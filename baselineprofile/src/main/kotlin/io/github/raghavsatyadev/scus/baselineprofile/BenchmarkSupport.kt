@@ -3,6 +3,8 @@ package io.github.raghavsatyadev.scus.baselineprofile
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
@@ -37,11 +39,39 @@ internal fun MacrobenchmarkScope.clickOptional(
   pattern: Pattern,
   timeoutMs: Long = FIND_TIMEOUT_MS,
 ): Boolean {
-  val target = find(pattern, timeoutMs) ?: return false
-  val center = target.visibleCenter
-  device.click(center.x, center.y)
+  val selector =
+    when {
+      device.wait(Until.hasObject(By.desc(pattern)), timeoutMs) -> By.desc(pattern)
+      device.wait(Until.hasObject(By.text(pattern)), timeoutMs) -> By.text(pattern)
+      else -> return false
+    }
+  val clicked =
+    onFresh(selector) {
+      val center = it.visibleCenter
+      device.click(center.x, center.y)
+    }
   settle()
-  return true
+  return clicked
+}
+
+/**
+ * Finds the object afresh for every try: a recomposition or screen transition between the find and
+ * the use leaves a held UiObject2 stale. False when nothing matches.
+ */
+internal fun MacrobenchmarkScope.onFresh(
+  selector: BySelector,
+  action: (UiObject2) -> Unit,
+): Boolean {
+  repeat(3) {
+    val target = device.findObject(selector) ?: return false
+    try {
+      action(target)
+      return true
+    } catch (_: StaleObjectException) {
+      device.waitForIdle()
+    }
+  }
+  return false
 }
 
 internal fun MacrobenchmarkScope.scrollDownAndUp(steps: Int = 40) {
