@@ -113,14 +113,13 @@ memory/
 # setup-env links each .agents/skills/<name> here; links, not files to commit
 .claude/skills/
 .claude/settings.local.json
+
 # >>> agent-workflow project kit (scripts/link-project.sh) >>>
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
 /.agents/
 /.claude/
 /.gemini/
 /tmp/
 # <<< agent-workflow project kit <<<
-
-# Private agent rules and notes: never commit
-/AGENTS.md
-/CLAUDE.md
-/GEMINI.md
