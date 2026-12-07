@@ -33,6 +33,7 @@ import io.github.raghavsatyadev.library.support.components.matchLocationKey
 import io.github.raghavsatyadev.library.support.components.matchTimingsKey
 import io.github.raghavsatyadev.library.support.components.rememberLiquidRippleState
 import io.github.raghavsatyadev.library.support.components.sampleCompletedMatch
+import io.github.raghavsatyadev.library.support.components.screenChrome
 import io.github.raghavsatyadev.library.support.components.sharedContent
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
@@ -101,7 +102,11 @@ fun MatchCompleteContent(
   Scaffold(
     modifier = modifier.windowInsetsPadding(WindowInsets.systemBars),
     topBar = {
-      AppToolBar(title = stringResource(Res.string.match_complete_title), onNavigateBack = onBack)
+      AppToolBar(
+        modifier = Modifier.screenChrome(),
+        title = stringResource(Res.string.match_complete_title),
+        onNavigateBack = onBack,
+      )
     },
   ) { padding ->
     Column(

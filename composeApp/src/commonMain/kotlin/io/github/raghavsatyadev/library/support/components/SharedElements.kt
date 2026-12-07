@@ -3,23 +3,22 @@ package io.github.raghavsatyadev.library.support.components
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
@@ -36,10 +35,6 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 /** The visibility scope of the nav entry this content is in, or null outside the nav host. */
 @Suppress("CompositionLocalAllowlist")
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
-
-/** True while a NavDisplay predictive back gesture is actively tracking the finger. */
-@Suppress("CompositionLocalAllowlist")
-val LocalPredictiveBackInProgress = staticCompositionLocalOf { false }
 
 /** The shared key of the create-match screen opened from the dashboard's add button. */
 const val CREATE_MATCH_KEY = "create-match"
@@ -105,7 +100,6 @@ fun Modifier.sharedContainer(
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!animationsEnabled()) return this
-  if (rememberSuppressSharedForPredictiveBack(visibility)) return this
   val spec = AppMotion.screenTransformSpec<Rect>()
   val cornerSpec = AppMotion.screenTransformSpec<Dp>()
   // Closing mirrors opening: the screen stays opaque while it shrinks and fades only at the end,
@@ -121,6 +115,8 @@ fun Modifier.sharedContainer(
     visibility.transition.animateDp(transitionSpec = { cornerSpec }, label = "container corner") {
       if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
     }
+  val shape = RoundedCornerShape(animatedCorner)
+  val backdrop = MaterialTheme.colorScheme.surface
   return with(transition) {
     this@sharedContainer.sharedBounds(
         sharedContentState = rememberSharedContentState(key = key),
@@ -133,29 +129,47 @@ fun Modifier.sharedContainer(
             ContentScale.FillWidth,
             Alignment.TopCenter,
           ),
-        clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(animatedCorner)),
+        clipInOverlayDuringTransition = OverlayClip(shape),
       )
       // Each side keeps its own final layout (no reflow) and the moving bounds clip it. Unlike a
       // scaled container, the pieces inside stay where they are drawn, so they fly true.
       .skipToLookaheadSize()
+      // A screen shrinking into its card is an opaque, crisply rounded surface the whole way, so
+      // the list behind never shows through it and nothing inside draws past its corners.
+      .then(if (fullScreen) Modifier.clip(shape).background(backdrop) else Modifier)
   }
 }
 
 /**
- * Suppresses full-screen shared-element overlays during an active predictive back gesture and
- * through its commit/cancel finish animation so `NavDisplay.predictivePopTransitionSpec` scales and
- * slides the scene cleanly under the finger.
+ * Screen chrome that has no twin on the card a screen shrinks into (the top bar, rate pills,
+ * scoring buttons). It fades out fast as the screen starts to close, so the shrinking container
+ * reads as a clean surface carrying only the shared pieces back into the card, instead of scaled
+ * controls colliding with the card mid-swipe. Opening is unchanged.
+ *
+ * A fixed tween, not a spring: predictive back seeks the closing transition by duration.
  */
 @Composable
-private fun rememberSuppressSharedForPredictiveBack(visibility: AnimatedVisibilityScope): Boolean {
-  val predictiveBack = LocalPredictiveBackInProgress.current
-  var suppressed by remember { mutableStateOf(false) }
-  if (predictiveBack) suppressed = true
-  LaunchedEffect(predictiveBack, visibility.transition.isRunning) {
-    if (!predictiveBack && !visibility.transition.isRunning) suppressed = false
+fun Modifier.screenChrome(): Modifier {
+  val visibility = LocalEntryVisibilityScope.current ?: return this
+  if (!animationsEnabled()) return this
+  return with(visibility) {
+    this@screenChrome.animateEnterExit(
+      enter = EnterTransition.None,
+      exit = fadeOut(tween(CHROME_FADE_MILLIS)),
+    )
   }
-  return suppressed
 }
+
+/**
+ * True while the screen this is in is leaving (a back swipe, key or button): chrome drawn by a
+ * modifier rather than its own node, such as a glowing outline, drops out with [screenChrome].
+ */
+@Composable
+fun isScreenClosing(): Boolean =
+  LocalEntryVisibilityScope.current?.transition?.targetState == EnterExitState.PostExit
+
+/** How quickly non-shared chrome leaves a closing screen. */
+private const val CHROME_FADE_MILLIS = 70
 
 /** How long the closing screen holds before it fades, and how long the fade takes. */
 private const val LATE_FADE_DELAY_MILLIS = 120
@@ -172,7 +186,6 @@ fun Modifier.sharedContent(key: String): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!animationsEnabled()) return this
-  if (rememberSuppressSharedForPredictiveBack(visibility)) return this
   val spec = AppMotion.screenTransformSpec<Rect>()
   return with(transition) {
     this@sharedContent.sharedBounds(

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -28,10 +30,13 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
@@ -86,7 +91,21 @@ internal fun CreateMatchForm(
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
-  val options = listOf(stringResource(Res.string.team_1), stringResource(Res.string.team_2))
+  // A failed save can land on a field scrolled off the top (Save sits at the bottom), so the
+  // failing field is brought back into view. Every tap re-runs it, even with the same error.
+  val fieldRequesters = remember { MatchField.entries.associateWith { BringIntoViewRequester() } }
+  var saveTaps by remember { mutableIntStateOf(0) }
+  LaunchedEffect(state.fieldError, saveTaps) {
+    state.fieldError?.let { fieldRequesters.getValue(it).bringIntoView() }
+  }
+  // The choices read as the teams the user typed, falling back to "Team 1" / "Team 2".
+  val team1Fallback = stringResource(Res.string.team_1)
+  val team2Fallback = stringResource(Res.string.team_2)
+  val options =
+    listOf(
+      state.team1Name.trim().ifEmpty { team1Fallback },
+      state.team2Name.trim().ifEmpty { team2Fallback },
+    )
 
   ConstraintLayout(modifier = modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp)) {
     val (
@@ -119,42 +138,51 @@ internal fun CreateMatchForm(
       value = state.team1Name,
       onValueChange = onTeam1NameChange,
       singleLine = true,
+      isError = state.fieldError == MatchField.TEAM_1,
+      supportingText = state.fieldMessage(MatchField.TEAM_1),
       label = { Text(stringResource(Res.string.team_1_name)) },
       modifier =
         Modifier.constrainAs(team1Ref) {
-          top.linkTo(dateTimeRef.bottom, margin = 12.dp)
-          start.linkTo(parent.start)
-          end.linkTo(parent.end)
-          width = Dimension.fillToConstraints
-        },
+            top.linkTo(dateTimeRef.bottom, margin = 12.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+            width = Dimension.fillToConstraints
+          }
+          .bringIntoViewRequester(fieldRequesters.getValue(MatchField.TEAM_1)),
     )
 
     OutlinedTextField(
       value = state.team2Name,
       onValueChange = onTeam2NameChange,
       singleLine = true,
+      isError = state.fieldError == MatchField.TEAM_2,
+      supportingText = state.fieldMessage(MatchField.TEAM_2),
       label = { Text(stringResource(Res.string.team_2_name)) },
       modifier =
         Modifier.constrainAs(team2Ref) {
-          top.linkTo(team1Ref.bottom, margin = 12.dp)
-          start.linkTo(parent.start)
-          end.linkTo(parent.end)
-          width = Dimension.fillToConstraints
-        },
+            top.linkTo(team1Ref.bottom, margin = 12.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+            width = Dimension.fillToConstraints
+          }
+          .bringIntoViewRequester(fieldRequesters.getValue(MatchField.TEAM_2)),
     )
 
     OutlinedTextField(
       keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
       value = state.inningOver,
       onValueChange = onInningOverChange,
+      isError = state.fieldError == MatchField.OVERS,
+      supportingText = state.fieldMessage(MatchField.OVERS),
       label = { Text(stringResource(Res.string.overs_per_inning)) },
       modifier =
         Modifier.constrainAs(overRef) {
-          top.linkTo(team2Ref.bottom, margin = 12.dp)
-          start.linkTo(parent.start)
-          end.linkTo(parent.end)
-          width = Dimension.fillToConstraints
-        },
+            top.linkTo(team2Ref.bottom, margin = 12.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+            width = Dimension.fillToConstraints
+          }
+          .bringIntoViewRequester(fieldRequesters.getValue(MatchField.OVERS)),
       singleLine = true,
     )
 
@@ -211,21 +239,27 @@ internal fun CreateMatchForm(
     OutlinedTextField(
       value = state.matchLocation,
       onValueChange = onMatchLocationChange,
+      isError = state.fieldError == MatchField.LOCATION,
+      supportingText = state.fieldMessage(MatchField.LOCATION),
       label = { Text(stringResource(Res.string.match_location)) },
       modifier =
         Modifier.constrainAs(locationRef) {
-          top.linkTo(batToggleRef.bottom, margin = 20.dp)
-          start.linkTo(parent.start)
-          end.linkTo(parent.end)
-          width = Dimension.fillToConstraints
-        },
+            top.linkTo(batToggleRef.bottom, margin = 20.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+            width = Dimension.fillToConstraints
+          }
+          .bringIntoViewRequester(fieldRequesters.getValue(MatchField.LOCATION)),
     )
 
     val saveHeight = ButtonDefaults.MediumContainerHeight
     Button(
       shapes = ButtonDefaults.shapesFor(saveHeight),
       contentPadding = ButtonDefaults.contentPaddingFor(saveHeight),
-      onClick = onSaveClick,
+      onClick = {
+        saveTaps++
+        onSaveClick()
+      },
       modifier =
         Modifier.constrainAs(saveBtnRef) {
             top.linkTo(locationRef.bottom, margin = 24.dp)
@@ -239,6 +273,10 @@ internal fun CreateMatchForm(
     }
   }
 }
+
+/** The validation message under [field], if the last save failed on it. */
+private fun CreateMatchUiState.fieldMessage(field: MatchField): (@Composable () -> Unit)? =
+  fieldErrorMessage?.takeIf { fieldError == field }?.let { message -> { Text(message) } }
 
 @Composable
 private fun ToggleButtonGroup(
@@ -274,7 +312,7 @@ private fun ToggleButtonGroup(
           )
           Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
         }
-        Text(label)
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
     }
   }

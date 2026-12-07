@@ -14,6 +14,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** A form field a validation message belongs to, so the screen shows it under that field. */
+enum class MatchField {
+  TEAM_1,
+  TEAM_2,
+  OVERS,
+  LOCATION,
+}
+
+/**
+ * A validation failure tied to one [field] of the create-match form. Typing into any of [clearedBy]
+ * clears it: a clash between two fields (same team names) goes away when either one changes, not
+ * only the one it is shown under.
+ */
+class MatchFieldError(
+  val field: MatchField,
+  message: String,
+  val clearedBy: Set<MatchField> = setOf(field),
+) : Exception(message)
+
 class CreateMatchScreenViewModel(
   private val matchRecordRepository: MatchRecordRepository,
   uiStateManager: UiStateManager,
@@ -73,14 +92,19 @@ class CreateMatchScreenViewModel(
   ) {
     val overs = inningOver.trim().toIntOrNull()
     when {
-      team1Name.isBlank() -> throw Exception("Please enter team 1 name")
-      team2Name.isBlank() -> throw Exception("Please enter team 2 name")
+      team1Name.isBlank() -> throw MatchFieldError(MatchField.TEAM_1, "Please enter team 1 name")
+      team2Name.isBlank() -> throw MatchFieldError(MatchField.TEAM_2, "Please enter team 2 name")
       team1Name.trim().equals(team2Name.trim(), ignoreCase = true) ->
-        throw Exception("Team 1 and team 2 need different names")
-      inningOver.isBlank() -> throw Exception("Please enter match overs")
+        throw MatchFieldError(
+          MatchField.TEAM_2,
+          "Team 1 and team 2 need different names",
+          clearedBy = setOf(MatchField.TEAM_1, MatchField.TEAM_2),
+        )
+      inningOver.isBlank() -> throw MatchFieldError(MatchField.OVERS, "Please enter match overs")
       overs == null || overs !in 1..MAX_OVERS ->
-        throw Exception("Overs per inning must be from 1 to $MAX_OVERS")
-      matchLocation.isBlank() -> throw Exception("Please enter match location")
+        throw MatchFieldError(MatchField.OVERS, "Overs per inning must be from 1 to $MAX_OVERS")
+      matchLocation.isBlank() ->
+        throw MatchFieldError(MatchField.LOCATION, "Please enter match location")
     }
   }
 

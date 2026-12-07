@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The app's dark canvas (BrandColorScheme backgroundDark); a lighter ball keeps its contrast. -->
+  <color name="splash_background">#101520</color>
+  <color name="splash_ball">#E0453A</color>
+</resources>

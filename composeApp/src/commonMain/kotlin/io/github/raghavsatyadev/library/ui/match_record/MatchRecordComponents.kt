@@ -45,9 +45,11 @@ import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.InningsProgressBar
 import io.github.raghavsatyadev.library.support.components.StatusPill
 import io.github.raghavsatyadev.library.support.components.StatusTone
+import io.github.raghavsatyadev.library.support.components.isScreenClosing
 import io.github.raghavsatyadev.library.support.components.matchLocationKey
 import io.github.raghavsatyadev.library.support.components.matchStatusKey
 import io.github.raghavsatyadev.library.support.components.matchTimingsKey
+import io.github.raghavsatyadev.library.support.components.screenChrome
 import io.github.raghavsatyadev.library.support.components.sharedContent
 import io.github.raghavsatyadev.library.support.components.teamNameKey
 import io.github.raghavsatyadev.library.support.components.teamOversKey
@@ -257,7 +259,7 @@ internal fun MatchScore(
           IconButton(
             onClick = showEditOversDialog,
             shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.size(EDIT_BUTTON_SIZE),
+            modifier = Modifier.size(EDIT_BUTTON_SIZE).screenChrome(),
           ) {
             Icon(
               tint = MaterialTheme.colorScheme.primary,
@@ -272,7 +274,7 @@ internal fun MatchScore(
     InningsProgressBar(
       progress = inningsProgress(record),
       behind = isBehind(record),
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier.fillMaxWidth().screenChrome(),
     )
   }
 }
@@ -291,8 +293,9 @@ internal fun MatchHeader(
     shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier =
+      // The glowing outline has no twin on the card, so it drops as the screen closes.
       modifier.luminousLiveAccent(
-        active = true,
+        active = !isScreenClosing(),
         seedColor = MaterialTheme.colorScheme.primary,
         cornerRadius = 24.dp,
       ),
@@ -329,6 +332,7 @@ internal fun MatchHeader(
                 text = stringResource(Res.string.batting),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.screenChrome(),
               )
             } else {
               Row(verticalAlignment = Alignment.CenterVertically) {
@@ -364,6 +368,7 @@ internal fun MatchHeader(
             text = " · ",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.screenChrome(),
           )
         }
         Text(

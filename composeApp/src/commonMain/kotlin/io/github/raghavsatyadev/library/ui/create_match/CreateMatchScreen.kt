@@ -49,6 +49,9 @@ data class CreateMatchUiState(
   val showDateTimePicker: Boolean = false,
   val errorCode: ErrorCode? = null,
   val errorMessage: String? = null,
+  /** The field a validation message sits under; such messages skip the error dialog. */
+  val fieldError: MatchField? = null,
+  val fieldErrorMessage: String? = null,
 )
 
 @Composable
@@ -57,6 +60,7 @@ fun CreateMatchScreen(
   sharedKey: String = CREATE_MATCH_KEY,
   viewModel: CreateMatchScreenViewModel = koinViewModel(),
   onMatchCreated: (MatchRecord) -> Unit = {},
+  onBack: () -> Unit = {},
 ) {
   LaunchedEffect(matchRecord) {
     if (matchRecord != null) {
@@ -91,11 +95,20 @@ fun CreateMatchScreen(
     }
 
   val error = (createMatchState as? UiState.Error)?.error
+  val fieldError = error?.exception as? MatchFieldError
+  val dialogError = error?.takeIf { fieldError == null }
   val renderedState =
     uiState.copy(
-      errorCode = error?.errorCode,
-      errorMessage = error?.let { it.exception?.message ?: it.errorCode.warning },
+      errorCode = dialogError?.errorCode,
+      errorMessage = dialogError?.let { it.exception?.message ?: it.errorCode.warning },
+      fieldError = fieldError?.field,
+      fieldErrorMessage = fieldError?.message,
     )
+  // Typing into the field that failed clears its message; a duplicate team name shown under
+  // Team 2 also clears when Team 1 changes (see MatchFieldError.clearedBy).
+  val clearFieldError = { field: MatchField ->
+    if (fieldError != null && field in fieldError.clearedBy) viewModel.createMatchEventConsumed()
+  }
 
   CreateMatchContent(
     state = renderedState,
@@ -105,12 +118,22 @@ fun CreateMatchScreen(
       uiState = uiState.copy(selectedDateTimeMillis = millis, showDateTimePicker = false)
     },
     onDismissDateTimePicker = { uiState = uiState.copy(showDateTimePicker = false) },
-    onTeam1NameChange = { uiState = uiState.copy(team1Name = it) },
-    onTeam2NameChange = { uiState = uiState.copy(team2Name = it) },
+    onTeam1NameChange = {
+      uiState = uiState.copy(team1Name = it)
+      clearFieldError(MatchField.TEAM_1)
+    },
+    onTeam2NameChange = {
+      uiState = uiState.copy(team2Name = it)
+      clearFieldError(MatchField.TEAM_2)
+    },
     onInningOverChange = { newText ->
       uiState = uiState.copy(inningOver = newText.filter { it.isDigit() })
+      clearFieldError(MatchField.OVERS)
     },
-    onMatchLocationChange = { uiState = uiState.copy(matchLocation = it) },
+    onMatchLocationChange = {
+      uiState = uiState.copy(matchLocation = it)
+      clearFieldError(MatchField.LOCATION)
+    },
     onTossWonByTeam1Change = { uiState = uiState.copy(tossWonByTeam1 = it) },
     onBatFirstByTeam1Change = { uiState = uiState.copy(batFirstByTeam1 = it) },
     onSaveClick = {
@@ -125,6 +148,7 @@ fun CreateMatchScreen(
       )
     },
     onDismissError = { viewModel.createMatchEventConsumed() },
+    onBack = onBack,
   )
 }
 
@@ -144,6 +168,7 @@ fun CreateMatchContent(
   onSaveClick: () -> Unit,
   onDismissError: () -> Unit,
   modifier: Modifier = Modifier,
+  onBack: () -> Unit = {},
 ) {
   state.errorCode?.let { errorCode ->
     ErrorDialog(
@@ -173,6 +198,7 @@ fun CreateMatchContent(
     topBar = {
       AppToolBar(
         title = stringResource(Res.string.create_match_title),
+        onNavigateBack = onBack,
         scrollBehavior = scrollBehavior,
       )
     },
@@ -306,8 +332,8 @@ private fun CreateMatchErrorDarkPreview() {
           team1Name = "Ahmedabad Royals",
           team2Name = "Mumbai Strikers",
           inningOver = "20",
-          errorCode = ErrorCode.UNKNOWN_ERROR,
-          errorMessage = "Please enter match location",
+          fieldError = MatchField.LOCATION,
+          fieldErrorMessage = "Please enter match location",
         ),
       onMatchDateTimeClick = {},
       onDateTimeSelected = {},

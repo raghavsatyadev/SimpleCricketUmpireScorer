@@ -13,6 +13,7 @@ internal const val TARGET_APP_ID = "io.github.raghavsatyadev.scus"
 private const val FIND_TIMEOUT_MS = 2_500L
 private const val IDLE_TIMEOUT_MS = 3_000L
 private const val SETTLE_MS = 700L
+private const val LAUNCH_TIMEOUT_MS = 5_000L
 
 /** The tested app's id, injected by the Gradle build so Dev and Prod both work. */
 internal fun benchmarkTargetPackageName(): String =
@@ -92,4 +93,6 @@ internal fun MacrobenchmarkScope.pressBackAndSettle() {
 internal fun MacrobenchmarkScope.launchApp() {
   pressHome()
   startActivityAndWait()
+  // Wait for the app's root window, so the first lookup doesn't race the splash screen.
+  device.wait(Until.hasObject(By.pkg(packageName).depth(0)), LAUNCH_TIMEOUT_MS)
 }

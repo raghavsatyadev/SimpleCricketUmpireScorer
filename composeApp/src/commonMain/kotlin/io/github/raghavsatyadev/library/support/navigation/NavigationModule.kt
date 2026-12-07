@@ -77,6 +77,7 @@ val navigationModule = module {
             AppRoutes.MatchRecord(matchId = matchRecord.matchRecordId, preview = matchRecord)
           )
         },
+        onBack = { backStack.pop() },
       )
     }
   }

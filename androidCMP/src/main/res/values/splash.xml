@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The app's light canvas (BrandColorScheme backgroundLight); values-night has the dark one. -->
+  <color name="splash_background">#FAF9F5</color>
+  <color name="splash_ball">#C62828</color>
+  <color name="splash_seam">#FFF1E6</color>
+
+  <!-- MainActivity's launch theme; installSplashScreen() swaps in postSplashScreenTheme. -->
+  <style name="Theme.SCUS.Starting" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/splash_background</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+    <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
+  </style>
+</resources>

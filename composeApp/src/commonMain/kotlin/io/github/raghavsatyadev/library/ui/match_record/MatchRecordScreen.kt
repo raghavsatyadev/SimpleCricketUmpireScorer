@@ -55,6 +55,7 @@ import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.firstInningSampleDetails
+import io.github.raghavsatyadev.library.support.components.screenChrome
 import io.github.raghavsatyadev.library.support.components.secondInningChaseSampleDetails
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
@@ -228,6 +229,7 @@ fun MatchRecordContent(
         record?.let { stringResource(Res.string.team) + " " + it.currentTeamName }
           ?: stringResource(Res.string.match_record_title)
       AppToolBar(
+        modifier = Modifier.screenChrome(),
         title = title,
         onNavigateBack = onBack,
         centerTitle = false,
@@ -320,7 +322,7 @@ fun MatchRecordContent(
             )
             MatchRates(
               record = record,
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier.fillMaxWidth().screenChrome(),
             )
           }
         }
@@ -330,7 +332,7 @@ fun MatchRecordContent(
           setWicket = onSetWicket,
           setBall = onSetBall,
           setRun = onSetRun,
-          modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+          modifier = Modifier.fillMaxWidth().padding(top = 16.dp).screenChrome(),
         )
       }
       // Over everything, but with no pointer input: taps reach the scoring buttons beneath it.

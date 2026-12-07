@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon: a cricket ball with its seam. 288dp canvas; the art stays inside the centre 192dp
+  circle the system keeps. splash_icon_animated spins it in and stitches the seam.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="288dp"
+  android:height="288dp"
+  android:viewportWidth="288"
+  android:viewportHeight="288">
+  <group
+    android:name="ball"
+    android:pivotX="144"
+    android:pivotY="144">
+    <path
+      android:fillColor="@color/splash_ball"
+      android:pathData="M72,144a72,72 0,1 0,144 0a72,72 0,1 0,-144 0z" />
+    <!-- Soft highlight, top left. -->
+    <path
+      android:pathData="M96,128A52,52 0,0 1,126 94"
+      android:strokeWidth="8"
+      android:strokeAlpha="0.35"
+      android:strokeColor="#FFFFFF"
+      android:strokeLineCap="round" />
+    <!-- The seam: two stitched rows curving round the ball. -->
+    <path
+      android:name="seamLeft"
+      android:pathData="M132,76Q114,144 132,212"
+      android:strokeWidth="5"
+      android:strokeColor="@color/splash_seam"
+      android:strokeLineCap="round" />
+    <path
+      android:name="seamRight"
+      android:pathData="M156,76Q174,144 156,212"
+      android:strokeWidth="5"
+      android:strokeColor="@color/splash_seam"
+      android:strokeLineCap="round" />
+  </group>
+</vector>
