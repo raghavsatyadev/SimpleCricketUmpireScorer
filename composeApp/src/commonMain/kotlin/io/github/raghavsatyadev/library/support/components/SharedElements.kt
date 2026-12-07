@@ -11,15 +11,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,7 +39,10 @@ val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope
 const val CREATE_MATCH_KEY = "create-match"
 
 /** The corner radius of the add-match button, which the create screen grows from. */
-val FAB_CORNER: Dp = 16.dp
+val FAB_CORNER: Dp = 24.dp
+
+/** The corner radius of a match card's copy button, which the create screen grows from. */
+val COPY_BUTTON_CORNER: Dp = 20.dp
 
 /** The shared key of the create-match screen opened by copying match [matchId]. */
 fun copyMatchKey(matchId: String): String = "copy-$matchId"
@@ -90,7 +92,6 @@ fun Modifier.sharedMatchContainer(matchId: String, fullScreen: Boolean = false):
  *
  * Does nothing outside the nav host or with motion reduced, where the screens just fade.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Modifier.sharedContainer(
   key: String,
@@ -104,22 +105,24 @@ fun Modifier.sharedContainer(
   val cornerSpec = AppMotion.screenTransformSpec<Dp>()
   // Closing mirrors opening: the screen stays opaque while it shrinks and fades only at the end,
   // where the small side fades back in. On open the small side fades out fast and the screen fades
-  // in, so the two are never both clearly visible at once.
+  // in, so the two are never both clearly visible at once. Every fade is a fixed tween, not a
+  // spring, so predictive back can seek it by duration.
   val enter =
-    if (fullScreen) fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+    if (fullScreen) fadeIn(tween(FULL_SCREEN_ENTER_MILLIS))
     else fadeIn(tween(LATE_FADE_MILLIS, delayMillis = LATE_FADE_DELAY_MILLIS))
   val exit =
     if (fullScreen) fadeOut(tween(LATE_FADE_MILLIS, delayMillis = LATE_FADE_DELAY_MILLIS))
-    else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+    else fadeOut(tween(CARD_EXIT_MILLIS))
   val animatedCorner by
     visibility.transition.animateDp(transitionSpec = { cornerSpec }, label = "container corner") {
       if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
     }
-  val shape = RoundedCornerShape(animatedCorner)
+  val containerShape = RoundedCornerShape(animatedCorner)
   val backdrop = MaterialTheme.colorScheme.surface
   return with(transition) {
+    val sharedState = rememberSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
-        sharedContentState = rememberSharedContentState(key = key),
+        sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
         enter = enter,
         exit = exit,
@@ -129,14 +132,27 @@ fun Modifier.sharedContainer(
             ContentScale.FillWidth,
             Alignment.TopCenter,
           ),
-        clipInOverlayDuringTransition = OverlayClip(shape),
+        clipInOverlayDuringTransition = OverlayClip(containerShape),
       )
       // Each side keeps its own final layout (no reflow) and the moving bounds clip it. Unlike a
       // scaled container, the pieces inside stay where they are drawn, so they fly true.
       .skipToLookaheadSize()
       // A screen shrinking into its card is an opaque, crisply rounded surface the whole way, so
-      // the list behind never shows through it and nothing inside draws past its corners.
-      .then(if (fullScreen) Modifier.clip(shape).background(backdrop) else Modifier)
+      // the list behind never shows through it and nothing inside draws past its corners. The clip
+      // only applies while a twin is on screen to shrink into, and is read in the draw phase, so a
+      // screen with no twin (its card scrolled away or gone) leaves square instead of rounding.
+      .then(
+        if (fullScreen) {
+          Modifier.graphicsLayer {
+              val shouldClip = sharedState.isMatchFound && animatedCorner > 0.dp
+              shape = containerShape
+              clip = shouldClip
+            }
+            .background(backdrop)
+        } else {
+          Modifier
+        }
+      )
   }
 }
 
@@ -174,6 +190,10 @@ private const val CHROME_FADE_MILLIS = 70
 /** How long the closing screen holds before it fades, and how long the fade takes. */
 private const val LATE_FADE_DELAY_MILLIS = 120
 private const val LATE_FADE_MILLIS = 90
+
+/** How long an opening screen takes to fade in, and its small side to fade out. */
+private const val FULL_SCREEN_ENTER_MILLIS = 150
+private const val CARD_EXIT_MILLIS = 80
 
 /**
  * A piece of content, such as a score, that moves from where it sits on one screen to where it sits

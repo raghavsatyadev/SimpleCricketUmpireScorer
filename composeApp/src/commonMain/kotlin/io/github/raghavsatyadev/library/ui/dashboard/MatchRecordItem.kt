@@ -30,6 +30,7 @@ import androidx.constraintlayout.compose.ChainStyle
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
+import io.github.raghavsatyadev.library.support.components.COPY_BUTTON_CORNER
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.LightPreview
@@ -351,7 +352,10 @@ fun MatchRecordItem(
             IconButtonDefaults.shapes(shape = copyShape, pressedShape = MaterialTheme.shapes.small),
           modifier =
             // A copy opens the create screen, which grows out of this button.
-            Modifier.sharedContainer(copyMatchKey(matchRecord.matchRecordId), corner = 20.dp),
+            Modifier.sharedContainer(
+              copyMatchKey(matchRecord.matchRecordId),
+              corner = COPY_BUTTON_CORNER,
+            ),
         ) {
           Icon(painter = painterResource(Res.drawable.ic_copy), contentDescription = copyLabel)
         }

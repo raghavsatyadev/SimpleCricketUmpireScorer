@@ -20,12 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
+import io.github.raghavsatyadev.library.support.components.COPY_BUTTON_CORNER
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.ErrorDialog
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.SAMPLE_MATCH_START_MILLIS
+import io.github.raghavsatyadev.library.support.components.screenChrome
 import io.github.raghavsatyadev.library.support.components.sharedContainer
 import io.github.raghavsatyadev.library.support.extensions.DateExtensions.formatMillisToDate
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
@@ -188,15 +190,20 @@ fun CreateMatchContent(
   val matchDateTime =
     remember(state.selectedDateTimeMillis) { state.selectedDateTimeMillis.formatMillisToDate() }
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+  // The screen grows out of the dashboard's add button, or out of a match card's copy button.
+  val corner = if (sharedKey == CREATE_MATCH_KEY) FAB_CORNER else COPY_BUTTON_CORNER
 
   Scaffold(
     modifier =
       modifier
-        .sharedContainer(sharedKey, fullScreen = true, corner = FAB_CORNER)
+        .sharedContainer(sharedKey, fullScreen = true, corner = corner)
         .windowInsetsPadding(WindowInsets.systemBars)
         .nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
+      // Nothing on this screen has a twin on the button it shrinks into, so the bar and the form
+      // (Save included) fade out as it closes and the button never fills with squeezed controls.
       AppToolBar(
+        modifier = Modifier.screenChrome(),
         title = stringResource(Res.string.create_match_title),
         onNavigateBack = onBack,
         scrollBehavior = scrollBehavior,
@@ -214,7 +221,7 @@ fun CreateMatchContent(
       onTossWonByTeam1Change = onTossWonByTeam1Change,
       onBatFirstByTeam1Change = onBatFirstByTeam1Change,
       onSaveClick = onSaveClick,
-      modifier = Modifier.padding(innerPadding),
+      modifier = Modifier.padding(innerPadding).screenChrome(),
     )
   }
 }

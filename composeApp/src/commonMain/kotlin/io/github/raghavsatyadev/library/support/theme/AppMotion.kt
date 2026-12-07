@@ -6,9 +6,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -40,12 +38,13 @@ object AppMotion {
   fun <T> containerSpec(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultSpatialSpec()
 
   /**
-   * For a container that grows into a whole screen (a card opening into its detail). Critically
-   * damped: the expressive spatial springs bounce, and a screen edge that overshoots and comes back
-   * reads as a glitch. About 450 ms, slow enough for the eye to follow the card.
+   * For a container that grows into a whole screen (a card opening into its detail). An emphasized
+   * tween, not a spring: the expressive spatial springs bounce, and a screen edge that overshoots
+   * and comes back reads as a glitch. 260 ms, the same length as the nav host's hold and fade, so
+   * the container lands as the screens finish swapping.
    */
   fun <T> screenTransformSpec(): FiniteAnimationSpec<T> =
-    spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = SCREEN_TRANSFORM_STIFFNESS)
+    tween(durationMillis = SCREEN_TRANSFORM_MILLIS, easing = Emphasized)
 
   /** For fades and colour changes. */
   @Composable
@@ -70,8 +69,11 @@ object AppMotion {
   /** Material's emphasized decelerate curve: quick to arrive, gentle to settle. */
   val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
+  /** Material's emphasized curve, for a container that moves the whole way on screen. */
+  private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
   private const val SCRUB_DURATION_MILLIS = 350
-  private const val SCREEN_TRANSFORM_STIFFNESS = 700f
+  private const val SCREEN_TRANSFORM_MILLIS = 260
   private const val DRIFT_PERIOD_MILLIS = 60_000
 }
 
