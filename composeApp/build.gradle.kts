@@ -31,6 +31,13 @@ kotlin {
     androidMain.dependencies {
       implementation(libs.compose.ui.preview)
       implementation(libs.compose.activity)
+      // Android runs the newer androidx Nav3 / Lifecycle builds; iOS stays on the
+      // JetBrains multiplatform builds from commonMain.
+      implementation(libs.navigation3.ui)
+      implementation(libs.navigation3.runtime)
+      implementation(libs.lifecycle.viewmodel.navigation3)
+      // SharedContentConfig(DeferredTransitionBehavior.SeekToTarget) needs Animation 1.14.
+      implementation(libs.compose.ui.animation)
     }
 
     commonMain.dependencies {
@@ -47,6 +54,32 @@ kotlin {
 
   compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
 }
+
+// CMP 1.13 pulls androidx Compose 1.13 onto Android; keep every androidx Compose core group on the
+// Android-only version so animation, foundation, runtime and ui never mix. iOS, common metadata
+// and KSP configurations stay on what CMP resolves.
+val composeUi: String = libs.versions.compose.ui.get()
+val alignedComposeGroups =
+  setOf(
+    "androidx.compose.animation",
+    "androidx.compose.foundation",
+    "androidx.compose.runtime",
+    "androidx.compose.ui",
+  )
+
+configurations
+  .matching { it.name.startsWith("android", ignoreCase = true) }
+  .configureEach {
+    resolutionStrategy.eachDependency {
+      val alignRipple =
+        requested.group == "androidx.compose.material" &&
+          requested.name.startsWith("material-ripple")
+      if (requested.group in alignedComposeGroups || alignRipple) {
+        useVersion(composeUi)
+        because("one androidx Compose version on Android")
+      }
+    }
+  }
 
 dependencies {
   androidRuntimeClasspath(libs.compose.ui.tooling)

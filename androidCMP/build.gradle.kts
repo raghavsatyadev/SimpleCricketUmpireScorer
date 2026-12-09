@@ -81,6 +81,28 @@ baselineProfile {
   dexLayoutOptimization = true
 }
 
+// Keep every androidx Compose core group on one version: CMP 1.13 drags in 1.13 artifacts, and
+// mixed Compose versions crash R8 builds at runtime. This module is Android-only, so align all.
+val composeUi: String = libs.versions.compose.ui.get()
+val alignedComposeGroups =
+  setOf(
+    "androidx.compose.animation",
+    "androidx.compose.foundation",
+    "androidx.compose.runtime",
+    "androidx.compose.ui",
+  )
+
+configurations.configureEach {
+  resolutionStrategy.eachDependency {
+    val alignRipple =
+      requested.group == "androidx.compose.material" && requested.name.startsWith("material-ripple")
+    if (requested.group in alignedComposeGroups || alignRipple) {
+      useVersion(composeUi)
+      because("one androidx Compose version on Android")
+    }
+  }
+}
+
 dependencies {
   implementation(projects.composeApp)
   implementation(libs.androidx.profileinstaller)

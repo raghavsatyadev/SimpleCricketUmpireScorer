@@ -120,7 +120,7 @@ fun Modifier.sharedContainer(
   val containerShape = RoundedCornerShape(animatedCorner)
   val backdrop = MaterialTheme.colorScheme.surface
   return with(transition) {
-    val sharedState = rememberSharedContentState(key = key)
+    val sharedState = rememberSeekableSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
         sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
@@ -209,7 +209,7 @@ fun Modifier.sharedContent(key: String): Modifier {
   val spec = AppMotion.screenTransformSpec<Rect>()
   return with(transition) {
     this@sharedContent.sharedBounds(
-      sharedContentState = rememberSharedContentState(key = key),
+      sharedContentState = rememberSeekableSharedContentState(key = key),
       animatedVisibilityScope = visibility,
       boundsTransform = BoundsTransform { _, _ -> spec },
       resizeMode =
