@@ -39,8 +39,8 @@ import scus.composeapp.generated.resources.theme_system
 
 /**
  * Cycles the theme: follow the device, light, dark. The new theme is uncovered by a circle that
- * grows from this button (a fade with motion reduced). Shows nothing outside the app root, such as
- * in previews.
+ * grows from this button (switches at once with motion reduced). Shows nothing outside the app
+ * root, such as in previews.
  */
 @Composable
 fun ThemeModeButton(modifier: Modifier = Modifier) {
