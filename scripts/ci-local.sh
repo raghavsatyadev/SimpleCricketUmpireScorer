@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the GitHub CI checks locally, before committing or pushing.
 #
-# Mirrors .github/workflows/ci.yml:
+# Mirrors the CI checks below (there is no .github/workflows/ci.yml in this repo):
 #   job 1  ktfmt-check  — ktfmt --google-style --dry-run --set-exit-if-changed
 #   job 2  build-app    — ./gradlew :${APP_MODULE#:}:compile${APP_VARIANT}Kotlin
 #

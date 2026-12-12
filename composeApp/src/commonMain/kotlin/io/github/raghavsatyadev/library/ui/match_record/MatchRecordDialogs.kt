@@ -83,6 +83,9 @@ internal fun ResetDialog(
   )
 }
 
+/** Whole overs, optionally with a ball count of 0 to 5 after a dot ("10", "10.4"). */
+private val OversInputPattern = Regex("""\d+(\.[0-5])?""")
+
 @Composable
 internal fun EditOversDialog(
   record: BasicMatchUIDetails,
@@ -91,6 +94,7 @@ internal fun EditOversDialog(
 ) {
   var editedOvers by remember { mutableStateOf(record.totalOvers) }
   var belowBowled by remember { mutableStateOf(false) }
+  var invalidOvers by remember { mutableStateOf(false) }
   AlertDialog(
     onDismissRequest = dismissDialog,
     title = { Text(stringResource(Res.string.edit_total_overs)) },
@@ -100,9 +104,10 @@ internal fun EditOversDialog(
         onValueChange = {
           editedOvers = it
           belowBowled = false
+          invalidOvers = false
         },
         singleLine = true,
-        isError = belowBowled,
+        isError = belowBowled || invalidOvers,
         supportingText =
           if (belowBowled) {
             { Text(stringResource(Res.string.warning_overs_below_bowled)) }
@@ -117,8 +122,16 @@ internal fun EditOversDialog(
         shapes = ButtonDefaults.shapes(),
         onClick = {
           try {
-            val editedBalls = oversToBalls(editedOvers)
-            if (editedBalls < oversToBalls(record.currentFormattedOvers)) {
+            val input = editedOvers.trim()
+            // "0" and "10.9" (a ball count above 5) are not valid overs; 0 balls would stall
+            // scoring.
+            if (!OversInputPattern.matches(input) || oversToBalls(input) <= 0) {
+              invalidOvers = true
+              return@TextButton
+            }
+            val editedBalls = oversToBalls(input)
+            // currentOvers is "3.2"; currentFormattedOvers is "3.2 / 12.0" and cannot be parsed.
+            if (editedBalls < oversToBalls(record.currentOvers)) {
               belowBowled = true
               return@TextButton
             }

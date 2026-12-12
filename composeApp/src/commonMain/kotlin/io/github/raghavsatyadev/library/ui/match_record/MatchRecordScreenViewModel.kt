@@ -17,7 +17,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+/** A side is all out after ten wickets (eleven players). Team sizes are not configurable. */
+private const val MAX_WICKETS = 10
 
 class MatchRecordScreenViewModel(
   private val matchRecordDataUtil: MatchRecordDataUtil,
@@ -27,6 +32,12 @@ class MatchRecordScreenViewModel(
   val matchRecordEvent = _matchRecordEvent.asStateFlow()
 
   private var loadingJob: Job? = null
+
+  /**
+   * Serializes every read-modify-write of a match record. Each tap runs in its own coroutine, so
+   * without this two fast taps read the same score and one update is lost.
+   */
+  private val recordMutex = Mutex()
 
   /** Shows [record] at once, until the database copy arrives. Does nothing once one is shown. */
   fun showPreview(record: MatchRecord?) {
@@ -73,146 +84,170 @@ class MatchRecordScreenViewModel(
 
   fun reset(matchRecordID: String, resetFull: Boolean = false) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        if (resetFull) {
-          matchRecord.team1Detail.runs = 0
-          matchRecord.team1Detail.wickets = 0
-          matchRecord.team1Detail.balls = 0
-          matchRecord.team2Detail.runs = 0
-          matchRecord.team2Detail.wickets = 0
-          matchRecord.team2Detail.balls = 0
-          matchRecord.isFirstInningComplete = false
-        } else {
-          if (matchRecord.isTeam1CurrentlyBatting()) {
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          if (resetFull) {
             matchRecord.team1Detail.runs = 0
             matchRecord.team1Detail.wickets = 0
             matchRecord.team1Detail.balls = 0
-          } else {
             matchRecord.team2Detail.runs = 0
             matchRecord.team2Detail.wickets = 0
             matchRecord.team2Detail.balls = 0
+            matchRecord.isFirstInningComplete = false
+          } else {
+            if (matchRecord.isTeam1CurrentlyBatting()) {
+              matchRecord.team1Detail.runs = 0
+              matchRecord.team1Detail.wickets = 0
+              matchRecord.team1Detail.balls = 0
+            } else {
+              matchRecord.team2Detail.runs = 0
+              matchRecord.team2Detail.wickets = 0
+              matchRecord.team2Detail.balls = 0
+            }
           }
+          matchRecordDataUtil.update(matchRecord)
         }
-        matchRecordDataUtil.update(matchRecord)
       }
     }
   }
 
   fun setRun(matchRecordID: String, runCount: Int, increase: Boolean = true) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
-        if (increase) {
-          val batting =
-            if (team1CurrentlyBatting) matchRecord.team1Detail else matchRecord.team2Detail
-          val other =
-            if (team1CurrentlyBatting) matchRecord.team2Detail else matchRecord.team1Detail
-          // In the chase a single hit can pass the target by at most a six.
-          if (matchRecord.isFirstInningComplete && batting.runs + runCount > other.runs + 6) {
-            return@withContext
-          }
-          batting.runs += runCount
-        } else {
-          if (team1CurrentlyBatting) {
-            if (matchRecord.team1Detail.runs - runCount < 0) return@withContext
-            matchRecord.team1Detail.runs -= runCount
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
+          if (increase) {
+            val batting =
+              if (team1CurrentlyBatting) matchRecord.team1Detail else matchRecord.team2Detail
+            val other =
+              if (team1CurrentlyBatting) matchRecord.team2Detail else matchRecord.team1Detail
+            // In the chase a single hit can pass the target by at most a six.
+            if (matchRecord.isFirstInningComplete && batting.runs + runCount > other.runs + 6) {
+              return@withContext
+            }
+            batting.runs += runCount
           } else {
-            if (matchRecord.team2Detail.runs - runCount < 0) return@withContext
-            matchRecord.team2Detail.runs -= runCount
+            if (team1CurrentlyBatting) {
+              if (matchRecord.team1Detail.runs - runCount < 0) return@withContext
+              matchRecord.team1Detail.runs -= runCount
+            } else {
+              if (matchRecord.team2Detail.runs - runCount < 0) return@withContext
+              matchRecord.team2Detail.runs -= runCount
+            }
           }
+          matchRecord.markStarted()
+          matchRecordDataUtil.update(matchRecord)
         }
-        matchRecordDataUtil.update(matchRecord)
       }
     }
   }
 
   fun setWicket(matchRecordID: String, increase: Boolean = true) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
-        if (increase) {
-          if (team1CurrentlyBatting) {
-            matchRecord.team1Detail.wickets++
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
+          if (increase) {
+            if (team1CurrentlyBatting) {
+              if (matchRecord.team1Detail.wickets >= MAX_WICKETS) return@withContext
+              matchRecord.team1Detail.wickets++
+            } else {
+              if (matchRecord.team2Detail.wickets >= MAX_WICKETS) return@withContext
+              matchRecord.team2Detail.wickets++
+            }
           } else {
-            matchRecord.team2Detail.wickets++
+            if (team1CurrentlyBatting) {
+              if (matchRecord.team1Detail.wickets - 1 < 0) return@withContext
+              matchRecord.team1Detail.wickets--
+            } else {
+              if (matchRecord.team2Detail.wickets - 1 < 0) return@withContext
+              matchRecord.team2Detail.wickets--
+            }
           }
-        } else {
-          if (team1CurrentlyBatting) {
-            if (matchRecord.team1Detail.wickets - 1 < 0) return@withContext
-            matchRecord.team1Detail.wickets--
-          } else {
-            if (matchRecord.team2Detail.wickets - 1 < 0) return@withContext
-            matchRecord.team2Detail.wickets--
-          }
+          matchRecord.markStarted()
+          matchRecordDataUtil.update(matchRecord)
         }
-        matchRecordDataUtil.update(matchRecord)
       }
     }
   }
 
   fun setBall(matchRecordID: String, ballCount: Int, increase: Boolean = true) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
-        if (increase) {
-          if (team1CurrentlyBatting) {
-            if (matchRecord.team1Detail.balls + ballCount > matchRecord.ballsPerInning) {
-              return@withContext
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
+          if (increase) {
+            if (team1CurrentlyBatting) {
+              if (matchRecord.team1Detail.balls + ballCount > matchRecord.ballsPerInning) {
+                return@withContext
+              }
+              matchRecord.team1Detail.balls += ballCount
+            } else {
+              if (matchRecord.team2Detail.balls + ballCount > matchRecord.ballsPerInning) {
+                return@withContext
+              }
+              matchRecord.team2Detail.balls += ballCount
             }
-            matchRecord.team1Detail.balls += ballCount
           } else {
-            if (matchRecord.team2Detail.balls + ballCount > matchRecord.ballsPerInning) {
-              return@withContext
+            if (team1CurrentlyBatting) {
+              if (matchRecord.team1Detail.balls - ballCount < 0) return@withContext
+              matchRecord.team1Detail.balls -= ballCount
+            } else {
+              if (matchRecord.team2Detail.balls - ballCount < 0) return@withContext
+              matchRecord.team2Detail.balls -= ballCount
             }
-            matchRecord.team2Detail.balls += ballCount
           }
-        } else {
-          if (team1CurrentlyBatting) {
-            if (matchRecord.team1Detail.balls - ballCount < 0) return@withContext
-            matchRecord.team1Detail.balls -= ballCount
-          } else {
-            if (matchRecord.team2Detail.balls - ballCount < 0) return@withContext
-            matchRecord.team2Detail.balls -= ballCount
-          }
+          matchRecord.markStarted()
+          matchRecordDataUtil.update(matchRecord)
         }
-        matchRecordDataUtil.update(matchRecord)
       }
     }
   }
 
   fun endInning(matchRecordID: String) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        matchRecord.isFirstInningComplete = true
-        matchRecord.rrrAtSecondInningStart = matchRecord.getRRR()
-        matchRecordDataUtil.update(matchRecord)
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          matchRecord.isFirstInningComplete = true
+          matchRecord.rrrAtSecondInningStart = matchRecord.getRRR()
+          matchRecordDataUtil.update(matchRecord)
+        }
       }
     }
   }
 
   fun endMatch(matchRecordID: String) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        matchRecord.finish()
-        matchRecordDataUtil.update(matchRecord)
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          matchRecord.finish()
+          matchRecordDataUtil.update(matchRecord)
+        }
       }
     }
   }
 
   fun editTotalOvers(matchRecordID: String, editedOversInBalls: Int) {
     viewModelScope.launch {
-      withContext(ioDispatcher) {
-        val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
-        matchRecord.ballsPerInning = editedOversInBalls
-        matchRecordDataUtil.update(matchRecord)
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          matchRecord.ballsPerInning = editedOversInBalls
+          matchRecordDataUtil.update(matchRecord)
+        }
       }
     }
+  }
+
+  /** The first scoring action moves a match from not started to in progress. */
+  private fun MatchRecord.markStarted() {
+    if (status == MatchStatus.NOT_STARTED) status = MatchStatus.IN_PROGRESS
   }
 
   /** Sets the result from the scores and the end time. */

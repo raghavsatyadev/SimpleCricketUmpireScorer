@@ -15,6 +15,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -56,6 +59,33 @@ data class CreateMatchUiState(
   val fieldErrorMessage: String? = null,
 )
 
+/** Keeps the typed form across a rotation, which recreates the activity (no configChanges). */
+private val CreateMatchFormSaver: Saver<CreateMatchUiState, Any> =
+  listSaver<CreateMatchUiState, Any>(
+    save = {
+      listOf(
+        it.selectedDateTimeMillis,
+        it.team1Name,
+        it.team2Name,
+        it.inningOver,
+        it.matchLocation,
+        it.tossWonByTeam1,
+        it.batFirstByTeam1,
+      )
+    },
+    restore = {
+      CreateMatchUiState(
+        selectedDateTimeMillis = it[0] as Long,
+        team1Name = it[1] as String,
+        team2Name = it[2] as String,
+        inningOver = it[3] as String,
+        matchLocation = it[4] as String,
+        tossWonByTeam1 = it[5] as Boolean,
+        batFirstByTeam1 = it[6] as Boolean,
+      )
+    },
+  )
+
 @Composable
 fun CreateMatchScreen(
   matchRecord: MatchRecord? = null,
@@ -82,7 +112,7 @@ fun CreateMatchScreen(
   }
 
   var uiState by
-    remember(matchRecord) {
+    rememberSaveable(matchRecord, stateSaver = CreateMatchFormSaver) {
       mutableStateOf(
         CreateMatchUiState(
           selectedDateTimeMillis = matchRecord?.startDateTime ?: System.now().toEpochMilliseconds(),
