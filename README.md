@@ -41,10 +41,12 @@
 <details>
 <summary>Build from source &amp; developer notes</summary>
 
-Build the Android debug APK in one command:
+Build the Android debug APK:
 
 ```bash
-git clone https://github.com/raghavsatyadev/SimpleCricketUmpireScorer.git && cd SimpleCricketUmpireScorer && ./gradlew :androidCMP:assembleDevDebug
+git clone https://github.com/raghavsatyadev/SimpleCricketUmpireScorer.git
+cd SimpleCricketUmpireScorer
+./gradlew :androidCMP:assembleDevDebug
 ```
 
 Modules: `composeApp` (shared Compose Multiplatform UI and scoring logic), `androidCMP`, and `iosApp`.
