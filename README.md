@@ -41,13 +41,13 @@
 <details>
 <summary>Build from source &amp; developer notes</summary>
 
+Build the Android debug APK in one command:
+
 ```bash
-./gradlew :androidCMP:assembleDevDebug      # Android debug APK
-./gradlew :androidCMP:assembleProdRelease   # Android release APK (requires signing config)
-bash scripts/ci-local.sh                    # ktfmt + compile check
+git clone https://github.com/raghavsatyadev/SimpleCricketUmpireScorer.git && cd SimpleCricketUmpireScorer && ./gradlew :androidCMP:assembleDevDebug
 ```
 
-Modules: `composeApp` (shared Compose Multiplatform UI and scoring logic), `androidCMP`, and `iosApp`. Coding agents start at [AGENTS.md](AGENTS.md).
+Modules: `composeApp` (shared Compose Multiplatform UI and scoring logic), `androidCMP`, and `iosApp`.
 
 </details>
 
