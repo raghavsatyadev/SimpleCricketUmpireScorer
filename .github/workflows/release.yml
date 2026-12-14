@@ -1,7 +1,7 @@
 name: Release
 
-# On a version tag (v*): builds every download and opens a draft GitHub release with them.
-# Write the notes and publish it by hand. The Play Store .aab is built locally.
+# On a version tag (v*): builds every download and publishes a GitHub release with them.
+# The Play Store .aab is built locally.
 on:
   push:
     tags: ['v*']
@@ -32,8 +32,8 @@ jobs:
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
 
-      - name: Draft the release
+      - name: Publish the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --draft --generate-notes --title "SCUS $GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"
+        run: gh release create "$GITHUB_REF_NAME" out/* --generate-notes --title "SCUS $GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"
