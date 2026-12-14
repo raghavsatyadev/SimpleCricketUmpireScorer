@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.library.support.theme.AppMotion
 import io.github.raghavsatyadev.library.support.theme.AppTheme
-import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 
 /**
  * How much of the innings is bowled. Always the same wavy line, in either innings and at any point
@@ -63,7 +63,7 @@ fun InningsProgressBar(progress: Float, behind: Boolean, modifier: Modifier = Mo
 @DarkPreview
 @Composable
 private fun InningsProgressBarPreview() {
-  AppTheme {
+  AppTheme(darkTheme = false) {
     Column(modifier = Modifier.padding(16.dp)) {
       InningsProgressBar(progress = 0.4f, behind = false)
       InningsProgressBar(

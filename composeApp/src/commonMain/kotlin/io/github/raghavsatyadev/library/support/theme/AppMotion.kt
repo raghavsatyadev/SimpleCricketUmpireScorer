@@ -12,9 +12,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.MotionDurationScale
 
 /**
  * Motion roles. Values read as data (scores, overs, progress) never overshoot: they use the effects
@@ -75,22 +72,4 @@ object AppMotion {
   private const val SCRUB_DURATION_MILLIS = 350
   private const val SCREEN_TRANSFORM_MILLIS = 260
   private const val DRIFT_PERIOD_MILLIS = 60_000
-}
-
-/**
- * True when the user chose to reduce motion in the app. Read it through [animationsEnabled], which
- * also covers the device's own setting.
- */
-@Suppress("CompositionLocalAllowlist") val LocalReduceMotion = staticCompositionLocalOf { false }
-
-/**
- * False when motion should be reduced: the device has animations off (animator duration scale 0) or
- * [LocalReduceMotion] is set. Compose animations end at once by themselves when the device has
- * animations off; this flag is for motion Compose does not time (an infinite loop, the moving wave
- * of a wavy indicator) and for choosing a short fade over spatial motion.
- */
-@Composable
-fun animationsEnabled(): Boolean {
-  val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-  return scale > 0f && !LocalReduceMotion.current
 }

@@ -41,10 +41,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.library.support.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
 import io.github.raghavsatyadev.library.support.components.InningsProgressBar
-import io.github.raghavsatyadev.library.support.components.StatusPill
-import io.github.raghavsatyadev.library.support.components.StatusTone
 import io.github.raghavsatyadev.library.support.components.isScreenClosing
 import io.github.raghavsatyadev.library.support.components.matchLocationKey
 import io.github.raghavsatyadev.library.support.components.matchStatusKey
@@ -56,7 +57,6 @@ import io.github.raghavsatyadev.library.support.components.teamOversKey
 import io.github.raghavsatyadev.library.support.components.teamScoreKey
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.oversToBalls
-import io.github.raghavsatyadev.library.support.theme.luminousLiveAccent
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
@@ -294,10 +294,10 @@ internal fun MatchHeader(
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier =
       // The glowing outline has no twin on the card, so it drops as the screen closes.
-      modifier.luminousLiveAccent(
+      modifier.luminousEnergyBorder(
         active = !isScreenClosing(),
-        seedColor = MaterialTheme.colorScheme.primary,
-        cornerRadius = 24.dp,
+        shape = MaterialTheme.shapes.large,
+        seed = MaterialTheme.colorScheme.primary,
       ),
   ) {
     Column(
@@ -307,7 +307,14 @@ internal fun MatchHeader(
       StatusPill(
         text = stringResource(Res.string.in_progress),
         tone = StatusTone.Active,
-        modifier = Modifier.sharedContent(matchStatusKey(matchId)),
+        modifier =
+          Modifier.sharedContent(matchStatusKey(matchId))
+            .luminousEnergyBorder(
+              active = true,
+              shape = MaterialTheme.shapes.small,
+              seed = MaterialTheme.colorScheme.primary,
+              strokeWidth = 1.25.dp,
+            ),
       )
       Spacer(modifier = Modifier.height(6.dp))
       Row(modifier = Modifier.fillMaxWidth()) {

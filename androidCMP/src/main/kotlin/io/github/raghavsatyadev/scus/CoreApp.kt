@@ -1,15 +1,20 @@
 package io.github.raghavsatyadev.scus
 
 import android.app.Application
-import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
-import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.library.support.initKoin
+import io.github.raghavsatyadev.scus.update.createAppUpdates
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 
 class CoreApp : Application() {
+  /** Self-updates from GitHub releases in Dev/Git builds; a no-op in the Play build. */
+  val appUpdates: AppUpdates by lazy { createAppUpdates(this) }
+
   override fun onCreate() {
     super.onCreate()
     // Opt-in only: nothing is written until the user agrees.

@@ -1,19 +1,17 @@
 package io.github.raghavsatyadev.library.support.theme
 
 import androidx.compose.runtime.Composable
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 
-/** Keeps the user's [ThemeMode] choice across app restarts. */
+/** Keeps the user's light/dark choice across app restarts. */
 interface ThemeModeStore {
-  /** The saved mode, or [ThemeMode.System] when nothing (or something unknown) is saved. */
-  fun load(): ThemeMode
+  /** The saved mode; an old "System" choice or nothing saved reads as dark. */
+  fun load(): AppThemeMode
 
-  fun save(mode: ThemeMode)
+  fun save(mode: AppThemeMode)
 }
 
 internal const val THEME_MODE_KEY = "theme_mode"
-
-internal fun String?.toThemeMode(): ThemeMode =
-  ThemeMode.entries.firstOrNull { it.name == this } ?: ThemeMode.System
 
 /** The platform's small key-value store for the theme choice. */
 @Composable internal expect fun rememberThemeModeStore(): ThemeModeStore

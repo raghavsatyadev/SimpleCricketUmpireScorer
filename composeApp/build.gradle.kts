@@ -42,8 +42,10 @@ kotlin {
     }
 
     commonMain.dependencies {
-      api(libs.diagnostics.core)
-      implementation(libs.diagnostics.ui)
+      api(appkit.appkit.diagnostics.core)
+      implementation(appkit.appkit.diagnostics.ui)
+      implementation(appkit.bundles.appkit.theme)
+      implementation(appkit.bundles.appkit.ui)
       implementation(libs.bundles.compose.mp)
       implementation(libs.bundles.koin.mp)
       implementation(libs.bundles.coil.mp)
@@ -55,7 +57,10 @@ kotlin {
     }
   }
 
-  compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
+  compilerOptions {
+    freeCompilerArgs.add("-Xexpect-actual-classes")
+    optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
+  }
 }
 
 // CMP 1.13 pulls androidx Compose 1.13 onto Android; keep every androidx Compose core group on the

@@ -22,8 +22,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
+import io.github.raghavsatyadev.appkit.nav3.rememberSeekableSharedContentState
 import io.github.raghavsatyadev.library.support.theme.AppMotion
-import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 
 /** The [SharedTransitionScope] around the nav host, or null outside it (previews). */
 // The nav host provides both scopes; the cards and screens that share bounds sit several layers

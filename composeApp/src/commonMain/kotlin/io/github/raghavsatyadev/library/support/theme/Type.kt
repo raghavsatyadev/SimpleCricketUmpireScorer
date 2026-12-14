@@ -1,85 +1,27 @@
-@file:OptIn(ExperimentalTextApi::class)
-
 package io.github.raghavsatyadev.library.support.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
-import org.jetbrains.compose.resources.Font
-import scus.composeapp.generated.resources.Res
-import scus.composeapp.generated.resources.gflex_variable
+import io.github.raghavsatyadev.appkit.theme.ui.flexFontFamily
+import io.github.raghavsatyadev.appkit.theme.ui.flexGrade
 
 private const val TABULAR = "tnum"
-private val ScoreboardWeight = FontWeight(750)
 
-@Composable
-private fun googleSansFlexFamily(
-  opsz: Float,
-  wdth: Float,
-  rond: Float,
-  grade: Int,
-  overrideBoldWeight: Int? = null,
-): FontFamily =
-  FontFamily(
-    listOf(
-        FontWeight.Normal,
-        FontWeight.Medium,
-        FontWeight.SemiBold,
-        FontWeight.Bold,
-        ScoreboardWeight,
-        FontWeight.ExtraBold,
-      )
-      .map { weight ->
-        val axisWeight =
-          if (overrideBoldWeight != null && weight >= FontWeight.Bold) overrideBoldWeight
-          else weight.weight
-        Font(
-          resource = Res.font.gflex_variable,
-          weight = weight,
-          style = FontStyle.Normal,
-          variationSettings =
-            FontVariation.Settings(
-              FontVariation.weight(axisWeight),
-              FontVariation.width(wdth),
-              FontVariation.grade(grade),
-              FontVariation.Setting("opsz", opsz),
-              FontVariation.Setting("ROND", rond),
-            ),
-        )
-      }
-  )
-
-@Composable
-fun getAppFontFamily(darkTheme: Boolean = false): FontFamily =
-  googleSansFlexFamily(
-    opsz = 16f,
-    wdth = 100f,
-    rond = 20f,
-    grade = if (darkTheme) -25 else 0,
-  )
+// Google Sans Flex has no 750 instance in AppKit's family; ExtraBold is the closest real weight.
+private val ScoreboardWeight = FontWeight.ExtraBold
 
 @Composable
 fun getAppTypoGraphy(darkTheme: Boolean = false): Typography {
-  val grade = if (darkTheme) -25 else 0
-  val scoreboardFamily =
-    googleSansFlexFamily(
-      opsz = 144f,
-      wdth = 92f,
-      rond = 60f,
-      grade = grade,
-      overrideBoldWeight = 750,
-    )
-  val headlineFamily = googleSansFlexFamily(opsz = 48f, wdth = 96f, rond = 55f, grade = grade)
-  val bodyFamily = googleSansFlexFamily(opsz = 16f, wdth = 100f, rond = 20f, grade = grade)
+  val grade = flexGrade(darkTheme)
+  val scoreboardFamily = flexFontFamily(opsz = 144f, wdth = 92f, rond = 60f, grad = grade)
+  val headlineFamily = flexFontFamily(opsz = 48f, wdth = 96f, rond = 55f, grad = grade)
+  val bodyFamily = flexFontFamily(opsz = 16f, wdth = 100f, rond = 20f, grad = grade)
 
   val baseline = Typography()
 
-  // High-impact scoreboard display (opsz 144, wght 750, wdth 92, ROND 60) + tabular figures
+  // High-impact scoreboard display (opsz 144, ExtraBold, wdth 92, ROND 60) + tabular figures
   // across all scores, overs, CRR, RRR, and match cards so digits never shift sideways.
   return Typography(
     displayLarge =

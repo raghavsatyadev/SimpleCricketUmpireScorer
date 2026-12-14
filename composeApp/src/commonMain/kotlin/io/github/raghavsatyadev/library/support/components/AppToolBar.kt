@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -114,21 +115,21 @@ fun AppToolBar(
 @DarkPreview
 @Composable
 fun AppToolBarPreview() {
-  AppTheme { AppToolBar(title = "SCUS", onNavigateBack = {}) }
+  AppTheme(darkTheme = false) { AppToolBar(title = "SCUS", onNavigateBack = {}) }
 }
 
 @LightPreview
 @DarkPreview
 @Composable
 fun AppToolBarWithoutBackButtonPreview() {
-  AppTheme { AppToolBar(title = "SCUS", onNavigateBack = null) }
+  AppTheme(darkTheme = false) { AppToolBar(title = "SCUS", onNavigateBack = null) }
 }
 
 @LightPreview
 @DarkPreview
 @Composable
 fun AppToolBarCollapsingPreview() {
-  AppTheme {
+  AppTheme(darkTheme = false) {
     AppToolBar(
       title = "SCUS",
       onNavigateBack = {},

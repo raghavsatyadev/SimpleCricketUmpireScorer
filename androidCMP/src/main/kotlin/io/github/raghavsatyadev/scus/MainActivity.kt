@@ -4,21 +4,27 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import io.github.raghavsatyadev.appkit.updater.ui.UpdateDialog
 import io.github.raghavsatyadev.library.support.theme.AppRoot
 import io.github.raghavsatyadev.library.ui.main.MainScreen
-import io.github.raghavsatyadev.scus.update.SelfUpdatePrompt
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     installSplashScreen()
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    val updates = (application as CoreApp).appUpdates
+    // Baseline profile and benchmark build types must not get a dialog in their way.
+    val checkOnStart = BuildConfig.BUILD_TYPE == "release" || BuildConfig.BUILD_TYPE == "debug"
     setContent {
       AppRoot {
         MainScreen()
-        // Read the constant directly: R8 then drops the whole updater from ProdRelease.
-        if (BuildConfig.SELF_UPDATE_ENABLED) SelfUpdatePrompt()
+        if (updates.isEnabled) {
+          if (checkOnStart) LaunchedEffect(Unit) { updates.check(manual = false) }
+          UpdateDialog(updates)
+        }
       }
     }
   }

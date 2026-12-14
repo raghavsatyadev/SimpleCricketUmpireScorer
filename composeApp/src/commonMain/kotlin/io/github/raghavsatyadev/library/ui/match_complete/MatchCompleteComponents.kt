@@ -39,11 +39,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.motion.LiquidRippleState
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
+import io.github.raghavsatyadev.appkit.motion.liquidRipple
 import io.github.raghavsatyadev.library.support.components.DriftingShape
-import io.github.raghavsatyadev.library.support.components.LiquidRippleState
-import io.github.raghavsatyadev.library.support.components.StatusPill
-import io.github.raghavsatyadev.library.support.components.StatusTone
-import io.github.raghavsatyadev.library.support.components.liquidRipple
 import io.github.raghavsatyadev.library.support.components.sharedContent
 import io.github.raghavsatyadev.library.support.components.teamNameKey
 import io.github.raghavsatyadev.library.support.components.teamOversKey
@@ -53,7 +54,6 @@ import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
 import io.github.raghavsatyadev.library.support.theme.AppMotion
-import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res

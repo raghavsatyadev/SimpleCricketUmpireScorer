@@ -52,20 +52,17 @@ android {
       dimension = "isPlayStoreVersion"
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
     }
     // Same app as Prod, distributed through GitHub releases: it updates itself from there.
     create("Git") {
       dimension = "isPlayStoreVersion"
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
     create("Dev") {
       dimension = "isPlayStoreVersion"
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
   }
   buildFeatures {
@@ -122,6 +119,9 @@ dependencies {
   implementation(libs.bundles.android.mp)
   implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
   implementation(libs.compose.material3.mp)
+  implementation(appkit.bundles.appkit.updater.play.clean)
+  // The installer (REQUEST_INSTALL_PACKAGES) only in the Dev and Git flavors, never Prod.
+  "DevImplementation"(appkit.appkit.updater.android.installer)
+  "GitImplementation"(appkit.appkit.updater.android.installer)
   debugImplementation(libs.compose.ui.tooling)
-  // debugImplementation(libs.bundles.update.libs)
 }

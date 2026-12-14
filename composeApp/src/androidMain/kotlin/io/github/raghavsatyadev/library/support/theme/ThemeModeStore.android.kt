@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 
 @Composable
 internal actual fun rememberThemeModeStore(): ThemeModeStore {
@@ -11,10 +12,11 @@ internal actual fun rememberThemeModeStore(): ThemeModeStore {
   return remember(context) {
     val prefs = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
     object : ThemeModeStore {
-      override fun load(): ThemeMode = prefs.getString(THEME_MODE_KEY, null).toThemeMode()
+      override fun load(): AppThemeMode =
+        AppThemeMode.fromStorage(prefs.getString(THEME_MODE_KEY, null))
 
-      override fun save(mode: ThemeMode) {
-        prefs.edit().putString(THEME_MODE_KEY, mode.name).apply()
+      override fun save(mode: AppThemeMode) {
+        prefs.edit().putString(THEME_MODE_KEY, mode.toStorage()).apply()
       }
     }
   }

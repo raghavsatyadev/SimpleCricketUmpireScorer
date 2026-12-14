@@ -105,9 +105,8 @@
     <string name="rrr_at_start">RRR at start: %1$s</string>
     <string name="required_runs_balls_at_end">Required at the end\n%1$s</string>
 
-    <string name="theme_system">Theme: follow device. Tap for light</string>
-    <string name="theme_light">Theme: light. Tap for dark</string>
-    <string name="theme_dark">Theme: dark. Tap to follow device</string>
+    <string name="theme_to_light">Switch to light theme</string>
+    <string name="theme_to_dark">Switch to dark theme</string>
 
     <string name="empty_matches_title">No matches yet</string>
     <string name="empty_matches_message">Tap Add Match to score your first game.</string>

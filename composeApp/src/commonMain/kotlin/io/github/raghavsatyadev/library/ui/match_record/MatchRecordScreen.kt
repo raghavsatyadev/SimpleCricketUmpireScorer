@@ -48,11 +48,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.CelebrationKind
+import io.github.raghavsatyadev.appkit.components.CelebrationOverlay
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.library.support.components.AppToolBar
-import io.github.raghavsatyadev.library.support.components.CelebrationKind
-import io.github.raghavsatyadev.library.support.components.CelebrationOverlay
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
-import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.firstInningSampleDetails
 import io.github.raghavsatyadev.library.support.components.screenChrome
@@ -63,7 +64,6 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isMatchCompleted
 import io.github.raghavsatyadev.library.support.theme.AppMotion
 import io.github.raghavsatyadev.library.support.theme.AppTheme
-import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -200,7 +200,7 @@ fun MatchRecordContent(
   // Celebrate events, not taps: a wicket gets a burst, every 50 runs a confetti shower. A run is
   // tapped a hundred times a match, so it only gets the score swap. Never on an undo or on open.
   var celebrationTrigger by remember { mutableIntStateOf(0) }
-  var celebrationKind by remember { mutableStateOf(CelebrationKind.Wicket) }
+  var celebrationKind by remember { mutableStateOf(CelebrationKind.Burst) }
   var milestoneRuns by remember { mutableIntStateOf(0) }
   val score = record?.let { parseScore(it.currentRunsAndWickets) }
   var previousScore by remember { mutableStateOf(score) }
@@ -212,7 +212,7 @@ fun MatchRecordContent(
     val wicket = score.second > before.second
     if (milestone || wicket) {
       // A milestone outranks a wicket that lands on the same change.
-      celebrationKind = if (milestone) CelebrationKind.Milestone else CelebrationKind.Wicket
+      celebrationKind = if (milestone) CelebrationKind.Shower else CelebrationKind.Burst
       milestoneRuns = score.first / RUN_MILESTONE * RUN_MILESTONE
       celebrationTrigger++
       haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -340,7 +340,7 @@ fun MatchRecordContent(
         trigger = celebrationTrigger,
         kind = celebrationKind,
         label =
-          if (celebrationKind == CelebrationKind.Milestone) {
+          if (celebrationKind == CelebrationKind.Shower) {
             stringResource(Res.string.celebrate_runs, milestoneRuns)
           } else {
             stringResource(Res.string.celebrate_wicket)

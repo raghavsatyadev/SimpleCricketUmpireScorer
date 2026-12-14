@@ -30,12 +30,13 @@ import androidx.constraintlayout.compose.ChainStyle
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.StatusPill
+import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
 import io.github.raghavsatyadev.library.support.components.COPY_BUTTON_CORNER
 import io.github.raghavsatyadev.library.support.components.DarkPreview
-import io.github.raghavsatyadev.library.support.components.IconTooltip
 import io.github.raghavsatyadev.library.support.components.LightPreview
-import io.github.raghavsatyadev.library.support.components.StatusPill
-import io.github.raghavsatyadev.library.support.components.StatusTone
 import io.github.raghavsatyadev.library.support.components.copyMatchKey
 import io.github.raghavsatyadev.library.support.components.matchLocationKey
 import io.github.raghavsatyadev.library.support.components.matchStatusKey
@@ -53,7 +54,6 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.getTeamRunsAndWickets
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
 import io.github.raghavsatyadev.library.support.theme.AppTheme
-import io.github.raghavsatyadev.library.support.theme.luminousLiveAccent
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
@@ -66,7 +66,7 @@ import scus.composeapp.generated.resources.ic_delete
 @DarkPreview
 @Composable
 fun MatchRecordItemPreview() {
-  AppTheme {
+  AppTheme(darkTheme = false) {
     val matchRecord = getSampleMatchRecord(1)
     val properties = MatchRecordProperties.rememberMatchRecordProperties()
     MatchRecordItem(
@@ -109,10 +109,10 @@ fun MatchRecordItem(
   Card(
     onClick = { onMatchClick(matchRecord) },
     modifier =
-      modifier.luminousLiveAccent(
+      modifier.luminousEnergyBorder(
         active = isLiveMatch,
-        seedColor = MaterialTheme.colorScheme.primary,
-        cornerRadius = 24.dp,
+        shape = MaterialTheme.shapes.large,
+        seed = MaterialTheme.colorScheme.primary,
       ),
     shape = MaterialTheme.shapes.large,
     colors =
@@ -227,7 +227,14 @@ fun MatchRecordItem(
               end.linkTo(parent.end)
               top.linkTo(parent.top)
               visibility = combineStatusVisibility
-            },
+            }
+            // A live match's pill keeps the calm glow of a running innings.
+            .luminousEnergyBorder(
+              active = combinedTone == StatusTone.Active,
+              shape = MaterialTheme.shapes.small,
+              seed = MaterialTheme.colorScheme.primary,
+              strokeWidth = 1.25.dp,
+            ),
       )
       StatusPill(
         text = team1Status,

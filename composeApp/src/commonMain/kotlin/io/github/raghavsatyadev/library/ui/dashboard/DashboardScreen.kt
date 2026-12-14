@@ -29,6 +29,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,30 +49,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsButton
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.library.support.Constants
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
-import io.github.raghavsatyadev.library.support.components.DiagnosticsButton
 import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
-import io.github.raghavsatyadev.library.support.components.PrivacyPolicyButton
 import io.github.raghavsatyadev.library.support.components.ReportDrawn
 import io.github.raghavsatyadev.library.support.components.StaggeredEntrance
-import io.github.raghavsatyadev.library.support.components.ThemeModeButton
 import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
 import io.github.raghavsatyadev.library.support.components.sharedContainer
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.components.staggerDelayMillis
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.theme.AppTheme
+import io.github.raghavsatyadev.library.support.theme.LocalAppearance
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -80,12 +85,18 @@ import scus.composeapp.generated.resources.add_match
 import scus.composeapp.generated.resources.app_name
 import scus.composeapp.generated.resources.delete_match_record
 import scus.composeapp.generated.resources.delete_match_record_message
+import scus.composeapp.generated.resources.diagnostics_and_feedback
+import scus.composeapp.generated.resources.diagnostics_close
 import scus.composeapp.generated.resources.empty_matches_message
 import scus.composeapp.generated.resources.empty_matches_title
 import scus.composeapp.generated.resources.ic_add
 import scus.composeapp.generated.resources.ic_ball
 import scus.composeapp.generated.resources.ic_delete
+import scus.composeapp.generated.resources.ic_privacy
 import scus.composeapp.generated.resources.no
+import scus.composeapp.generated.resources.privacy_policy
+import scus.composeapp.generated.resources.theme_to_dark
+import scus.composeapp.generated.resources.theme_to_light
 import scus.composeapp.generated.resources.yes
 
 @Composable
@@ -143,9 +154,19 @@ fun DashboardContent(
         title = stringResource(Res.string.app_name),
         scrollBehavior = scrollBehavior,
         actions = {
-          DiagnosticsButton()
-          PrivacyPolicyButton()
-          ThemeModeButton()
+          DiagnosticsButton(
+            label = stringResource(Res.string.diagnostics_and_feedback),
+            closeLabel = stringResource(Res.string.diagnostics_close),
+          )
+          PrivacyPolicyAction()
+          LocalAppearance.current?.let { appearance ->
+            ExpressiveThemeToggleButton(
+              mode = appearance.mode,
+              onModeChange = { appearance.mode = it },
+              toLightLabel = stringResource(Res.string.theme_to_light),
+              toDarkLabel = stringResource(Res.string.theme_to_dark),
+            )
+          }
         },
       )
     },
@@ -406,4 +427,20 @@ private fun DeleteMatchDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
       }
     },
   )
+}
+
+/** Opens the hosted privacy policy in the browser. */
+@Composable
+private fun PrivacyPolicyAction() {
+  val uriHandler = LocalUriHandler.current
+  val label = stringResource(Res.string.privacy_policy)
+  IconTooltip(label) {
+    IconButton(
+      // openUri throws on a device with no browser.
+      onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },
+      shapes = IconButtonDefaults.shapes(),
+    ) {
+      Icon(painter = painterResource(Res.drawable.ic_privacy), contentDescription = label)
+    }
+  }
 }

@@ -24,8 +24,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.library.support.theme.AppMotion
-import io.github.raghavsatyadev.library.support.theme.animationsEnabled
 
 /** How long one item takes to fade and rise in. */
 const val ENTRANCE_DURATION_MILLIS: Int = 180
