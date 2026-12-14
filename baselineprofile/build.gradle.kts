@@ -1,6 +1,6 @@
 plugins {
-  alias(libs.plugins.android.test)
-  alias(libs.plugins.baselineprofile)
+  alias(appkit.plugins.android.test)
+  alias(appkit.plugins.baselineprofile)
 }
 
 kotlin { jvmToolchain(21) }
@@ -45,10 +45,9 @@ baselineProfile {
 }
 
 dependencies {
-  implementation(libs.androidx.junit)
-  implementation(libs.androidx.test.core)
-  implementation(libs.androidx.uiautomator)
-  implementation(libs.androidx.benchmark.macro.junit4)
+  implementation(appkit.androidx.junit)
+  implementation(appkit.androidx.test.core)
+  implementation(appkit.bundles.benchmark)
 }
 
 androidComponents {

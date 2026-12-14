@@ -1,13 +1,13 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-  alias(libs.plugins.kotlin.multiplatform)
-  alias(libs.plugins.kotlin.multiplatform.library)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.kotlin.serialization)
-  alias(libs.plugins.ksp)
-  alias(libs.plugins.room3)
+  alias(appkit.plugins.kotlin.multiplatform)
+  alias(appkit.plugins.kotlin.multiplatform.library)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
+  alias(appkit.plugins.kotlin.serialization)
+  alias(appkit.plugins.ksp)
+  alias(appkit.plugins.room3)
 }
 
 room3 { schemaDirectory("$projectDir/schemas") }
@@ -30,15 +30,14 @@ kotlin {
 
   sourceSets {
     androidMain.dependencies {
-      implementation(libs.compose.ui.preview)
-      implementation(libs.compose.activity)
+      implementation(appkit.androidx.compose.ui.tooling.preview)
+      implementation(appkit.androidx.activity.compose)
       // Android runs the newer androidx Nav3 / Lifecycle builds; iOS stays on the
       // JetBrains multiplatform builds from commonMain.
-      implementation(libs.navigation3.ui)
-      implementation(libs.navigation3.runtime)
-      implementation(libs.lifecycle.viewmodel.navigation3)
+      implementation(appkit.bundles.navigation)
+      implementation(appkit.lifecycle.viewmodel.navigation3)
       // SharedContentConfig(DeferredTransitionBehavior.SeekToTarget) needs Animation 1.14.
-      implementation(libs.compose.ui.animation)
+      implementation(appkit.androidx.compose.animation)
     }
 
     commonMain.dependencies {
@@ -46,14 +45,15 @@ kotlin {
       implementation(appkit.appkit.diagnostics.ui)
       implementation(appkit.bundles.appkit.theme)
       implementation(appkit.bundles.appkit.ui)
-      implementation(libs.bundles.compose.mp)
-      implementation(libs.bundles.koin.mp)
-      implementation(libs.bundles.coil.mp)
-      implementation(libs.bundles.lifecycle.mp)
-      implementation(libs.bundles.navigation.mp)
-      implementation(libs.bundles.room.mp)
-      implementation(libs.kotlinx.serialization.json)
-      implementation(libs.kotlinx.datetime)
+      implementation(appkit.bundles.compose.mp)
+      implementation(appkit.compose.constraint.mp)
+      implementation(appkit.bundles.koin.mp)
+      implementation(appkit.bundles.coil.mp)
+      implementation(appkit.bundles.lifecycle.mp)
+      implementation(appkit.bundles.navigation.mp)
+      implementation(appkit.bundles.room.mp)
+      implementation(appkit.kotlinx.serialization.json)
+      implementation(appkit.kotlinx.datetime)
     }
   }
 
@@ -66,7 +66,7 @@ kotlin {
 // CMP 1.13 pulls androidx Compose 1.13 onto Android; keep every androidx Compose core group on the
 // Android-only version so animation, foundation, runtime and ui never mix. iOS, common metadata
 // and KSP configurations stay on what CMP resolves.
-val composeUi: String = libs.versions.compose.ui.get()
+val composeUi: String = appkit.versions.compose.ui.get()
 val alignedComposeGroups =
   setOf(
     "androidx.compose.animation",
@@ -90,8 +90,8 @@ configurations
   }
 
 dependencies {
-  androidRuntimeClasspath(libs.compose.ui.tooling)
-  add("kspAndroid", libs.room3.compiler.mp)
-  add("kspIosSimulatorArm64", libs.room3.compiler.mp)
-  add("kspIosArm64", libs.room3.compiler.mp)
+  androidRuntimeClasspath(appkit.androidx.compose.ui.tooling)
+  add("kspAndroid", appkit.room3.compiler.mp)
+  add("kspIosSimulatorArm64", appkit.room3.compiler.mp)
+  add("kspIosArm64", appkit.room3.compiler.mp)
 }

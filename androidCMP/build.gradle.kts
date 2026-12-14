@@ -1,13 +1,13 @@
 import java.util.Properties
 
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.baselineprofile)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.hotswan.compiler)
-  alias(libs.plugins.kotlin.serialization)
-  alias(libs.plugins.ksp)
+  alias(appkit.plugins.android.application)
+  alias(appkit.plugins.baselineprofile)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
+  alias(appkit.plugins.hotswan.compiler)
+  alias(appkit.plugins.kotlin.serialization)
+  alias(appkit.plugins.ksp)
 }
 
 kotlin { jvmToolchain(21) }
@@ -92,7 +92,7 @@ baselineProfile {
 
 // Keep every androidx Compose core group on one version: CMP 1.13 drags in 1.13 artifacts, and
 // mixed Compose versions crash R8 builds at runtime. This module is Android-only, so align all.
-val composeUi: String = libs.versions.compose.ui.get()
+val composeUi: String = appkit.versions.compose.ui.get()
 val alignedComposeGroups =
   setOf(
     "androidx.compose.animation",
@@ -114,14 +114,22 @@ configurations.configureEach {
 
 dependencies {
   implementation(projects.composeApp)
-  implementation(libs.androidx.profileinstaller)
+  implementation(appkit.androidx.profileinstaller)
   "baselineProfile"(project(":baselineprofile"))
-  implementation(libs.bundles.android.mp)
-  implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
-  implementation(libs.compose.material3.mp)
+  implementation(appkit.androidx.splashscreen)
+  implementation(appkit.androidx.compose.ui.tooling.preview)
+  implementation(appkit.androidx.activity.compose)
+  implementation(appkit.bundles.koin)
+  implementation(appkit.koin.core)
+  implementation(appkit.koin.compose.mp)
+  implementation(appkit.koin.compose.viewmodel.mp)
+  // Keep androidx Compose foundation on the same version as ui.
+  implementation(appkit.androidx.compose.ui)
+  implementation(appkit.androidx.compose.foundation)
+  implementation(appkit.compose.material3)
   implementation(appkit.bundles.appkit.updater.play.clean)
   // The installer (REQUEST_INSTALL_PACKAGES) only in the Dev and Git flavors, never Prod.
   "DevImplementation"(appkit.appkit.updater.android.installer)
   "GitImplementation"(appkit.appkit.updater.android.installer)
-  debugImplementation(libs.compose.ui.tooling)
+  debugImplementation(appkit.androidx.compose.ui.tooling)
 }
