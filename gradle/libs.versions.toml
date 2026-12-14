@@ -24,11 +24,11 @@ compileSdkPreview = "Baklava"
 buildTools = "36.1.0"
 
 # App Version Codes
-versionCode = "6"
-versionName = "1.1.1"
+versionCode = "7"
+versionName = "1.1.2"
 
 # Plugin Versions
-agp = "9.6.0-alpha08"
+agp = "9.6.0-alpha09"
 kotlin = "2.5.0"
 kotlinx-datetime = "0.8.0"
 ksp = "2.3.15"
