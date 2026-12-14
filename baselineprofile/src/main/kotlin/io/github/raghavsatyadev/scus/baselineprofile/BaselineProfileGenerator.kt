@@ -1,4 +1,4 @@
-﻿package io.github.raghavsatyadev.scus.baselineprofile
+package io.github.raghavsatyadev.scus.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
@@ -24,8 +24,8 @@ class BaselineProfileGenerator {
     rule.collect(
       packageName = benchmarkTargetPackageName(),
       includeInStartupProfile = true,
-      maxIterations = 5,
-      stableIterations = 3,
+      maxIterations = 1,
+      stableIterations = 1,
     ) {
       launchApp()
       settle()
@@ -38,8 +38,8 @@ class BaselineProfileGenerator {
     rule.collect(
       packageName = benchmarkTargetPackageName(),
       includeInStartupProfile = false,
-      maxIterations = 5,
-      stableIterations = 3,
+      maxIterations = 1,
+      stableIterations = 1,
     ) {
       launchApp()
       settle()
