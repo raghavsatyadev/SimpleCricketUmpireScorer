@@ -1,4 +1,5 @@
 [versions]
+localDiagnostics = "0.1.1"
 
 # App Name
 debugAppName = "SCUS"
@@ -70,6 +71,8 @@ uiautomator = "2.4.1"
 work-manager = "2.12.0"
 
 [libraries]
+diagnostics-core = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-core", version.ref = "localDiagnostics" }
+diagnostics-ui = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-ui", version.ref = "localDiagnostics" }
 # Classpaths
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 

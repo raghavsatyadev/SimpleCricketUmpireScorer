@@ -112,4 +112,6 @@
     <string name="empty_matches_title">No matches yet</string>
     <string name="empty_matches_message">Tap Add Match to score your first game.</string>
     <string name="warning_overs_below_bowled">Overs cannot be fewer than already bowled</string>
+    <string name="diagnostics_and_feedback">Diagnostics and feedback</string>
+    <string name="diagnostics_close">Close</string>
 </resources>

@@ -1,6 +1,9 @@
 package io.github.raghavsatyadev.scus
 
 import android.app.Application
+import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.library.support.initKoin
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -9,6 +12,15 @@ import org.koin.androidx.workmanager.koin.workManagerFactory
 class CoreApp : Application() {
   override fun onCreate() {
     super.onCreate()
+    // Opt-in only: nothing is written until the user agrees.
+    DiagnosticsManager.initialize(
+      DiagnosticsConfig(
+        appName = "SCUS",
+        appVersion = BuildConfig.VERSION_NAME,
+        githubRepo = "raghavsatyadev/SimpleCricketUmpireScorer",
+      ),
+      AndroidDiagnosticsPlatform(this),
+    )
     initKoin {
       androidLogger()
       androidContext(this@CoreApp)

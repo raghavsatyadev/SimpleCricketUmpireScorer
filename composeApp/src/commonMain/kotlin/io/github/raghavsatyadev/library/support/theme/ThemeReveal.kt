@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.withSaveLayer
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlinx.coroutines.CompletableDeferred
@@ -91,6 +92,7 @@ fun AppRoot(content: @Composable () -> Unit) {
   AppTheme(darkTheme = dark) {
     ThemeRevealHost(themeKey = dark) {
       CompositionLocalProvider(LocalAppearance provides appearance, content = content)
+      DiagnosticsHost()
     }
   }
 }

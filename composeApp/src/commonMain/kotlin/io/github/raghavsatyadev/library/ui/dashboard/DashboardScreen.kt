@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.DiagnosticsButton
 import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
@@ -142,6 +143,7 @@ fun DashboardContent(
         title = stringResource(Res.string.app_name),
         scrollBehavior = scrollBehavior,
         actions = {
+          DiagnosticsButton()
           PrivacyPolicyButton()
           ThemeModeButton()
         },
