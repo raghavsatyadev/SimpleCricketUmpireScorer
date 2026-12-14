@@ -52,14 +52,26 @@ android {
       dimension = "isPlayStoreVersion"
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
+    }
+    // Same app as Prod, distributed through GitHub releases: it updates itself from there.
+    create("Git") {
+      dimension = "isPlayStoreVersion"
+      applicationId = libs.versions.appIdProd.get()
+      resValue("string", "app_name", libs.versions.releaseAppName.get())
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
     create("Dev") {
       dimension = "isPlayStoreVersion"
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
   }
-  buildFeatures { resValues = true }
+  buildFeatures {
+    buildConfig = true
+    resValues = true
+  }
   packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
@@ -67,7 +79,7 @@ androidComponents {
   beforeVariants { variant ->
     if (
       (variant.flavorName == "Dev" && variant.buildType != "debug") ||
-        (variant.flavorName == "Prod" && variant.buildType == "debug")
+        (variant.flavorName in setOf("Prod", "Git") && variant.buildType == "debug")
     ) {
       variant.enable = false
     }
@@ -109,6 +121,7 @@ dependencies {
   "baselineProfile"(project(":baselineprofile"))
   implementation(libs.bundles.android.mp)
   implementation("androidx.compose.foundation:foundation:${libs.versions.compose.ui.get()}")
+  implementation(libs.compose.material3.mp)
   debugImplementation(libs.compose.ui.tooling)
   // debugImplementation(libs.bundles.update.libs)
 }

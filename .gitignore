@@ -17,6 +17,8 @@ google-services.json
 keystore.gradle
 local.properties
 release
+# The "debug" rule above must not hide the debug source set.
+!/androidCMP/src/debug/
 gradle-daemon-jvm.properties
 secret.properties
 

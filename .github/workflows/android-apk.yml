@@ -1,8 +1,9 @@
 name: Android .apk
 
-# Manual, or called by release.yml on a version tag. Builds the signed release APK (the Play Store
-# .aab is built locally). Signing comes from the ANDROID_KEYSTORE_BASE64 and ANDROID_SECRET_PROPERTIES
-# repository secrets: the keystore and the signing properties, minus storeFile, that the build reads.
+# Manual, or called by release.yml on a version tag. Builds the signed GitRelease APK, which updates
+# itself from GitHub releases (the Play Store ProdRelease .aab is built locally). Signing comes from
+# the ANDROID_KEYSTORE_BASE64 and ANDROID_SECRET_PROPERTIES repository secrets: the keystore and the
+# signing properties, minus storeFile, that the build reads.
 on:
   workflow_dispatch:
   workflow_call:
@@ -45,11 +46,11 @@ jobs:
           echo "storeFile=../keystore_123456.jks" >> secret.properties
 
       - name: Build the .apk
-        run: chmod +x gradlew && ./gradlew :androidCMP:assembleProdRelease --console=plain
+        run: chmod +x gradlew && ./gradlew :androidCMP:assembleGitRelease --console=plain
 
       - name: Upload the .apk
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: apk
-          path: androidCMP/build/outputs/apk/**/*.apk
+          path: androidCMP/build/outputs/apk/Git/release/*.apk
           if-no-files-found: error
