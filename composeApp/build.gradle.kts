@@ -16,6 +16,7 @@ kotlin {
   android {
     namespace = libs.versions.sharedAndroidId.get()
     compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 2 } }
+    minSdk = libs.versions.minSdk.get().toInt()
     androidResources.enable = true
     compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
   }

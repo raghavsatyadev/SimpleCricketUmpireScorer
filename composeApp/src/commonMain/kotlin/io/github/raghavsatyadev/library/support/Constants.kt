@@ -1,6 +1,11 @@
 package io.github.raghavsatyadev.library.support
 
 object Constants {
+  object Links {
+    const val PRIVACY_POLICY =
+      "https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html"
+  }
+
   object Other {
     const val MEDIA_TYPE_JSON = "application/json; charset=utf-8"
   }

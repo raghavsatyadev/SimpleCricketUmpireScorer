@@ -60,6 +60,7 @@ import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.PrivacyPolicyButton
 import io.github.raghavsatyadev.library.support.components.ReportDrawn
 import io.github.raghavsatyadev.library.support.components.StaggeredEntrance
 import io.github.raghavsatyadev.library.support.components.ThemeModeButton
@@ -140,7 +141,10 @@ fun DashboardContent(
       AppToolBar(
         title = stringResource(Res.string.app_name),
         scrollBehavior = scrollBehavior,
-        actions = { ThemeModeButton() },
+        actions = {
+          PrivacyPolicyButton()
+          ThemeModeButton()
+        },
       )
     },
   ) { innerPadding ->
