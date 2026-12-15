@@ -42,7 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsButton
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.library.support.Constants
 import io.github.raghavsatyadev.library.support.components.DarkPreview
@@ -54,8 +54,6 @@ import io.github.raghavsatyadev.library.support.theme.LocalAppearance
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
-import scus.composeapp.generated.resources.diagnostics_and_feedback
-import scus.composeapp.generated.resources.diagnostics_close
 import scus.composeapp.generated.resources.ic_privacy
 import scus.composeapp.generated.resources.privacy_policy
 
@@ -216,14 +214,21 @@ internal fun UmpireSettingsSheetContent(
       onCheckedChange = { checked -> onUpdatePreset { it.copy(keepScreenOnEnabled = checked) } },
     )
 
-    LocalAppearance.current?.let { appearance ->
-      ExpressiveThemeSwitchRow(
-        mode = appearance.mode,
-        onModeChange = { appearance.mode = it },
-      )
-    }
-
     HorizontalDivider()
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(
+        text = "Appearance",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = colors.primary,
+      )
+      LocalAppearance.current?.let { appearance ->
+        Surface(shape = RoundedCornerShape(18.dp), color = colors.surfaceContainerHigh) {
+          ExpressiveThemeSwitchRow(mode = appearance.mode, onModeChange = { appearance.mode = it })
+        }
+      }
+    }
 
     FilledTonalButton(
       onClick = onReplayOnboarding,
@@ -233,27 +238,28 @@ internal fun UmpireSettingsSheetContent(
       Text("Re-run Setup Guide")
     }
 
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      DiagnosticsButton(
-        label = stringResource(Res.string.diagnostics_and_feedback),
-        closeLabel = stringResource(Res.string.diagnostics_close),
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(
+        text = "Diagnostics & Logs",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = colors.primary,
       )
-      OutlinedButton(
-        onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        Icon(
-          painter = painterResource(Res.drawable.ic_privacy),
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.size(8.dp))
-        Text(stringResource(Res.string.privacy_policy))
-      }
+      DiagnosticsSettingsSection()
+    }
+
+    OutlinedButton(
+      onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },
+      shapes = ButtonDefaults.shapes(),
+      modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+    ) {
+      Icon(
+        painter = painterResource(Res.drawable.ic_privacy),
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(Modifier.size(8.dp))
+      Text(stringResource(Res.string.privacy_policy))
     }
   }
 }

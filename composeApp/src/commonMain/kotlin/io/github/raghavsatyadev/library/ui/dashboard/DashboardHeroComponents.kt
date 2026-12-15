@@ -58,10 +58,10 @@ import scus.composeapp.generated.resources.add_match
 import scus.composeapp.generated.resources.ic_add
 import scus.composeapp.generated.resources.ic_ball
 
-/** Crisp 24dp sliders icon for the Home Settings action without external icon packs. */
-internal val SettingsSlidersIcon: ImageVector by lazy {
+/** Crisp 24dp gear icon for the Home top-right Settings action without external icon packs. */
+internal val SettingsGearIcon: ImageVector by lazy {
   ImageVector.Builder(
-      name = "SettingsSliders",
+      name = "SettingsGear",
       defaultWidth = 24.dp,
       defaultHeight = 24.dp,
       viewportWidth = 24f,
@@ -74,18 +74,68 @@ internal val SettingsSlidersIcon: ImageVector by lazy {
       strokeLineCap = StrokeCap.Round,
       strokeLineJoin = StrokeJoin.Round,
     ) {
-      moveTo(4f, 7f)
-      horizontalLineTo(10f)
-      moveTo(14f, 7f)
-      horizontalLineTo(20f)
-      moveTo(12f, 5f)
-      verticalLineTo(9f)
-      moveTo(4f, 17f)
-      horizontalLineTo(14f)
-      moveTo(18f, 17f)
-      horizontalLineTo(20f)
-      moveTo(16f, 15f)
-      verticalLineTo(19f)
+      moveTo(12.22f, 2f)
+      horizontalLineToRelative(-0.44f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, -2f, 2f)
+      verticalLineToRelative(0.18f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, -1f, 1.73f)
+      lineToRelative(-0.43f, 0.25f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, -2f, 0f)
+      lineToRelative(-0.15f, -0.08f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, -2.73f, 0.73f)
+      lineToRelative(-0.22f, 0.38f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 0.73f, 2.73f)
+      lineToRelative(0.15f, 0.1f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 1f, 1.72f)
+      verticalLineToRelative(0.51f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, -1f, 1.74f)
+      lineToRelative(-0.15f, 0.09f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, -0.73f, 2.73f)
+      lineToRelative(0.22f, 0.38f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 2.73f, 0.73f)
+      lineToRelative(0.15f, -0.08f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 2f, 0f)
+      lineToRelative(0.43f, 0.25f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 1f, 1.73f)
+      verticalLineTo(20f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 2f, 2f)
+      horizontalLineToRelative(0.44f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 2f, -2f)
+      verticalLineToRelative(-0.18f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 1f, -1.73f)
+      lineToRelative(0.43f, -0.25f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 2f, 0f)
+      lineToRelative(0.15f, 0.08f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 2.73f, -0.73f)
+      lineToRelative(0.22f, -0.39f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, -0.73f, -2.73f)
+      lineToRelative(-0.15f, -0.08f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, -1f, -1.74f)
+      verticalLineToRelative(-0.5f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 1f, -1.74f)
+      lineToRelative(0.15f, -0.09f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, 0.73f, -2.73f)
+      lineToRelative(-0.22f, -0.38f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, -2.73f, -0.73f)
+      lineToRelative(-0.15f, 0.08f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, -2f, 0f)
+      lineToRelative(-0.43f, -0.25f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = true, -1f, -1.73f)
+      verticalLineTo(4f)
+      arcToRelative(2f, 2f, 0f, isMoreThanHalf = false, isPositiveArc = false, -2f, -2f)
+      close()
+    }
+    .path(
+      fill = null,
+      stroke = SolidColor(Color.Black),
+      strokeLineWidth = 2f,
+      strokeLineCap = StrokeCap.Round,
+      strokeLineJoin = StrokeJoin.Round,
+    ) {
+      moveTo(15f, 12f)
+      arcToRelative(3f, 3f, 0f, isMoreThanHalf = true, isPositiveArc = true, -6f, 0f)
+      arcToRelative(3f, 3f, 0f, isMoreThanHalf = true, isPositiveArc = true, 6f, 0f)
+      close()
     }
     .build()
 }
@@ -117,10 +167,7 @@ internal fun HeroLiveMatchCard(
     shape = cardShape,
     color = colors.surfaceContainerLow,
   ) {
-    Column(
-      modifier = Modifier.padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -182,10 +229,7 @@ internal fun HeroLiveMatchCard(
         )
       }
 
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Button(
           onClick = onResumeClick,
           shapes = ButtonDefaults.shapes(),
@@ -225,6 +269,7 @@ internal fun HeroLiveMatchCard(
 internal fun HeroQuickStartCard(
   preset: UmpirePreset,
   onStartNewMatch: () -> Unit,
+  onQuickToss: () -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -301,6 +346,20 @@ internal fun HeroQuickStartCard(
         )
       }
 
+      FilledTonalButton(
+        onClick = onQuickToss,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.fillMaxWidth().height(50.dp),
+      ) {
+        Icon(
+          painter = painterResource(Res.drawable.ic_ball),
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.size(8.dp))
+        Text(text = "Quick Toss (Instant Start)", style = MaterialTheme.typography.titleSmall)
+      }
+
       TextButton(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
         Text("Change default preset")
       }
@@ -329,6 +388,7 @@ private fun HeroQuickStartCardDarkPreview() {
     HeroQuickStartCard(
       preset = UmpirePreset(),
       onStartNewMatch = {},
+      onQuickToss = {},
       onOpenSettings = {},
       modifier = Modifier.padding(16.dp),
     )

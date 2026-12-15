@@ -90,6 +90,7 @@ fun DashboardScreen(
     loaded = matchRecords != null,
     preset = preset,
     onAddMatchClick = onAddMatchClick,
+    onQuickTossClick = { viewModel.quickStartMatch(preset, onMatchClick) },
     onMatchClick = onMatchClick,
     onCopyMatchRecord = onCopyMatchRecord,
     onDeleteMatchRecord = { viewModel.deleteMatchRecord(it) },
@@ -107,6 +108,7 @@ fun DashboardContent(
   onCopyMatchRecord: (MatchRecord) -> Unit,
   onDeleteMatchRecord: (MatchRecord) -> Unit,
   modifier: Modifier = Modifier,
+  onQuickTossClick: () -> Unit = {},
   preset: UmpirePreset = UmpirePreset(),
   onUpdatePreset: ((UmpirePreset) -> UmpirePreset) -> Unit = {},
   onReplayOnboarding: () -> Unit = {},
@@ -180,22 +182,22 @@ fun DashboardContent(
         title = stringResource(Res.string.app_name),
         scrollBehavior = scrollBehavior,
         actions = {
-          IconTooltip("Presets & Settings") {
-            IconButton(
-              onClick = { showSettingsSheet = true },
-              shapes = IconButtonDefaults.shapes(),
-            ) {
-              Icon(imageVector = SettingsSlidersIcon, contentDescription = "Presets & Settings")
-            }
-          }
           LocalAppearance.current?.let { appearance ->
             ExpressiveThemeToggleButton(
               mode = appearance.mode,
               onModeChange = { appearance.mode = it },
-              modifier = Modifier.padding(end = 8.dp),
               toLightLabel = stringResource(Res.string.theme_to_light),
               toDarkLabel = stringResource(Res.string.theme_to_dark),
             )
+          }
+          IconTooltip("Settings") {
+            IconButton(
+              onClick = { showSettingsSheet = true },
+              modifier = Modifier.padding(end = 8.dp),
+              shapes = IconButtonDefaults.shapes(),
+            ) {
+              Icon(imageVector = SettingsGearIcon, contentDescription = "Settings")
+            }
           }
         },
       )
@@ -218,6 +220,7 @@ fun DashboardContent(
           HeroQuickStartCard(
             preset = preset,
             onStartNewMatch = onAddMatchClick,
+            onQuickToss = onQuickTossClick,
             onOpenSettings = { showSettingsSheet = true },
           )
         }
@@ -237,20 +240,16 @@ fun DashboardContent(
               color = MaterialTheme.colorScheme.onSurface,
             )
             if (matchRecords.size > MAX_INLINE_RECENT_MATCHES || activeMatch != null) {
-              TextButton(
-                onClick = { showHistorySheet = true },
-                shapes = ButtonDefaults.shapes(),
-              ) {
+              TextButton(onClick = { showHistorySheet = true }, shapes = ButtonDefaults.shapes()) {
                 Text("View all (${matchRecords.size})")
               }
             }
           }
         }
 
-        itemsIndexed(
-          items = recentInlineMatches,
-          key = { _, record -> record.matchRecordId },
-        ) { index, record ->
+        itemsIndexed(items = recentInlineMatches, key = { _, record -> record.matchRecordId }) {
+          index,
+          record ->
           StaggeredEntrance(
             index = index,
             play = !entranceDone,
