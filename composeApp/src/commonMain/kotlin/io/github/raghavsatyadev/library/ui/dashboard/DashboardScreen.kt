@@ -163,6 +163,7 @@ fun DashboardContent(
             ExpressiveThemeToggleButton(
               mode = appearance.mode,
               onModeChange = { appearance.mode = it },
+              modifier = Modifier.padding(end = 8.dp),
               toLightLabel = stringResource(Res.string.theme_to_light),
               toDarkLabel = stringResource(Res.string.theme_to_dark),
             )
