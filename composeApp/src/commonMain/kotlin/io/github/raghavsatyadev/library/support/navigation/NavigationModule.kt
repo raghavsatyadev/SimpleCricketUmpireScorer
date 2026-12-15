@@ -14,6 +14,7 @@ import io.github.raghavsatyadev.library.ui.create_match.CreateMatchScreen
 import io.github.raghavsatyadev.library.ui.dashboard.DashboardScreen
 import io.github.raghavsatyadev.library.ui.match_complete.MatchCompleteScreen
 import io.github.raghavsatyadev.library.ui.match_record.MatchRecordScreen
+import io.github.raghavsatyadev.library.ui.onboarding.ScusOnboardingScreen
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
@@ -45,6 +46,21 @@ private fun SharedEntry(content: @Composable () -> Unit) {
 /** Every screen, one Koin `navigation` entry per route; [AppNavHost] shows them. */
 @OptIn(KoinExperimentalAPI::class)
 val navigationModule = module {
+  navigation<AppRoutes.Onboarding> {
+    val backStack = LocalBackStack.current
+    ScusOnboardingScreen(
+      onFinished = {
+        if (backStack.size > 1) {
+          backStack.pop()
+        } else {
+          backStack.add(AppRoutes.Dashboard)
+          if (backStack.size > 1 && backStack.first() is AppRoutes.Onboarding) {
+            backStack.removeAt(0)
+          }
+        }
+      }
+    )
+  }
   navigation<AppRoutes.Dashboard> {
     val backStack = LocalBackStack.current
     SharedEntry {
@@ -62,6 +78,7 @@ val navigationModule = module {
           backStack.add(route)
         },
         onCopyMatchRecord = { backStack.add(AppRoutes.CreateMatch(matchRecord = it)) },
+        onReplayOnboarding = { backStack.add(AppRoutes.Onboarding) },
       )
     }
   }

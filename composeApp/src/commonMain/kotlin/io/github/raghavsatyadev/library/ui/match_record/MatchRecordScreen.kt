@@ -62,6 +62,8 @@ import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isMatchCompleted
+import io.github.raghavsatyadev.library.support.preferences.KeepScreenOnEffect
+import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppMotion
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import kotlinx.coroutines.delay
@@ -183,17 +185,20 @@ fun MatchRecordContent(
   val contentSpec = AppMotion.effectsSpec<Float>()
   val contentAlpha = remember { Animatable(if (record != null) 1f else 0f) }
   LaunchedEffect(record != null) { if (record != null) contentAlpha.animateTo(1f, contentSpec) }
+  val umpirePreset = LocalUmpirePreset.current?.preset
+  KeepScreenOnEffect(enabled = umpirePreset?.keepScreenOnEnabled ?: true)
+  val hapticsEnabled = umpirePreset?.hapticFeedbackEnabled ?: true
   val haptic = LocalHapticFeedback.current
   // The direction of the last change, read when the score swaps: an undo resolves plainer.
   var lastWasUndo by remember { mutableStateOf(false) }
   // Adding is a light tick; taking back is a reject buzz, so a wrong tap feels different.
   val add = { action: () -> Unit ->
-    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+    if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
     lastWasUndo = false
     action()
   }
   val undo = { action: () -> Unit ->
-    haptic.performHapticFeedback(HapticFeedbackType.Reject)
+    if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.Reject)
     lastWasUndo = true
     action()
   }
@@ -215,7 +220,7 @@ fun MatchRecordContent(
       celebrationKind = if (milestone) CelebrationKind.Shower else CelebrationKind.Burst
       milestoneRuns = score.first / RUN_MILESTONE * RUN_MILESTONE
       celebrationTrigger++
-      haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+      if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
     }
   }
   // Where the score sits, so the celebration bursts out of it.

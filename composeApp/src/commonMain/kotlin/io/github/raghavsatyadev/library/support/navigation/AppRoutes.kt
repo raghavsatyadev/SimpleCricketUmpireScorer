@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface AppRoutes : NavKey {
+  @Serializable data object Onboarding : AppRoutes
+
   @Serializable data object Dashboard : AppRoutes
 
   @Serializable

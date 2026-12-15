@@ -36,6 +36,7 @@ import io.github.raghavsatyadev.library.support.extensions.DateExtensions.format
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.essential.ErrorCode
 import io.github.raghavsatyadev.library.support.models.essential.UiState
+import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import kotlin.time.Clock.System
 import org.jetbrains.compose.resources.stringResource
@@ -111,6 +112,7 @@ fun CreateMatchScreen(
     }
   }
 
+  val savedPreset = LocalUmpirePreset.current?.preset
   var uiState by
     rememberSaveable(matchRecord, stateSaver = CreateMatchFormSaver) {
       mutableStateOf(
@@ -118,8 +120,10 @@ fun CreateMatchScreen(
           selectedDateTimeMillis = matchRecord?.startDateTime ?: System.now().toEpochMilliseconds(),
           team1Name = matchRecord?.team1Detail?.teamName.orEmpty(),
           team2Name = matchRecord?.team2Detail?.teamName.orEmpty(),
-          inningOver = matchRecord?.ballsPerInning?.div(6)?.toString().orEmpty(),
-          matchLocation = matchRecord?.location.orEmpty(),
+          inningOver =
+            matchRecord?.ballsPerInning?.div(6)?.toString()
+              ?: savedPreset?.defaultOvers?.toString().orEmpty(),
+          matchLocation = matchRecord?.location ?: savedPreset?.defaultLocation.orEmpty(),
           tossWonByTeam1 = matchRecord?.didTeam1WonToss ?: true,
           batFirstByTeam1 = matchRecord?.isTeam1BattingFirst ?: true,
         )

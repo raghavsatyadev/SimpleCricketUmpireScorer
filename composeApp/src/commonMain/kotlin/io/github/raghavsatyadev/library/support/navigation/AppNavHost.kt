@@ -33,6 +33,7 @@ import org.koin.core.annotation.KoinExperimentalAPI
 private val config = SavedStateConfiguration {
   serializersModule = SerializersModule {
     polymorphic(NavKey::class) {
+      subclass(AppRoutes.Onboarding::class, AppRoutes.Onboarding.serializer())
       subclass(AppRoutes.Dashboard::class, AppRoutes.Dashboard.serializer())
       subclass(AppRoutes.CreateMatch::class, AppRoutes.CreateMatch.serializer())
       subclass(AppRoutes.MatchRecord::class, AppRoutes.MatchRecord.serializer())

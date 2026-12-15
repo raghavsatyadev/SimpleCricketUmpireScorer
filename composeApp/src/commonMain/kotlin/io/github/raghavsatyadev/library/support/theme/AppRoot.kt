@@ -14,6 +14,9 @@ import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsHost
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.SystemBarsFollow
 import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
+import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
+import io.github.raghavsatyadev.library.support.preferences.UmpirePresetController
+import io.github.raghavsatyadev.library.support.preferences.rememberUmpirePreferencesStore
 
 /**
  * The chosen [AppThemeMode] and how to change it. Get it from [LocalAppearance] inside [AppRoot].
@@ -37,11 +40,22 @@ fun AppRoot(content: @Composable () -> Unit) {
   val store = rememberThemeModeStore()
   val appearance = remember(store) { Appearance(store.load()) }
   LaunchedEffect(appearance, store) { snapshotFlow { appearance.mode }.collect(store::save) }
+
+  val umpireStore = rememberUmpirePreferencesStore()
+  val umpireController = remember(umpireStore) { UmpirePresetController(umpireStore.load()) }
+  LaunchedEffect(umpireController, umpireStore) {
+    snapshotFlow { umpireController.preset }.collect(umpireStore::save)
+  }
+
   val mode = appearance.mode
   SystemBarsFollow(mode.isDark)
   AppTheme(darkTheme = mode.isDark) {
     ThemeRevealHost(themeKey = mode) {
-      CompositionLocalProvider(LocalAppearance provides appearance, content = content)
+      CompositionLocalProvider(
+        LocalAppearance provides appearance,
+        LocalUmpirePreset provides umpireController,
+        content = content,
+      )
       DiagnosticsHost()
     }
   }

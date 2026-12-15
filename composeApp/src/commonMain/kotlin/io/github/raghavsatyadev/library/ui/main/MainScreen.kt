@@ -19,6 +19,7 @@ import io.github.raghavsatyadev.library.support.components.LightRealDevicePrevie
 import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
 import io.github.raghavsatyadev.library.support.navigation.AppNavHost
 import io.github.raghavsatyadev.library.support.navigation.AppRoutes
+import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import io.github.raghavsatyadev.library.ui.dashboard.DashboardContent
 import org.koin.compose.viewmodel.koinViewModel
@@ -26,8 +27,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
   val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+  val onboardingCompleted = LocalUmpirePreset.current?.preset?.onboardingCompleted ?: true
+  val startRoute: AppRoutes = if (onboardingCompleted) AppRoutes.Dashboard else AppRoutes.Onboarding
 
-  MainScreenContent(isLoading = isLoading) { AppNavHost(AppRoutes.Dashboard) }
+  MainScreenContent(isLoading = isLoading) { AppNavHost(startRoute) }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
