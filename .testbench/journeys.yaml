@@ -1,0 +1,53 @@
+- id: scus_01_onboarding_fresh
+  name: "Onboarding — First-Run Adaptive Setup"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["Onboarding", "OnboardingFlowScaffold", "SCUS", "AppKit"]
+  steps:
+    - action: launch
+      note: "Fresh launch shows AppKit onboarding wizard"
+    - action: assert_foreground
+    - action: swipe_up
+  visual_expectations:
+    - "SCUS onboarding or welcome screen renders cleanly with readable Material 3 typography"
+    - "Primary action button or step indicator is clearly visible without text overlap"
+
+- id: scus_02_home_and_match_ready
+  name: "Core Journey — Home Hero & Scoreboard Readiness"
+  journey: core
+  driver: androidworld
+  tier: smoke
+  precondition: logged_in
+  target_surface: android
+  component_tags: ["SCUS", "MatchScorer", "HomeScreen", "AppKit"]
+  steps:
+    - action: launch
+      note: "Open SCUS preserving existing matches"
+    - action: assert_foreground
+    - action: swipe_up
+      note: "Scroll hero home screen cleanly"
+  visual_expectations:
+    - "SCUS home screen displays cricket scoring controls or match hero card"
+    - "Top bar shows theme toggle and settings icons cleanly aligned"
+
+- id: scus_03_settings_and_theme
+  name: "Settings & Theme — Appearance & Diagnostics Entry"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: logged_in
+  target_surface: android
+  component_tags: ["ThemeReveal", "ThemeUi", "Diagnostics", "SCUS"]
+  steps:
+    - action: launch
+    - action: tap_text
+      target: "Settings"
+    - action: assert_ui_text
+      value: "Appearance|Dark|Diagnostics"
+    - action: press_back
+  visual_expectations:
+    - "Settings screen shows Appearance theme toggle, Setup Guide, and Diagnostics & Logs"
