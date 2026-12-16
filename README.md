@@ -20,6 +20,12 @@
   <img src="docs/screenshots/match-complete.png" width="19%" alt="Match result" />
 </p>
 
+## In action
+
+<p align="center">
+  <img src="docs/media/demo.gif" alt="SCUS demo opening a live cricket match and scoring screen" width="260" />
+</p>
+
 ---
 
 ## Install
