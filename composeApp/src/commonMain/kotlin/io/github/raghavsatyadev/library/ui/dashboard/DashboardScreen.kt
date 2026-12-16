@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
@@ -275,6 +277,8 @@ fun DashboardContent(
 @Composable
 private fun DeleteMatchDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
   AlertDialog(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     icon = { Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = null) },
     title = { Text(stringResource(Res.string.delete_match_record)) },
