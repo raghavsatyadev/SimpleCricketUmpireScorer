@@ -1,0 +1,149 @@
+# Settings sheet, Dark/Light theme (no Follow System), Diagnostics & Logs section, presets, Back parity.
+# SCUS has no backup / export / import, so there is no flow for it.
+# 'Privacy Policy' and 'Open GitHub Issue' leave the app: they are never tapped.
+
+- id: scus_settings_theme_toggle_persists
+  project_id: scus
+  name: "Home theme toggle switches Dark -> Light, persists across relaunch and switches back"
+  journey: settings
+  driver: androidworld
+  tier: smoke
+  precondition: none
+  timeout_sec: 180
+  steps:
+    - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text_optional, target: "Skip" }
+    - { action: tap_text_optional, target: "Switch to dark theme", note: "Normalise to Dark" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Switch to light theme" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Switch to dark theme"' }
+    - { action: relaunch }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Switch to dark theme"' }
+    - { action: tap_text, target: "Switch to dark theme" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Switch to light theme"' }
+  visual_expectations:
+    - "A circular reveal from the toggle turns the whole screen light with readable contrast"
+    - "The light theme is still there after restart, then dark returns"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Unreadable low-contrast text or a half-themed screen after the reveal ends"
+
+- id: scus_settings_sheet_appearance_diagnostics
+  project_id: scus
+  name: "Settings sheet: presets, Appearance switch, Diagnostics & Logs and bug report cancel"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: none
+  timeout_sec: 300
+  steps:
+    - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text_optional, target: "Skip" }
+    - { action: tap_text_optional, target: "Switch to dark theme" }
+    - { action: tap_text, target: "Settings" }
+    - { action: wait_for_ui_text, value: "Umpire Presets" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Default Overs per Inning"' }
+    - { action: assert_ui_text, value: '"Haptic Feedback"' }
+    - { action: assert_ui_text, value: '"Keep Screen On"' }
+    - { action: swipe_up }
+    - { action: assert_ui_text, value: '"Appearance"' }
+    - { action: assert_ui_text, value: '"Re-run Setup Guide"' }
+    - { action: assert_ui_text, value: "Local crash" }
+    - { action: assert_ui_text, value: '"Privacy Policy"' }
+    - { action: assert_ui_not_text, value: "Follow System|System default" }
+    - { action: tap_text, target: "Dark theme" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Light"' }
+    - { action: tap_text, target: "Dark theme" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Dark"' }
+    - { action: tap_text, target: "Report Bug / Feedback" }
+    - { action: wait_for_ui_text, value: '"Report Bug or Feedback"' }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Cancel" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Report Bug / Feedback"' }
+    - { action: press_back }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_not_text, value: "Umpire Presets" }
+  visual_expectations:
+    - "The sheet shows overs chips, extras rule, two switches, Appearance, Re-run Setup Guide and Diagnostics"
+    - "The Dark theme switch reveals Light and back while the sheet stays open"
+    - "The bug report dialog opens above the sheet and Cancel returns to the sheet"
+  forbidden_visuals: *forbidden
+
+- id: scus_settings_preset_persists
+  project_id: scus
+  name: "Change default overs and extras rule; Home summary updates and survives relaunch"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 240
+  steps:
+    - { action: launch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text, target: "Skip" }
+    - { action: tap_text, target: "Change default preset" }
+    - { action: wait_for_ui_text, value: "Umpire Presets" }
+    - { action: tap_text, target: "10 ov" }
+    - { action: tap_text, target: "Switch" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Re-ball only"' }
+    - { action: press_back }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: "Gully / Box • 10 ov • Re-ball only" }
+    - { action: relaunch }
+    - { action: wait_for_ui_text, value: '"Start 10-Over Match"' }
+    - { action: assert_ui_text, value: "Gully / Box • 10 ov • Re-ball only" }
+  visual_expectations:
+    - "The selected overs chip and the extras rule change inside the sheet"
+    - "Home summary pill and primary button show 10 overs, also after restart"
+  forbidden_visuals: *forbidden
+
+- id: scus_settings_back_parity
+  project_id: scus
+  name: "Back parity: system Back and the in-app back button both return to Home"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: none
+  timeout_sec: 240
+  steps:
+    - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text_optional, target: "Skip" }
+    - { action: tap_text, target: "Settings" }
+    - { action: wait_for_ui_text, value: "Umpire Presets" }
+    - { action: press_back }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_not_text, value: "Umpire Presets" }
+    - { action: tap_text, target: "New|-Over Match" }
+    - { action: wait_for_ui_text, value: '"Create Match"' }
+    - { action: wait, value: "1.5" }
+    - { action: press_back }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Settings"' }
+    - { action: tap_text, target: "New|-Over Match" }
+    - { action: wait_for_ui_text, value: '"Create Match"' }
+    - { action: tap_text, target: "Back" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Settings"' }
+    - { action: assert_foreground }
+  visual_expectations:
+    - "System Back and the arrow button play the same shrink-back-to-button transition"
+    - "Neither path exits the app"
+  forbidden_visuals: *forbidden

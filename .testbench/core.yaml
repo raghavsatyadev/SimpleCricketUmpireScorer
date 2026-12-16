@@ -1,0 +1,249 @@
+# Core journeys: Home hero, match creation, ball-by-ball scoring, innings, result, history.
+# Needles in "quotes" match one whole text / content-desc node. Score is "runs-wickets",
+# overs are "o.b / total". There are no wide/no-ball buttons: extras are scored with Add Run.
+# The deep journeys start from a clean install (emulator only) so card order and counts are exact.
+
+- id: scus_core_home_new_match_validation
+  project_id: scus
+  name: "Home hero opens Create Match, empty team names are rejected, Back returns Home"
+  journey: core
+  driver: androidworld
+  tier: smoke
+  precondition: none
+  timeout_sec: 180
+  steps:
+    - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text_optional, target: "Skip" }
+    - { action: assert_foreground }
+    - { action: wait_for_ui_text, value: '"SCUS"' }
+    - { action: assert_ui_text, value: "Quick Toss|Resume Match|Start Scoring" }
+    - { action: tap_text, target: "New|-Over Match", note: "Live-match hero has 'New'; empty hero has 'Start N-Over Match'" }
+    - { action: wait_for_ui_text, value: '"Create Match"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: "Team 1 Name" }
+    - { action: assert_ui_text, value: "Toss won by?" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Save" }
+    - { action: wait, value: "1.5" }
+    - { action: swipe_down }
+    - { action: assert_ui_text, value: "Please enter team 1 name" }
+    - { action: tap_text, target: "Back" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Settings"' }
+    - { action: assert_ui_not_text, value: '"Create Match"' }
+  visual_expectations:
+    - "Home shows the SCUS title, theme toggle, settings gear and one hero card"
+    - "Create Match grows out of the hero button; the error sits under the Team 1 field, with no dialog"
+    - "Back shrinks the form into Home"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Overlapping or clipped scores, team names or scoring buttons"
+
+- id: scus_core_quick_toss_score_undo_resume
+  project_id: scus
+  name: "Quick Toss: score runs, balls and a wicket, undo, resume after relaunch, reset innings"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 420
+  steps:
+    - { action: launch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text, target: "Skip" }
+    - { action: wait_for_ui_text, value: "Ready for the toss?" }
+    - { action: tap_text, target: "Quick Toss (Instant Start)" }
+    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"0.0 / 6.0"' }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run" }
+    - { action: tap_text, target: "Add Ball", screenshot: false }
+    - { action: tap_text, target: "Add Ball", screenshot: false }
+    - { action: tap_text, target: "Add Ball" }
+    - { action: tap_text, target: "Add Wicket" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"4-1"' }
+    - { action: assert_ui_text, value: '"0.3 / 6.0"' }
+    - { action: tap_text, target: "Minus Run", note: "Undo" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"3-1"' }
+    - { action: tap_text, target: "Minus Wicket" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"3-0"' }
+    - { action: tap_text, target: "Minus Ball" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"0.2 / 6.0"' }
+    - { action: tap_text, target: "Edit Total Overs" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Cancel" }
+    - { action: press_back }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Live Match"' }
+    - { action: assert_ui_text, value: '"0.2 / 6.0 ov"' }
+    - { action: relaunch }
+    - { action: wait_for_ui_text, value: '"Resume Match"' }
+    - { action: assert_ui_text, value: '"3-0"' }
+    - { action: tap_text, target: "Resume Match" }
+    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Reset Match Details" }
+    - { action: wait_for_ui_text, value: "Do you want to reset this inning?" }
+    - { action: tap_text, target: "Cancel" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"3-0"' }
+    - { action: tap_text, target: "Reset Match Details" }
+    - { action: wait_for_ui_text, value: "Do you want to reset this inning?" }
+    - { action: tap_text, target: "Inning" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"0-0"' }
+    - { action: assert_ui_text, value: '"0.0 / 6.0"' }
+    - { action: assert_ui_text, value: '"Team Team A"' }
+    - { action: assert_ui_text, value: '"End Inning"' }
+  visual_expectations:
+    - "The big score and overs update after every tap and undo"
+    - "A wicket shows a short 'Wicket!' celebration that does not block the buttons"
+    - "Home hero shows 'Live Match' with the same score after Back and after restart"
+    - "Reset returns the score to 0-0 and 0.0 overs only after confirmation"
+  forbidden_visuals: *forbidden
+
+- id: scus_core_full_match_two_innings
+  project_id: scus
+  name: "Create a named match, play both innings, end it and check the result for both teams"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 480
+  steps:
+    - { action: launch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text, target: "Skip" }
+    - { action: wait_for_ui_text, value: "Ready for the toss?" }
+    - { action: tap_text, target: "Start 6-Over Match" }
+    - { action: wait_for_ui_text, value: '"Create Match"' }
+    - { action: tap_text, target: "Team 1 Name" }
+    - { action: type, value: "Falcons" }
+    - { action: tap_text, target: "Team 2 Name" }
+    - { action: type, value: "Titans" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Save" }
+    - { action: wait_for_ui_text, value: '"Team Falcons"' }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run" }
+    - { action: tap_text, target: "Add Ball", screenshot: false }
+    - { action: tap_text, target: "Add Ball", screenshot: false }
+    - { action: tap_text, target: "Add Ball" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"4-0"' }
+    - { action: assert_ui_text, value: '"0.3 / 6.0"' }
+    - { action: tap_text, target: "End Inning" }
+    - { action: wait_for_ui_text, value: '"Team Titans"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"5 (36)"' }
+    - { action: assert_ui_text, value: '"End Match"' }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run", screenshot: false }
+    - { action: tap_text, target: "Add Run" }
+    - { action: tap_text, target: "Add Ball" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"5-0"' }
+    - { action: assert_ui_text, value: '"0 (35)"' }
+    - { action: tap_text, target: "End Match" }
+    - { action: wait_for_ui_text, value: '"Match Details"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"WON"' }
+    - { action: assert_ui_text, value: '"5-0"' }
+    - { action: tap_text, target: "Falcons" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"LOST"' }
+    - { action: assert_ui_text, value: '"4-0"' }
+    - { action: press_back }
+    - { action: wait_for_ui_text, value: '"Recent Matches"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Falcons"' }
+    - { action: assert_ui_text, value: '"Titans"' }
+    - { action: relaunch }
+    - { action: wait_for_ui_text, value: '"Recent Matches"' }
+    - { action: assert_ui_text, value: '"Falcons"' }
+  visual_expectations:
+    - "The second innings shows the chasing team, a Required pill and an End Match button"
+    - "Match Details shows Titans as winner with 5-0; the toggle swaps to Falcons with 4-0 and a lost status"
+    - "The finished match card stays under Recent Matches after restart"
+  forbidden_visuals: *forbidden
+
+- id: scus_core_history_copy_delete
+  project_id: scus
+  name: "Match history: copy a finished match, open View all, cancel and confirm delete"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 420
+  steps:
+    - { action: launch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text, target: "Skip" }
+    - { action: tap_text, target: "Quick Toss (Instant Start)" }
+    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: tap_text, target: "Add Run" }
+    - { action: tap_text, target: "End Inning" }
+    - { action: wait_for_ui_text, value: '"End Match"' }
+    - { action: tap_text, target: "End Match" }
+    - { action: wait_for_ui_text, value: '"Match Details"' }
+    - { action: tap_text, target: "Back" }
+    - { action: wait_for_ui_text, value: '"Recent Matches"' }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Copy Match Record" }
+    - { action: wait_for_ui_text, value: '"Create Match"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: "Team A" }
+    - { action: assert_ui_text, value: "Team B" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Save" }
+    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"0-0"' }
+    - { action: press_back }
+    - { action: wait_for_ui_text, value: '"View all (2)"' }
+    - { action: assert_ui_text, value: '"Ready for Toss"' }
+    - { action: tap_text, target: "View all (2)" }
+    - { action: wait_for_ui_text, value: '"Match History (2)"' }
+    - { action: wait, value: "1.5" }
+    - { action: press_back }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_not_text, value: "Match History (" }
+    - { action: tap_text, target: "View all (2)" }
+    - { action: wait_for_ui_text, value: '"Match History (2)"' }
+    - { action: tap_text, target: "Delete Match Record" }
+    - { action: wait_for_ui_text, value: "Are you sure you want to delete this record?" }
+    - { action: tap_text, target: "No" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Match History (2)"' }
+    - { action: tap_text, target: "Delete Match Record" }
+    - { action: wait_for_ui_text, value: "Are you sure you want to delete this record?" }
+    - { action: tap_text, target: "Yes" }
+    - { action: wait_for_ui_text, value: '"Match History (1)"' }
+    - { action: wait, value: "1.5" }
+  visual_expectations:
+    - "Copy opens Create Match pre-filled with the same team names"
+    - "The history sheet lists both matches and closes with system Back"
+    - "Delete asks for confirmation; only Yes removes one card"
+  forbidden_visuals: *forbidden

@@ -1,0 +1,150 @@
+# Onboarding: fresh-install adaptive setup guide (AppKit OnboardingFlowScaffold) and Settings -> Re-run.
+# Fresh installs first show the AppKit diagnostics consent dialog ("Not now").
+# Needles in "quotes" match one whole text / content-desc node.
+# System Back is not tested inside the guide: the scaffold has no back handler.
+
+- id: scus_onboarding_club_branch
+  project_id: scus
+  name: "Onboarding: club branch, in-flow setup, live demo, Start Scoring and persistence"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 420
+  steps:
+    - { action: launch }
+    - { action: assert_foreground }
+    - { action: wait_for_ui_text, value: "Enable local crash", timeout_sec: 20 }
+    - { action: tap_text, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: assert_ui_text, value: '"Step 1 of 5"' }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Club / Weekend Leather-Ball" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "Pick your standard club format" }
+    - { action: wait, value: "1.5" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "50 Overs (ODI)" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "Set up your umpire defaults" }
+    - { action: wait, value: "1.5" }
+    - { action: swipe_up }
+    - { action: tap_text_optional, target: "Enable Haptics" }
+    - { action: tap_text, target: "Keep Screen Awake" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "Score every ball with one thumb" }
+    - { action: wait, value: "1.5" }
+    - { action: swipe_up }
+    - { action: assert_ui_text, value: '"Live Demo Scoreboard"' }
+    - { action: assert_ui_text, value: '"5-0"' }
+    - { action: tap_text, target: "+4" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"9-0"' }
+    - { action: tap_text, target: "Back", note: "Top-bar back returns to the setup step" }
+    - { action: wait_for_ui_text, value: "Set up your umpire defaults" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "Score every ball with one thumb" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "Your umpire deck is ready" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Start Scoring" }
+    - { action: wait_for_ui_text, value: "Ready for the toss?" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: "Club Match • 50 ov" }
+    - { action: assert_ui_text, value: '"Start 50-Over Match"' }
+    - { action: relaunch }
+    - { action: wait_for_ui_text, value: '"Start 50-Over Match"' }
+    - { action: assert_ui_not_text, value: "What kind of cricket do you umpire?" }
+  visual_expectations:
+    - "Each step shows a pitch graphic, a readable title, a segmented progress bar and a full-width bottom button"
+    - "Choosing the club style changes the next step to 20 / 25 / 50 over options"
+    - "The live demo score changes from 5-0 to 9-0 after the +4 button"
+    - "Home shows the chosen preset 'Club Match • 50 ov' after Start Scoring and after a restart"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Overlapping or clipped text, or a bottom button hidden behind the navigation bar"
+
+- id: scus_onboarding_branch_back_skip
+  project_id: scus
+  name: "Onboarding: tournament branch, Back, switch to gully, then Skip keeps the 6-over default"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 300
+  steps:
+    - { action: launch }
+    - { action: wait_for_ui_text, value: "Enable local crash", timeout_sec: 20 }
+    - { action: tap_text, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Tournament / Multi-Match Series" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "Pick your tournament format" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Back" }
+    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Quick Gully / Box Cricket" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: "How many overs per box game?" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Skip" }
+    - { action: wait_for_ui_text, value: "Ready for the toss?" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Start 6-Over Match"' }
+  visual_expectations:
+    - "Back returns from the tournament overs step to the style choice with a slide"
+    - "The overs question follows the selected style"
+    - "Skip lands on the Home hero with a 6-over preset"
+  forbidden_visuals: *forbidden
+
+- id: scus_onboarding_rerun_from_settings
+  project_id: scus
+  name: "Settings -> Re-run Setup Guide: Back inside the guide, system Back and Skip return Home"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: none
+  timeout_sec: 300
+  steps:
+    - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
+    - { action: tap_text_optional, target: "Later" }
+    - { action: tap_text_optional, target: "Skip" }
+    - { action: tap_text, target: "Settings" }
+    - { action: wait_for_ui_text, value: "Umpire Presets" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Re-run Setup Guide" }
+    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait, value: "1.5" }
+    - { action: tap_text, target: "Continue" }
+    - { action: wait_for_ui_text, value: '"Step 2 of 5"' }
+    - { action: tap_text, target: "Back" }
+    - { action: wait_for_ui_text, value: '"Step 1 of 5"' }
+    - { action: press_back, note: "System Back on the re-run guide pops to Home" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Settings"' }
+    - { action: assert_ui_not_text, value: "What kind of cricket do you umpire?" }
+    - { action: tap_text, target: "Settings" }
+    - { action: wait_for_ui_text, value: "Umpire Presets" }
+    - { action: swipe_up }
+    - { action: tap_text, target: "Re-run Setup Guide" }
+    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: tap_text, target: "Skip" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"Settings"' }
+    - { action: assert_ui_not_text, value: "What kind of cricket do you umpire?" }
+  visual_expectations:
+    - "The settings sheet closes and the setup guide opens over Home"
+    - "Both system Back and Skip return to the same Home screen"
+  forbidden_visuals: *forbidden

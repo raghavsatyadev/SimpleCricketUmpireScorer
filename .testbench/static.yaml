@@ -1,0 +1,11 @@
+# Read-only source guards. No Gradle, no device.
+
+- id: scus_static_source_guards
+  project_id: scus
+  name: "Static: Dark/Light only, string resources and format arguments are consistent"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: 'python .testbench/checks/check_source.py'
+  timeout_sec: 60
