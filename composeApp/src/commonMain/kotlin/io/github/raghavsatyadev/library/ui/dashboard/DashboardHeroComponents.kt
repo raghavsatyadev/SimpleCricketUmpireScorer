@@ -188,7 +188,7 @@ internal fun HeroLiveMatchCard(
 
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-          text = "${details.currentTeamName} vs ${details.otherTeamName}",
+          text = "${matchRecord.team1Detail.teamName} vs ${matchRecord.team2Detail.teamName}",
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.SemiBold,
           color = colors.onSurfaceVariant,

@@ -55,7 +55,7 @@
     <string name="match_date_time">Match Date &amp; Time</string>
     <string name="team_1_name">Team 1 Name</string>
     <string name="team_2_name">Team 2 Name</string>
-    <string name="overs_per_inning">Overs per Inning</string>
+    <string name="overs_per_inning">Overs per Innings</string>
     <string name="team_1">Team 1</string>
     <string name="team_2">Team 2</string>
     <string name="toss_won_by">Toss won by?</string>
@@ -84,7 +84,7 @@
     <string name="rrr">RRR: %1$s</string>
     <string name="required_runs_balls">Required\n%1$s</string>
 
-    <string name="end_inning">End Inning</string>
+    <string name="end_inning">End Innings</string>
     <string name="end_match">End Match</string>
     <string name="reset">Reset</string>
 
@@ -96,12 +96,11 @@
 
     <!-- Match Complete -->
     <string name="match_complete_title">Match Details</string>
-    <string name="reset_full_match_message">Do you want to reset just this inning or the full match?</string>
-    <string name="reset_inning_message">Do you want to reset this inning?</string>
-    <string name="reset_inning">Inning</string>
+    <string name="reset_full_match_message">Do you want to reset just this innings or the full match?</string>
+    <string name="reset_inning_message">Do you want to reset this innings?</string>
+    <string name="reset_inning">Innings</string>
     <string name="cancel">Cancel</string>
     <string name="reset_full">Match</string>
-    <string name="team">Team</string>
     <string name="rrr_at_start">RRR at start: %1$s</string>
     <string name="required_runs_balls_at_end">Required at the end\n%1$s</string>
 
@@ -113,4 +112,8 @@
     <string name="warning_overs_below_bowled">Overs cannot be fewer than already bowled</string>
     <string name="diagnostics_and_feedback">Diagnostics and feedback</string>
     <string name="diagnostics_close">Close</string>
+    <string name="extra_reball_plus_one">Wide / No ball · +1 run</string>
+    <string name="extra_reball_only">Wide / No ball · re-bowl, no run</string>
+    <string name="extra_run_only">Wide / No ball · +1 run, +1 ball</string>
+    <string name="share_scorecard">Share Scorecard</string>
 </resources>

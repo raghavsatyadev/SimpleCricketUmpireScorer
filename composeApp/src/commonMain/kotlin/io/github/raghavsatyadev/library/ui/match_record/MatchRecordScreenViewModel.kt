@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isTeam1CurrentlyBatting
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.toBasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
+import io.github.raghavsatyadev.library.support.preferences.ExtrasRule
 import io.github.raghavsatyadev.library.support.repository.MatchRecordRepository as MatchRecordDataUtil
 import kotlin.time.Clock.System
 import kotlinx.coroutines.Job
@@ -137,6 +138,32 @@ class MatchRecordScreenViewModel(
               matchRecord.team2Detail.runs -= runCount
             }
           }
+          matchRecord.markStarted()
+          matchRecordDataUtil.update(matchRecord)
+        }
+      }
+    }
+  }
+
+  /** Scores a wide or no-ball as the saved [rule] says. */
+  fun addExtra(matchRecordID: String, rule: ExtrasRule) {
+    if (rule == ExtrasRule.REBALL_ONLY) return
+    viewModelScope.launch {
+      recordMutex.withLock {
+        withContext(ioDispatcher) {
+          val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
+          val batting =
+            if (team1CurrentlyBatting) matchRecord.team1Detail else matchRecord.team2Detail
+          val other =
+            if (team1CurrentlyBatting) matchRecord.team2Detail else matchRecord.team1Detail
+          val countsAsBall = rule == ExtrasRule.RUN_ONLY_NO_REBALL
+          if (countsAsBall && batting.balls >= matchRecord.ballsPerInning) return@withContext
+          if (matchRecord.isFirstInningComplete && batting.runs + 1 > other.runs + 6) {
+            return@withContext
+          }
+          batting.runs++
+          if (countsAsBall) batting.balls++
           matchRecord.markStarted()
           matchRecordDataUtil.update(matchRecord)
         }

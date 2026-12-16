@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +59,7 @@ import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isMatchCompleted
+import io.github.raghavsatyadev.library.support.preferences.ExtrasRule
 import io.github.raghavsatyadev.library.support.preferences.KeepScreenOnEffect
 import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppMotion
@@ -78,7 +76,6 @@ import scus.composeapp.generated.resources.end_match
 import scus.composeapp.generated.resources.ic_refresh
 import scus.composeapp.generated.resources.match_record_title
 import scus.composeapp.generated.resources.reset_match
-import scus.composeapp.generated.resources.team
 
 @Composable
 fun MatchRecordScreen(
@@ -117,6 +114,7 @@ fun MatchRecordScreen(
     onSetWicket = { viewModel.setWicket(matchRecordId, it) },
     onSetBall = { balls, isAdd -> viewModel.setBall(matchRecordId, balls, isAdd) },
     onSetRun = { runs, isAdd -> viewModel.setRun(matchRecordId, runs, isAdd) },
+    onExtra = { viewModel.addExtra(matchRecordId, it) },
     onShowResetDialog = { showResetDialog = true },
     onDismissResetDialog = { showResetDialog = false },
     onResetMatch = { viewModel.reset(matchRecordId, it) },
@@ -147,6 +145,7 @@ fun MatchRecordContent(
   onSetWicket: (shouldAdd: Boolean) -> Unit = {},
   onSetBall: (balls: Int, shouldAdd: Boolean) -> Unit = { _, _ -> },
   onSetRun: (runs: Int, shouldAdd: Boolean) -> Unit = { _, _ -> },
+  onExtra: (ExtrasRule) -> Unit = {},
   onShowResetDialog: () -> Unit = {},
   onDismissResetDialog: () -> Unit = {},
   onResetMatch: (resetFull: Boolean) -> Unit = {},
@@ -228,11 +227,9 @@ fun MatchRecordContent(
   var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
 
   Scaffold(
-    modifier = modifier.windowInsetsPadding(WindowInsets.systemBars),
+    modifier = modifier,
     topBar = {
-      val title =
-        record?.let { stringResource(Res.string.team) + " " + it.currentTeamName }
-          ?: stringResource(Res.string.match_record_title)
+      val title = record?.currentTeamName ?: stringResource(Res.string.match_record_title)
       AppToolBar(
         modifier = Modifier.screenChrome(),
         title = title,
@@ -331,13 +328,19 @@ fun MatchRecordContent(
             )
           }
         }
+        val extrasRule = umpirePreset?.extrasRule ?: ExtrasRule.REBALL_PLUS_ONE
+        ExtrasButton(
+          rule = extrasRule,
+          onClick = { add { onExtra(extrasRule) } },
+          modifier = Modifier.fillMaxWidth().padding(top = 12.dp).screenChrome(),
+        )
         ScoringButtons(
           add = add,
           undo = undo,
           setWicket = onSetWicket,
           setBall = onSetBall,
           setRun = onSetRun,
-          modifier = Modifier.fillMaxWidth().padding(top = 16.dp).screenChrome(),
+          modifier = Modifier.fillMaxWidth().padding(top = 8.dp).screenChrome(),
         )
       }
       // Over everything, but with no pointer input: taps reach the scoring buttons beneath it.

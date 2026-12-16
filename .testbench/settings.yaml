@@ -52,7 +52,7 @@
     - { action: tap_text, target: "Settings" }
     - { action: wait_for_ui_text, value: "Umpire Presets" }
     - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: '"Default Overs per Inning"' }
+    - { action: assert_ui_text, value: '"Default Overs per Innings"' }
     - { action: assert_ui_text, value: '"Haptic Feedback"' }
     - { action: assert_ui_text, value: '"Keep Screen On"' }
     - { action: swipe_up }

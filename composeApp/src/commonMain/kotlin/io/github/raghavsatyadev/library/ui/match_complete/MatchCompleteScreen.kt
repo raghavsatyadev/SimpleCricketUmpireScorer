@@ -5,13 +5,13 @@ package io.github.raghavsatyadev.library.ui.match_complete
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.motion.rememberLiquidRippleState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
@@ -41,12 +42,17 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.getMatchTimings
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.toBasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
+import io.github.raghavsatyadev.library.support.models.db.match_record.toScorecardText
+import io.github.raghavsatyadev.library.support.share.rememberTextSharer
 import io.github.raghavsatyadev.library.support.theme.AppMotion
 import io.github.raghavsatyadev.library.support.theme.AppTheme
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import scus.composeapp.generated.resources.Res
+import scus.composeapp.generated.resources.ic_share
 import scus.composeapp.generated.resources.match_complete_title
+import scus.composeapp.generated.resources.share_scorecard
 
 @Composable
 fun MatchCompleteScreen(
@@ -63,12 +69,15 @@ fun MatchCompleteScreen(
 
   val team1Details = remember(matchRecord) { matchRecord?.toBasicMatchUIDetails(true) }
   val team2Details = remember(matchRecord) { matchRecord?.toBasicMatchUIDetails(false) }
+  val shareText = rememberTextSharer()
+  val shareTitle = stringResource(Res.string.share_scorecard)
 
   MatchCompleteContent(
     matchRecord = matchRecord,
     team1Details = team1Details,
     team2Details = team2Details,
     onBack = onBack,
+    onShare = { matchRecord?.let { shareText(it.toScorecardText(), shareTitle) } },
     modifier = Modifier.sharedMatchContainer(matchId, fullScreen = true),
   )
 }
@@ -81,6 +90,7 @@ fun MatchCompleteContent(
   onBack: () -> Unit = {},
   modifier: Modifier = Modifier,
   initialShowTeam1: Boolean? = null,
+  onShare: () -> Unit = {},
 ) {
   var showTeam1 by
     remember(matchRecord, initialShowTeam1) {
@@ -100,12 +110,25 @@ fun MatchCompleteContent(
   LaunchedEffect(details != null) { if (details != null) contentAlpha.animateTo(1f, contentSpec) }
 
   Scaffold(
-    modifier = modifier.windowInsetsPadding(WindowInsets.systemBars),
+    modifier = modifier,
     topBar = {
       AppToolBar(
         modifier = Modifier.screenChrome(),
         title = stringResource(Res.string.match_complete_title),
         onNavigateBack = onBack,
+        actions = {
+          if (matchRecord != null) {
+            val shareLabel = stringResource(Res.string.share_scorecard)
+            IconTooltip(shareLabel) {
+              IconButton(onClick = onShare, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                  painter = painterResource(Res.drawable.ic_share),
+                  contentDescription = shareLabel,
+                )
+              }
+            }
+          }
+        },
       )
     },
   ) { padding ->

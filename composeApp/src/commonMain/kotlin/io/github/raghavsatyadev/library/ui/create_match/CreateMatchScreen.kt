@@ -2,10 +2,7 @@
 
 package io.github.raghavsatyadev.library.ui.create_match
 
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -231,7 +228,6 @@ fun CreateMatchContent(
     modifier =
       modifier
         .sharedContainer(sharedKey, fullScreen = true, corner = corner)
-        .windowInsetsPadding(WindowInsets.systemBars)
         .nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       // Nothing on this screen has a twin on the button it shrinks into, so the bar and the form

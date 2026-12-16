@@ -154,7 +154,7 @@ internal fun UmpireSettingsSheetContent(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
-        text = "Default Overs per Inning",
+        text = "Default Overs per Innings",
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
       )
@@ -238,15 +238,8 @@ internal fun UmpireSettingsSheetContent(
       Text("Re-run Setup Guide")
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        text = "Diagnostics & Logs",
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = colors.primary,
-      )
-      DiagnosticsSettingsSection()
-    }
+    // The AppKit card carries its own "Diagnostics & Logs" title.
+    DiagnosticsSettingsSection()
 
     OutlinedButton(
       onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },

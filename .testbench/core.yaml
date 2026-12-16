@@ -1,6 +1,6 @@
 # Core journeys: Home hero, match creation, ball-by-ball scoring, innings, result, history.
 # Needles in "quotes" match one whole text / content-desc node. Score is "runs-wickets",
-# overs are "o.b / total". There are no wide/no-ball buttons: extras are scored with Add Run.
+# overs are "o.b / total". The Wide / No ball button follows the saved extras rule (default: +1 run, re-bowled).
 # The deep journeys start from a clean install (emulator only) so card order and counts are exact.
 
 - id: scus_core_home_new_match_validation
@@ -59,7 +59,7 @@
     - { action: tap_text, target: "Skip" }
     - { action: wait_for_ui_text, value: "Ready for the toss?" }
     - { action: tap_text, target: "Quick Toss (Instant Start)" }
-    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait_for_ui_text, value: '"Team A"' }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"0.0 / 6.0"' }
     - { action: tap_text, target: "Add Run", screenshot: false }
@@ -79,6 +79,12 @@
     - { action: tap_text, target: "Minus Wicket" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"3-0"' }
+    - { action: tap_text, target: "Wide / No ball" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"4-0"' }
+    - { action: tap_text, target: "Minus Run" }
+    - { action: wait, value: "1.5" }
+    - { action: assert_ui_text, value: '"3-0"' }
     - { action: tap_text, target: "Minus Ball" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"0.2 / 6.0"' }
@@ -93,21 +99,21 @@
     - { action: wait_for_ui_text, value: '"Resume Match"' }
     - { action: assert_ui_text, value: '"3-0"' }
     - { action: tap_text, target: "Resume Match" }
-    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait_for_ui_text, value: '"Team A"' }
     - { action: wait, value: "1.5" }
     - { action: tap_text, target: "Reset Match Details" }
-    - { action: wait_for_ui_text, value: "Do you want to reset this inning?" }
+    - { action: wait_for_ui_text, value: "Do you want to reset this innings?" }
     - { action: tap_text, target: "Cancel" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"3-0"' }
     - { action: tap_text, target: "Reset Match Details" }
-    - { action: wait_for_ui_text, value: "Do you want to reset this inning?" }
-    - { action: tap_text, target: "Inning" }
+    - { action: wait_for_ui_text, value: "Do you want to reset this innings?" }
+    - { action: tap_text, target: "Innings" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"0-0"' }
     - { action: assert_ui_text, value: '"0.0 / 6.0"' }
-    - { action: assert_ui_text, value: '"Team Team A"' }
-    - { action: assert_ui_text, value: '"End Inning"' }
+    - { action: assert_ui_text, value: '"Team A"' }
+    - { action: assert_ui_text, value: '"End Innings"' }
   visual_expectations:
     - "The big score and overs update after every tap and undo"
     - "A wicket shows a short 'Wicket!' celebration that does not block the buttons"
@@ -138,7 +144,7 @@
     - { action: type, value: "Titans" }
     - { action: swipe_up }
     - { action: tap_text, target: "Save" }
-    - { action: wait_for_ui_text, value: '"Team Falcons"' }
+    - { action: wait_for_ui_text, value: '"End Innings"' }
     - { action: wait, value: "1.5" }
     - { action: tap_text, target: "Add Run", screenshot: false }
     - { action: tap_text, target: "Add Run", screenshot: false }
@@ -150,8 +156,8 @@
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"4-0"' }
     - { action: assert_ui_text, value: '"0.3 / 6.0"' }
-    - { action: tap_text, target: "End Inning" }
-    - { action: wait_for_ui_text, value: '"Team Titans"' }
+    - { action: tap_text, target: "End Innings" }
+    - { action: wait_for_ui_text, value: '"End Match"' }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"5 (36)"' }
     - { action: assert_ui_text, value: '"End Match"' }
@@ -168,6 +174,7 @@
     - { action: wait_for_ui_text, value: '"Match Details"' }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"WON"' }
+    - { action: assert_ui_text, value: '"Share Scorecard"' }
     - { action: assert_ui_text, value: '"5-0"' }
     - { action: tap_text, target: "Falcons" }
     - { action: wait, value: "1.5" }
@@ -202,9 +209,9 @@
     - { action: tap_text_optional, target: "Later" }
     - { action: tap_text, target: "Skip" }
     - { action: tap_text, target: "Quick Toss (Instant Start)" }
-    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait_for_ui_text, value: '"Team A"' }
     - { action: tap_text, target: "Add Run" }
-    - { action: tap_text, target: "End Inning" }
+    - { action: tap_text, target: "End Innings" }
     - { action: wait_for_ui_text, value: '"End Match"' }
     - { action: tap_text, target: "End Match" }
     - { action: wait_for_ui_text, value: '"Match Details"' }
@@ -218,7 +225,7 @@
     - { action: assert_ui_text, value: "Team B" }
     - { action: swipe_up }
     - { action: tap_text, target: "Save" }
-    - { action: wait_for_ui_text, value: '"Team Team A"' }
+    - { action: wait_for_ui_text, value: '"End Innings"' }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"0-0"' }
     - { action: press_back }

@@ -25,7 +25,6 @@ import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.preferences.CricketFormatStyle
-import io.github.raghavsatyadev.library.support.preferences.ExtrasRule
 import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
 import io.github.raghavsatyadev.library.support.preferences.UmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppTheme
@@ -75,7 +74,7 @@ fun ScusOnboardingContent(
   onSkip: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var extrasRule by remember { mutableStateOf(initialPreset.extrasRule) }
+  val extrasRule = initialPreset.extrasRule
   var extrasConfirmed by remember { mutableStateOf(false) }
   var hapticsEnabled by remember { mutableStateOf(initialPreset.hapticFeedbackEnabled) }
   var hapticsConfirmed by remember { mutableStateOf(false) }
@@ -130,13 +129,6 @@ fun ScusOnboardingContent(
         answers.selectedOption(oversStepId)?.toIntOrNull()?.takeIf { chosen ->
           oversOptions.any { it.id == chosen.toString() }
         } ?: style.defaultOvers
-
-      val recommendedExtras =
-        if (style == CricketFormatStyle.GULLY_BOX) {
-          ExtrasRule.REBALL_PLUS_ONE
-        } else {
-          ExtrasRule.REBALL_PLUS_ONE
-        }
 
       buildList {
         // Step 1: Cricket style
@@ -200,7 +192,7 @@ fun ScusOnboardingContent(
               id = "extras_rule",
               title = "Wide & No-Ball Rule",
               subtitle = "${extrasRule.label} — ${extrasRule.summary}",
-              actionLabel = if (extrasConfirmed) "Saved" else "Confirm ${recommendedExtras.label}",
+              actionLabel = if (extrasConfirmed) "Saved" else "Confirm ${extrasRule.label}",
               status =
                 if (extrasConfirmed) OnboardingSetupStatus.Completed
                 else OnboardingSetupStatus.Pending,
@@ -208,10 +200,7 @@ fun ScusOnboardingContent(
               helperHint =
                 "You can switch between Re-ball +1, Re-ball only, or +1 no re-ball anytime in Settings.",
               icon = OnboardingIcons.Sparkle,
-              onAction = {
-                extrasRule = recommendedExtras
-                extrasConfirmed = true
-              },
+              onAction = { extrasConfirmed = true },
             )
           )
           add(

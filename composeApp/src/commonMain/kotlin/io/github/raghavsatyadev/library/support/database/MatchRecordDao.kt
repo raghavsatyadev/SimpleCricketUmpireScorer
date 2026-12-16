@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MatchRecordDao : BaseDao<MatchRecord> {
-  @Query("SELECT * FROM match_record") fun getAllLive(): Flow<List<MatchRecord>>
+  /** Newest match first. */
+  @Query("SELECT * FROM match_record ORDER BY start_date_time DESC, local_update_date_time DESC")
+  fun getAllLive(): Flow<List<MatchRecord>>
 
   @Query("SELECT COUNT(match_record_id) FROM match_record") fun getCountLive(): Flow<Long>
 
