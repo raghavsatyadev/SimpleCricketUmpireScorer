@@ -32,8 +32,38 @@ jobs:
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
 
+      - name: Check out git history
+        if: github.ref_type == 'tag'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Build release notes
+        if: github.ref_type == 'tag'
+        run: |
+          set -euo pipefail
+          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            if [ -n "$prev" ]; then
+              commits=$(git log "${prev}..HEAD" --no-merges --pretty=format:"- %s")
+            else
+              commits=$(git log --no-merges -n 20 --pretty=format:"- %s")
+            fi
+            if [ -n "$commits" ]; then
+              echo "## What's Changed"
+              echo ""
+              echo "$commits"
+              echo ""
+            fi
+            if [ -n "$prev" ]; then
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_REF_NAME}"
+            else
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}"
+            fi
+          } > release-notes.md
+
       - name: Publish the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --generate-notes --title "SCUS $GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"
+        run: gh release create "$GITHUB_REF_NAME" out/* --notes-file release-notes.md --title "SCUS $GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"
