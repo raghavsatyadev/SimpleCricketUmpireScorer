@@ -23,7 +23,7 @@ dependencyResolutionManagement {
     maven(url = "https://jitpack.io")
     maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
   }
-  versionCatalogs { create("appkit") { from("com.github.raghavsatyadev.AppKit:catalog:0.2.10") } }
+  versionCatalogs { create("appkit") { from("com.github.raghavsatyadev.AppKit:catalog:0.2.11") } }
 }
 
 rootProject.buildFileName = "project.gradle.kts"
