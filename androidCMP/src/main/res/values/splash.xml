@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- The app's light canvas (BrandColorScheme backgroundLight); values-night has the dark one. -->
-  <color name="splash_background">#FAF9F5</color>
+  <color name="splash_background">#F9FAF4</color>
   <color name="splash_ball">#C62828</color>
   <color name="splash_seam">#FFF1E6</color>
 

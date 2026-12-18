@@ -36,7 +36,7 @@ Download the APK from **[Releases](../../releases/latest)** and install it on yo
 
 ## What It Does
 
-- **First-run setup:** Pick gully or box cricket, club matches, or a tournament series to set default overs and the wide and no-ball rule, then choose haptics and keep-screen-on.
+- **No setup:** A two-page guide shows what the app does. Default overs, the wide and no-ball rule, haptics and keep-screen-on are in Settings.
 - **Quick Toss:** Start a match from your saved defaults in one tap.
 - **Quick match setup:** Enter team names, overs per innings, toss winner, and batting order in a few taps, or copy a past match for an instant rematch.
 - **One-handed live scoring:** Large buttons for runs, legal balls, and wickets sit at the bottom of the screen with instant undo, automatic over counts, and live current and required run rates.

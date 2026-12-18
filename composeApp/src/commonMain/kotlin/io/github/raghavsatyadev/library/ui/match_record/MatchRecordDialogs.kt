@@ -43,7 +43,7 @@ internal fun ResetDialog(
   dismissDialog: () -> Unit,
 ) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = dismissDialog,
     title = { Text(stringResource(Res.string.reset_match)) },
@@ -104,7 +104,7 @@ internal fun EditOversDialog(
   var belowBowled by remember { mutableStateOf(false) }
   var invalidOvers by remember { mutableStateOf(false) }
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = dismissDialog,
     title = { Text(stringResource(Res.string.edit_total_overs)) },

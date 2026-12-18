@@ -23,7 +23,7 @@ import scus.composeapp.generated.resources.okay
 @Composable
 fun ErrorDialog(errorCode: ErrorCode, errorMessage: String? = null, onDismiss: () -> Unit) {
   AlertDialog(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { onDismiss() },
     text = { Text(text = errorMessage ?: errorCode.name) },

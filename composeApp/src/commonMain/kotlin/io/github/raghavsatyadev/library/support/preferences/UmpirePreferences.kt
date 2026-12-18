@@ -10,7 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Primary cricket format chosen during onboarding; drives default match presets. */
+/** Match type older versions asked for. Kept so saved presets still load; nothing sets it now. */
 @Serializable
 enum class CricketFormatStyle(
   val id: String,
@@ -85,7 +85,7 @@ data class UmpirePreset(
   val keepScreenOnEnabled: Boolean = true,
   val defaultLocation: String = "Local Ground",
 ) {
-  fun summaryLine(): String = "${cricketStyle.shortLabel} • $defaultOvers ov • ${extrasRule.label}"
+  fun summaryLine(): String = "$defaultOvers overs • ${extrasRule.label}"
 }
 
 /** Platform key-value persistence for [UmpirePreset]. */
