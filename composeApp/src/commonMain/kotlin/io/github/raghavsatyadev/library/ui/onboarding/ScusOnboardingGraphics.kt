@@ -63,6 +63,7 @@ fun CricketPitchOverGraphic(
   style: CricketFormatStyle,
   modifier: Modifier = Modifier,
   oversLabel: String? = null,
+  showTag: Boolean = true,
 ) {
   val colors = MaterialTheme.colorScheme
   val motionOn = animationsEnabled()
@@ -232,21 +233,23 @@ fun CricketPitchOverGraphic(
       )
     }
 
-    // Top-left format pill
-    Surface(
-      modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
-      shape = RoundedCornerShape(999.dp),
-      color = colors.surface.copy(alpha = 0.88f),
-    ) {
-      val badgeText =
-        if (oversLabel != null) "${style.shortLabel} • $oversLabel" else style.shortLabel
-      Text(
-        text = badgeText,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = colors.primary,
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-      )
+    // Top-left format pill, off in short stages where it would cover the ball
+    if (showTag) {
+      Surface(
+        modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+        shape = RoundedCornerShape(999.dp),
+        color = colors.surface.copy(alpha = 0.88f),
+      ) {
+        val badgeText =
+          if (oversLabel != null) "${style.shortLabel} • $oversLabel" else style.shortLabel
+        Text(
+          text = badgeText,
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.SemiBold,
+          color = colors.primary,
+          modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        )
+      }
     }
 
     // Bottom 6-ball over counter strip

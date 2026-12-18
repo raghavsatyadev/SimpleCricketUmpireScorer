@@ -60,10 +60,11 @@ fun ScusOnboardingScreen(onFinished: () -> Unit) {
 }
 
 /**
- * Adaptive branching onboarding journey tailored to cricket umpiring:
- * 1. Choose cricket style (Gully/Box, Club Leather-Ball, or Tournament Series)
- * 2. Branched overs-per-innings selector matching Step 1
- * 3. In-flow setup of extras rule, haptics, keep-screen-on (+ tournament venue preset)
+ * Onboarding journey for cricket umpiring. Every feature is available to everyone; the two choices
+ * only set the default overs and ground of a new match:
+ * 1. Usual match type (Gully/Box, Club Leather-Ball, or Tournament)
+ * 2. Default overs per innings, with common values for that match type
+ * 3. In-flow setup of extras rule, haptics, keep-screen-on
  * 4. Video storyboard + live interactive 1-tap scoring preview
  * 5. Personalized summary & 1-tap "Start Scoring" CTA
  */
@@ -80,7 +81,6 @@ fun ScusOnboardingContent(
   var hapticsConfirmed by remember { mutableStateOf(false) }
   var keepScreenOn by remember { mutableStateOf(initialPreset.keepScreenOnEnabled) }
   var screenOnConfirmed by remember { mutableStateOf(false) }
-  var tournamentVenueReady by remember { mutableStateOf(false) }
 
   val initialAnswers =
     remember(initialPreset) {
@@ -102,12 +102,6 @@ fun ScusOnboardingContent(
         val style = CricketFormatStyle.fromId(answers.selectedOption(STEP_STYLE))
         val overs =
           answers.selectedOption(oversStepIdFor(style))?.toIntOrNull() ?: style.defaultOvers
-        val location =
-          if (style == CricketFormatStyle.TOURNAMENT_SERIES && tournamentVenueReady) {
-            "Tournament Pitch"
-          } else {
-            style.defaultLocation
-          }
         onComplete(
           initialPreset.copy(
             onboardingCompleted = true,
@@ -117,7 +111,7 @@ fun ScusOnboardingContent(
             extrasRule = extrasRule,
             hapticFeedbackEnabled = hapticsEnabled,
             keepScreenOnEnabled = keepScreenOn,
-            defaultLocation = location,
+            defaultLocation = style.defaultLocation,
           )
         )
       },
@@ -136,8 +130,9 @@ fun ScusOnboardingContent(
           OnboardingStep.ChoiceStep(
             id = STEP_STYLE,
             eyebrow = "Welcome to SCUS",
-            title = "What kind of cricket do you umpire?",
-            subtitle = "We'll tailor your default overs, extras rules, and 1-tap match start.",
+            title = "What is your usual match?",
+            subtitle =
+              "This only fills in the overs and ground for new matches. Every feature works for all of them.",
             media =
               OnboardingMedia.Graphic { CricketPitchOverGraphic(style = style, modifier = it) },
             options =
@@ -145,28 +140,28 @@ fun ScusOnboardingContent(
                 OnboardingOption(
                   id = CricketFormatStyle.GULLY_BOX.id,
                   title = "Quick Gully / Box Cricket",
-                  subtitle = "Fast 6–10 over turf & street games with instant scoring",
+                  subtitle = "Short turf and street games, usually 6 to 10 overs",
                   icon = OnboardingIcons.Sparkle,
                   badge = "Fastest",
                 ),
                 OnboardingOption(
                   id = CricketFormatStyle.CLUB_WEEKEND.id,
                   title = "Club / Weekend Leather-Ball",
-                  subtitle = "20 or 50 over matches with run-rate & chase tracking",
+                  subtitle = "Weekend matches, usually 20 to 50 overs",
                   icon = OnboardingIcons.Shield,
                   badge = "Classic",
                 ),
                 OnboardingOption(
                   id = CricketFormatStyle.TOURNAMENT_SERIES.id,
                   title = "Tournament / Multi-Match Series",
-                  subtitle = "Back-to-back fixtures with quick match cloning & archives",
+                  subtitle = "Back-to-back fixtures, usually 10 to 20 overs",
                   icon = OnboardingIcons.Play,
                 ),
               ),
           )
         )
 
-        // Step 2: Branched overs format based on Step 1
+        // Step 2: Default overs, with common values for the usual match
         add(
           OnboardingStep.ChoiceStep(
             id = oversStepId,
@@ -185,7 +180,7 @@ fun ScusOnboardingContent(
           )
         )
 
-        // Step 3: In-flow main setup (extras, haptics, keep screen on, + tournament preset)
+        // Step 3: In-flow main setup (extras, haptics, keep screen on)
         val setupItems = buildList {
           add(
             OnboardingSetupItem(
@@ -237,22 +232,6 @@ fun ScusOnboardingContent(
               },
             )
           )
-          if (style == CricketFormatStyle.TOURNAMENT_SERIES) {
-            add(
-              OnboardingSetupItem(
-                id = "tournament_venue",
-                title = "Series Venue & Quick Rematch",
-                subtitle = "Pre-fill Tournament Pitch and enable 1-tap fixture cloning.",
-                actionLabel = "Apply Series Preset",
-                status =
-                  if (tournamentVenueReady) OnboardingSetupStatus.Completed
-                  else OnboardingSetupStatus.Pending,
-                required = false,
-                icon = OnboardingIcons.Sparkle,
-                onAction = { tournamentVenueReady = true },
-              )
-            )
-          }
         }
 
         add(
@@ -274,7 +253,7 @@ fun ScusOnboardingContent(
                 fallbackGraphic = {
                   CricketPitchOverGraphic(
                     style = style,
-                    oversLabel = "$selectedOvers ov",
+                    showTag = false,
                     modifier = it,
                   )
                 },
@@ -303,12 +282,12 @@ fun ScusOnboardingContent(
                 fallbackGraphic = {
                   CricketPitchOverGraphic(
                     style = style,
-                    oversLabel = "$selectedOvers ov",
+                    showTag = false,
                     modifier = it,
                   )
                 },
               ),
-            highlights = walkthroughHighlightsFor(style, selectedOvers),
+            highlights = walkthroughHighlights(selectedOvers),
             interactiveDemo = { InteractiveScoringPreviewCard(modifier = it) },
           )
         )
@@ -332,7 +311,7 @@ fun ScusOnboardingContent(
             summaryItems =
               listOf(
                 OnboardingSummaryHighlight(
-                  label = "Cricket Style",
+                  label = "Usual Match",
                   value = style.displayName,
                   icon = OnboardingIcons.Sparkle,
                 ),
@@ -412,27 +391,12 @@ private fun oversOptionsFor(style: CricketFormatStyle): List<OnboardingOption> =
       )
   }
 
-private fun walkthroughHighlightsFor(style: CricketFormatStyle, overs: Int): List<String> =
-  when (style) {
-    CricketFormatStyle.GULLY_BOX ->
-      listOf(
-        "Start a $overs-over match in 1 tap from the focused home screen.",
-        "Large thumb-friendly +Runs, +Balls, +Wickets & instant Undo buttons.",
-        "Past games stay tucked cleanly in Match History.",
-      )
-    CricketFormatStyle.CLUB_WEEKEND ->
-      listOf(
-        "Live CRR, Required Run Rate, and runs-needed-off-balls during chases.",
-        "Adjust total overs mid-match anytime for rain or light delays.",
-        "Share full scorecard summaries right after the final ball.",
-      )
-    CricketFormatStyle.TOURNAMENT_SERIES ->
-      listOf(
-        "Clone any completed fixture in 1 tap for instant rematches.",
-        "Keep every tournament scorecard archived in Match History.",
-        "Live match always stays pinned at the top of Home.",
-      )
-  }
+private fun walkthroughHighlights(overs: Int): List<String> =
+  listOf(
+    "Start a $overs-over match in 1 tap, and change the overs mid-match for rain or light.",
+    "See the live run rate, required rate and runs needed during a chase.",
+    "Clone a finished match for a rematch, or share its full scorecard from Match History.",
+  )
 
 @LightRealDevicePreview
 @Composable

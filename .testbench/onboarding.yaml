@@ -18,7 +18,7 @@
     - { action: wait_for_ui_text, value: "Enable local crash", timeout_sec: 20 }
     - { action: tap_text, target: "Not now" }
     - { action: tap_text_optional, target: "Later" }
-    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait_for_ui_text, value: "What is your usual match?" }
     - { action: assert_ui_text, value: '"Step 1 of 5"' }
     - { action: swipe_up }
     - { action: tap_text, target: "Club / Weekend Leather-Ball" }
@@ -59,7 +59,7 @@
     - { action: assert_ui_text, value: '"Start 50-Over Match"' }
     - { action: relaunch }
     - { action: wait_for_ui_text, value: '"Start 50-Over Match"' }
-    - { action: assert_ui_not_text, value: "What kind of cricket do you umpire?" }
+    - { action: assert_ui_not_text, value: "What is your usual match?" }
   visual_expectations:
     - "Each step shows a pitch graphic, a readable title, a segmented progress bar and a full-width bottom button"
     - "Choosing the club style changes the next step to 20 / 25 / 50 over options"
@@ -85,14 +85,14 @@
     - { action: wait_for_ui_text, value: "Enable local crash", timeout_sec: 20 }
     - { action: tap_text, target: "Not now" }
     - { action: tap_text_optional, target: "Later" }
-    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait_for_ui_text, value: "What is your usual match?" }
     - { action: swipe_up }
     - { action: tap_text, target: "Tournament / Multi-Match Series" }
     - { action: tap_text, target: "Continue" }
     - { action: wait_for_ui_text, value: "Pick your tournament format" }
     - { action: wait, value: "1.5" }
     - { action: tap_text, target: "Back" }
-    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait_for_ui_text, value: "What is your usual match?" }
     - { action: wait, value: "1.5" }
     - { action: tap_text, target: "Quick Gully / Box Cricket" }
     - { action: tap_text, target: "Continue" }
@@ -125,7 +125,7 @@
     - { action: wait_for_ui_text, value: "Umpire Presets" }
     - { action: swipe_up }
     - { action: tap_text, target: "Re-run Setup Guide" }
-    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait_for_ui_text, value: "What is your usual match?" }
     - { action: wait, value: "1.5" }
     - { action: tap_text, target: "Continue" }
     - { action: wait_for_ui_text, value: '"Step 2 of 5"' }
@@ -134,16 +134,16 @@
     - { action: press_back, note: "System Back on the re-run guide pops to Home" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"Settings"' }
-    - { action: assert_ui_not_text, value: "What kind of cricket do you umpire?" }
+    - { action: assert_ui_not_text, value: "What is your usual match?" }
     - { action: tap_text, target: "Settings" }
     - { action: wait_for_ui_text, value: "Umpire Presets" }
     - { action: swipe_up }
     - { action: tap_text, target: "Re-run Setup Guide" }
-    - { action: wait_for_ui_text, value: "What kind of cricket do you umpire?" }
+    - { action: wait_for_ui_text, value: "What is your usual match?" }
     - { action: tap_text, target: "Skip" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"Settings"' }
-    - { action: assert_ui_not_text, value: "What kind of cricket do you umpire?" }
+    - { action: assert_ui_not_text, value: "What is your usual match?" }
   visual_expectations:
     - "The settings sheet closes and the setup guide opens over Home"
     - "Both system Back and Skip return to the same Home screen"

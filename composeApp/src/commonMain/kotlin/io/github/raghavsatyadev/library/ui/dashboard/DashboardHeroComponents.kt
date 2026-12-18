@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -233,7 +233,7 @@ internal fun HeroLiveMatchCard(
         Button(
           onClick = onResumeClick,
           shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1.4f).height(52.dp),
+          modifier = Modifier.weight(1.4f).heightIn(min = 52.dp),
         ) {
           Text(
             text = if (isLive) "Resume Match" else "Start Scoring",
@@ -245,7 +245,7 @@ internal fun HeroLiveMatchCard(
           shapes = ButtonDefaults.shapes(),
           modifier =
             Modifier.weight(1f)
-              .height(52.dp)
+              .heightIn(min = 52.dp)
               .sharedContainer(CREATE_MATCH_KEY, corner = FAB_CORNER),
         ) {
           Icon(
@@ -331,7 +331,7 @@ internal fun HeroQuickStartCard(
         shapes = ButtonDefaults.shapes(),
         modifier =
           Modifier.fillMaxWidth()
-            .height(54.dp)
+            .heightIn(min = 54.dp)
             .sharedContainer(CREATE_MATCH_KEY, corner = FAB_CORNER),
       ) {
         Icon(
@@ -349,7 +349,7 @@ internal fun HeroQuickStartCard(
       FilledTonalButton(
         onClick = onQuickToss,
         shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.fillMaxWidth().height(50.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
       ) {
         Icon(
           painter = painterResource(Res.drawable.ic_ball),
