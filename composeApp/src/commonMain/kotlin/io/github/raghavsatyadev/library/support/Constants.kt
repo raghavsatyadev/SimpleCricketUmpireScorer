@@ -12,6 +12,7 @@ object Constants {
 
   object DB {
     const val NAME: String = "SCUS"
+    const val ENCRYPTED_NAME = "scus_encrypted.db"
     const val VERSION = 1
 
     object Tables {

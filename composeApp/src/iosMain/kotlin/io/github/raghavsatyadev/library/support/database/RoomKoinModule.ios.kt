@@ -2,6 +2,8 @@ package io.github.raghavsatyadev.library.support.database
 
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.raghavsatyadev.library.support.Constants
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.core.module.Module
@@ -24,4 +26,5 @@ actual fun platformDatabaseModule(): Module = module {
     val dbFilePath = requireNotNull(documentDirectory?.path) + "/${Constants.DB.NAME}"
     Room.databaseBuilder<AppDatabase>(name = dbFilePath)
   }
+  single<SQLiteDriver> { BundledSQLiteDriver() }
 }

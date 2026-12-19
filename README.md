@@ -50,7 +50,7 @@ Download the APK from **[Releases](../../releases/latest)** and install it on yo
 
 ## Privacy and Permissions
 
-- Matches are stored on the device. The app has no ads or analytics. See the [privacy policy](https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html).
+- Matches are stored on the device in an encrypted database. The app has no ads or analytics. See the [privacy policy](https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html).
 - **Internet and install apps (GitHub APK only):** lets the app update itself from GitHub Releases.
 - Crash logs are optional and stay on the device.
 

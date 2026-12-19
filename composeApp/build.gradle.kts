@@ -38,7 +38,10 @@ kotlin {
       implementation(appkit.lifecycle.viewmodel.navigation3)
       // SharedContentConfig(DeferredTransitionBehavior.SeekToTarget) needs Animation 1.14.
       implementation(appkit.androidx.compose.animation)
+      implementation(appkit.appkit.encrypted.database)
     }
+
+    iosMain.dependencies { implementation(appkit.room.sqlite.bundled.mp) }
 
     commonMain.dependencies {
       api(appkit.appkit.diagnostics.core)
@@ -52,7 +55,7 @@ kotlin {
       implementation(appkit.bundles.coil.mp)
       implementation(appkit.bundles.lifecycle.mp)
       implementation(appkit.bundles.navigation.mp)
-      implementation(appkit.bundles.room.mp)
+      implementation(appkit.room3.runtime.mp)
       implementation(appkit.kotlinx.serialization.json)
       implementation(appkit.kotlinx.datetime)
     }
