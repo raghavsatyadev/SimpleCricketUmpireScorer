@@ -96,6 +96,8 @@ class MatchRecordScreenViewModel(
             matchRecord.team2Detail.wickets = 0
             matchRecord.team2Detail.balls = 0
             matchRecord.isFirstInningComplete = false
+            matchRecord.status = MatchStatus.NOT_STARTED
+            matchRecord.rrrAtSecondInningStart = ""
           } else {
             if (matchRecord.isTeam1CurrentlyBatting()) {
               matchRecord.team1Detail.runs = 0
@@ -105,6 +107,7 @@ class MatchRecordScreenViewModel(
               matchRecord.team2Detail.runs = 0
               matchRecord.team2Detail.wickets = 0
               matchRecord.team2Detail.balls = 0
+              matchRecord.rrrAtSecondInningStart = ""
             }
           }
           matchRecordDataUtil.update(matchRecord)
@@ -265,6 +268,8 @@ class MatchRecordScreenViewModel(
       recordMutex.withLock {
         withContext(ioDispatcher) {
           val matchRecord = matchRecordDataUtil.getItem(matchRecordID)
+          val minBalls = maxOf(matchRecord.team1Detail.balls, matchRecord.team2Detail.balls, 1)
+          if (editedOversInBalls < minBalls) return@withContext
           matchRecord.ballsPerInning = editedOversInBalls
           matchRecordDataUtil.update(matchRecord)
         }

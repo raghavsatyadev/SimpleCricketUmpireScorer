@@ -4,11 +4,12 @@ package io.github.raghavsatyadev.library.ui.create_match
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,18 +64,26 @@ fun ClickableReadOnlyOutlinedTextField(
   modifier: Modifier = Modifier,
   labelContent: @Composable () -> Unit,
 ) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isPressed by interactionSource.collectIsPressedAsState()
-  LaunchedEffect(isPressed) { if (isPressed) onClick() }
-
-  OutlinedTextField(
-    value = value,
-    onValueChange = {},
-    readOnly = true,
-    interactionSource = interactionSource,
-    label = labelContent,
-    modifier = modifier.clickable(interactionSource = interactionSource, indication = null) {},
-  )
+  Box(modifier = modifier) {
+    OutlinedTextField(
+      value = value,
+      onValueChange = {},
+      readOnly = true,
+      enabled = true,
+      label = labelContent,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(
+      modifier =
+        Modifier.matchParentSize()
+          .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            role = Role.Button,
+            onClick = onClick,
+          )
+    )
+  }
 }
 
 @Composable

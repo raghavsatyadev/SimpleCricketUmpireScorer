@@ -292,8 +292,8 @@ fun MatchRecordContent(
     ) {
       Column(
         modifier =
-          Modifier.fillMaxSize()
-            .widthIn(max = 640.dp)
+          Modifier.widthIn(max = 640.dp)
+            .fillMaxSize()
             .padding(padding)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .graphicsLayer { alpha = contentAlpha.value }
