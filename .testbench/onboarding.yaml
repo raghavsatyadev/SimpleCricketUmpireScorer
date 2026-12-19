@@ -1,5 +1,5 @@
 # Onboarding: two read-only pages (AppKit OnboardingFlowScaffold) and Settings -> Re-run.
-# Fresh installs first show the AppKit diagnostics consent dialog ("Not now").
+# The crash log prompt ("Not now") shows on the first start after the guide.
 # Needles in "quotes" match one whole text / content-desc node.
 
 - id: scus_onboarding_read_through
@@ -14,10 +14,8 @@
   steps:
     - { action: launch }
     - { action: assert_foreground }
-    - { action: wait_for_ui_text, value: "Enable local crash", timeout_sec: 20 }
-    - { action: tap_text, target: "Not now" }
     - { action: tap_text_optional, target: "Later" }
-    - { action: wait_for_ui_text, value: "Score a match with one thumb" }
+    - { action: wait_for_ui_text, value: "Score a match with one thumb", timeout_sec: 20 }
     - { action: assert_ui_text, value: '"Step 1 of 2"' }
     - { action: tap_text, target: "Continue" }
     - { action: wait_for_ui_text, value: "Start quickly, keep every match" }
@@ -32,6 +30,7 @@
     - { action: wait_for_ui_text, value: "Ready for the toss?" }
     - { action: assert_ui_text, value: '"Start 6-Over Match"' }
     - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
     - { action: wait_for_ui_text, value: '"Start 6-Over Match"' }
     - { action: assert_ui_not_text, value: "Score a match with one thumb" }
   visual_expectations:

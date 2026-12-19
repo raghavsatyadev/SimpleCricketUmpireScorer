@@ -96,6 +96,7 @@
     - { action: assert_ui_text, value: '"Live Match"' }
     - { action: assert_ui_text, value: '"0.2 / 6.0 ov"' }
     - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
     - { action: wait_for_ui_text, value: '"Resume Match"' }
     - { action: assert_ui_text, value: '"3-0"' }
     - { action: tap_text, target: "Resume Match" }
@@ -186,6 +187,7 @@
     - { action: assert_ui_text, value: '"Falcons"' }
     - { action: assert_ui_text, value: '"Titans"' }
     - { action: relaunch }
+    - { action: tap_text_optional, target: "Not now" }
     - { action: wait_for_ui_text, value: '"Recent Matches"' }
     - { action: assert_ui_text, value: '"Falcons"' }
   visual_expectations:
