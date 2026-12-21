@@ -5,6 +5,8 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +24,7 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.library.support.components.LocalSharedTransitionScope
@@ -112,7 +115,19 @@ fun AppNavHost(vararg elements: AppRoutes) {
         navigationEventState = backEventState,
         transitionSpec = { if (targetState.grows()) fadeThrough else quickFade },
         popTransitionSpec = { initialState.popTransform() },
-        predictivePopTransitionSpec = { initialState.popTransform() },
+        predictivePopTransitionSpec = { edge ->
+          if (animate) {
+            val dir = if (edge == NavigationEvent.EDGE_RIGHT) -1 else 1
+            fadeIn(tween(PREDICTIVE_BACK_MILLIS), initialAlpha = 0.85f) togetherWith
+              (scaleOut(tween(PREDICTIVE_BACK_MILLIS), targetScale = 0.9f) +
+                slideOutHorizontally(tween(PREDICTIVE_BACK_MILLIS)) {
+                  (it * PREDICTIVE_SLIDE_FRACTION).toInt() * dir
+                } +
+                fadeOut(tween(PREDICTIVE_BACK_MILLIS)))
+          } else {
+            quickFade
+          }
+        },
       )
     }
   }
@@ -126,3 +141,7 @@ private const val HOLD_FADE_MILLIS = 80
 private const val QUICK_FADE_IN_MILLIS = 150
 
 private const val QUICK_FADE_OUT_MILLIS = 90
+
+private const val PREDICTIVE_BACK_MILLIS = 260
+
+private const val PREDICTIVE_SLIDE_FRACTION = 0.1f

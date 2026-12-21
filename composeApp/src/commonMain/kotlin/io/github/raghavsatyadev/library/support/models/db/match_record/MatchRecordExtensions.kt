@@ -63,7 +63,7 @@ object MatchRecordExtensions {
     // Check if the target has been achieved or if there are no balls left
     if (ballsRemaining <= 0 || runsRequired <= 0) {
       return if (runsRequired <= 0) {
-        "0.0"
+        "0.00"
       } else {
         "N/A"
       }
@@ -161,7 +161,7 @@ object MatchRecordExtensions {
   }
 
   fun MatchRecord.getOvers(): String {
-    return "${ballsPerInning / 6}"
+    return if (ballsPerInning % 6 == 0) "${ballsPerInning / 6}" else formatToOvers(ballsPerInning)
   }
 
   private fun MatchRecord.getBalls(shouldPrepareTeam1Details: Boolean) =

@@ -107,6 +107,8 @@ class MatchRecordScreenViewModel(
               matchRecord.team2Detail.runs = 0
               matchRecord.team2Detail.wickets = 0
               matchRecord.team2Detail.balls = 0
+            }
+            if (matchRecord.isFirstInningComplete) {
               matchRecord.rrrAtSecondInningStart = ""
             }
           }
@@ -125,12 +127,6 @@ class MatchRecordScreenViewModel(
           if (increase) {
             val batting =
               if (team1CurrentlyBatting) matchRecord.team1Detail else matchRecord.team2Detail
-            val other =
-              if (team1CurrentlyBatting) matchRecord.team2Detail else matchRecord.team1Detail
-            // In the chase a single hit can pass the target by at most a six.
-            if (matchRecord.isFirstInningComplete && batting.runs + runCount > other.runs + 6) {
-              return@withContext
-            }
             batting.runs += runCount
           } else {
             if (team1CurrentlyBatting) {
@@ -158,13 +154,8 @@ class MatchRecordScreenViewModel(
           val team1CurrentlyBatting = matchRecord.isTeam1CurrentlyBatting()
           val batting =
             if (team1CurrentlyBatting) matchRecord.team1Detail else matchRecord.team2Detail
-          val other =
-            if (team1CurrentlyBatting) matchRecord.team2Detail else matchRecord.team1Detail
           val countsAsBall = rule == ExtrasRule.RUN_ONLY_NO_REBALL
           if (countsAsBall && batting.balls >= matchRecord.ballsPerInning) return@withContext
-          if (matchRecord.isFirstInningComplete && batting.runs + 1 > other.runs + 6) {
-            return@withContext
-          }
           batting.runs++
           if (countsAsBall) batting.balls++
           matchRecord.markStarted()
