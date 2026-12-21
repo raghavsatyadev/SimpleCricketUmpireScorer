@@ -13,6 +13,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
@@ -25,9 +30,12 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
+import androidx.navigationevent.NavigationEventTransitionState
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
+import io.github.raghavsatyadev.library.support.components.LocalPredictiveBackInProgress
 import io.github.raghavsatyadev.library.support.components.LocalSharedTransitionScope
+import kotlinx.coroutines.delay
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.koin.compose.navigation3.koinEntryProvider
@@ -98,6 +106,23 @@ fun AppNavHost(vararg elements: AppRoutes) {
       )
     val backEventState = rememberNavigationEventState(sceneState)
     NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
+    val isEdgeSwiping =
+      (backEventState.transitionState as? NavigationEventTransitionState.InProgress)
+        ?.latestEvent
+        ?.swipeEdge
+        ?.let { it != NavigationEvent.EDGE_NONE } == true
+    // Keep shared bounds bypassed until the pop/cancel animation finishes so the leaving screen
+    // never flashes back into the overlay for a frame right after finger release.
+    var isPredictiveBack by remember { mutableStateOf(false) }
+    if (isEdgeSwiping) {
+      isPredictiveBack = true
+    }
+    LaunchedEffect(isEdgeSwiping, backStack.size) {
+      if (!isEdgeSwiping && isPredictiveBack) {
+        delay(PREDICTIVE_BACK_MILLIS.toLong())
+        isPredictiveBack = false
+      }
+    }
     // NavDisplay always gets this one state object (swapping it mid-swipe stops the screen
     // following the finger). Every back, whether the edge swipe, the back key or the in-app button,
     // plays the same transform as the way in, in reverse: the screen shrinks back into its card.
@@ -108,6 +133,7 @@ fun AppNavHost(vararg elements: AppRoutes) {
 
     CompositionLocalProvider(
       LocalSharedTransitionScope provides this,
+      LocalPredictiveBackInProgress provides isPredictiveBack,
       LocalBackStack provides backStack,
     ) {
       NavDisplay(

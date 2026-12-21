@@ -36,6 +36,14 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 @Suppress("CompositionLocalAllowlist")
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 
+/**
+ * True while a predictive-back edge swipe is in progress. Shared element bounds are not seekable on
+ * Compose Multiplatform 1.13.0 and render in the root overlay above `NavDisplay`, so bypassing them
+ * during the swipe lets the whole screen scale and slide smoothly under the finger.
+ */
+@Suppress("CompositionLocalAllowlist")
+val LocalPredictiveBackInProgress = staticCompositionLocalOf { false }
+
 /** The shared key of the create-match screen opened from the dashboard's add button. */
 const val CREATE_MATCH_KEY = "create-match"
 
@@ -101,7 +109,7 @@ fun Modifier.sharedContainer(
 ): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
-  if (!animationsEnabled()) return this
+  if (!animationsEnabled() || LocalPredictiveBackInProgress.current) return this
   val spec = AppMotion.screenTransformSpec<Rect>()
   val cornerSpec = AppMotion.screenTransformSpec<Dp>()
   // Closing mirrors opening: the screen stays opaque while it shrinks and fades only at the end,
@@ -168,7 +176,7 @@ fun Modifier.sharedContainer(
 @Composable
 fun Modifier.screenChrome(): Modifier {
   val visibility = LocalEntryVisibilityScope.current ?: return this
-  if (!animationsEnabled()) return this
+  if (!animationsEnabled() || LocalPredictiveBackInProgress.current) return this
   return with(visibility) {
     this@screenChrome.animateEnterExit(
       enter = EnterTransition.None,
@@ -206,7 +214,7 @@ private const val CARD_EXIT_MILLIS = 80
 fun Modifier.sharedContent(key: String): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
-  if (!animationsEnabled()) return this
+  if (!animationsEnabled() || LocalPredictiveBackInProgress.current) return this
   val spec = AppMotion.screenTransformSpec<Rect>()
   return with(transition) {
     this@sharedContent.sharedBounds(
