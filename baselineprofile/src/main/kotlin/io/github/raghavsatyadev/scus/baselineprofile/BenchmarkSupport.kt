@@ -95,4 +95,19 @@ internal fun MacrobenchmarkScope.launchApp() {
   startActivityAndWait()
   // Wait for the app's root window, so the first lookup doesn't race the splash screen.
   device.wait(Until.hasObject(By.pkg(packageName).depth(0)), LAUNCH_TIMEOUT_MS)
+  dismissFirstRun()
+}
+
+/** The dashboard's start buttons: the preset card, or the add button above a list of matches. */
+internal val START_MATCH: Pattern = pattern("Start \\d+-Over|Add Match")
+
+/**
+ * Leaves the first-run guide and turns down the logs prompt that opens shortly after it; both cover
+ * the app on a fresh install. Fails when the home screen still isn't there, so a blocked run never
+ * ships a profile without the main screens.
+ */
+private fun MacrobenchmarkScope.dismissFirstRun() {
+  clickOptional(pattern("Skip"))
+  clickOptional(pattern("Not now"))
+  check(find(START_MATCH) != null) { "The dashboard never appeared" }
 }

@@ -50,9 +50,9 @@ class BaselineProfileGenerator {
     }
   }
 
-  /** CUJ: create a match from the FAB, save it, then open it from the list. */
+  /** CUJ: start a match, save it, then open it from the list. */
   private fun MacrobenchmarkScope.startAndOpenMatch() {
-    if (!clickOptional(pattern("Add Match"))) return
+    if (!clickOptional(START_MATCH)) return
     settle()
     fillEmptyTextFields()
     clickOptional(pattern("Save"))
@@ -66,7 +66,7 @@ class BaselineProfileGenerator {
 
   /** CUJ: scroll the match list down and back up. */
   private fun MacrobenchmarkScope.scrollMatchList() {
-    if (find(pattern("Add Match"), 1_000L) == null) pressBackAndSettle()
+    if (find(START_MATCH, 1_000L) == null) pressBackAndSettle()
     repeat(2) { scrollDownAndUp() }
   }
 
