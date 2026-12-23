@@ -65,8 +65,11 @@ import scus.composeapp.generated.resources.delete_match_record
 import scus.composeapp.generated.resources.delete_match_record_message
 import scus.composeapp.generated.resources.ic_delete
 import scus.composeapp.generated.resources.no
+import scus.composeapp.generated.resources.recent_matches
+import scus.composeapp.generated.resources.settings
 import scus.composeapp.generated.resources.theme_to_dark
 import scus.composeapp.generated.resources.theme_to_light
+import scus.composeapp.generated.resources.view_all_count
 import scus.composeapp.generated.resources.yes
 
 private const val MAX_INLINE_RECENT_MATCHES = 2
@@ -74,24 +77,28 @@ private const val MAX_INLINE_RECENT_MATCHES = 2
 @Composable
 fun DashboardScreen(
   viewModel: DashboardScreenViewModel = koinViewModel(),
-  onMatchClick: (MatchRecord) -> Unit,
+  onMatchClick: (MatchRecord, Boolean) -> Unit,
   onAddMatchClick: () -> Unit,
-  onCopyMatchRecord: (MatchRecord) -> Unit,
+  onCopyMatchRecord: (MatchRecord, Boolean) -> Unit,
   onReplayOnboarding: () -> Unit = {},
 ) {
   // Null until the database answers, so the empty state never flashes before the list.
   val matchRecords by viewModel.matchRecordsFlow.collectAsStateWithLifecycle(initialValue = null)
+  val isQuickStarting by viewModel.isQuickStarting.collectAsStateWithLifecycle()
   val presetController = LocalUmpirePreset.current
   val preset = presetController?.preset ?: UmpirePreset()
 
   DashboardContent(
     matchRecords = matchRecords ?: emptyList(),
     loaded = matchRecords != null,
+    isQuickStarting = isQuickStarting,
     preset = preset,
     onAddMatchClick = onAddMatchClick,
-    onQuickTossClick = { viewModel.quickStartMatch(preset, onMatchClick) },
-    onMatchClick = onMatchClick,
-    onCopyMatchRecord = onCopyMatchRecord,
+    onQuickTossClick = { viewModel.quickStartMatch(preset) { onMatchClick(it, false) } },
+    onMatchClick = { onMatchClick(it, false) },
+    onSheetMatchClick = { onMatchClick(it, true) },
+    onCopyMatchRecord = { onCopyMatchRecord(it, false) },
+    onSheetCopyMatchRecord = { onCopyMatchRecord(it, true) },
     onDeleteMatchRecord = { viewModel.deleteMatchRecord(it) },
     onUpdatePreset = { transform -> presetController?.update(transform) },
     onReplayOnboarding = onReplayOnboarding,
@@ -107,6 +114,9 @@ fun DashboardContent(
   onCopyMatchRecord: (MatchRecord) -> Unit,
   onDeleteMatchRecord: (MatchRecord) -> Unit,
   modifier: Modifier = Modifier,
+  onSheetMatchClick: (MatchRecord) -> Unit = onMatchClick,
+  onSheetCopyMatchRecord: (MatchRecord) -> Unit = onCopyMatchRecord,
+  isQuickStarting: Boolean = false,
   onQuickTossClick: () -> Unit = {},
   preset: UmpirePreset = UmpirePreset(),
   onUpdatePreset: ((UmpirePreset) -> UmpirePreset) -> Unit = {},
@@ -118,6 +128,11 @@ fun DashboardContent(
   var pendingDelete by remember(initialPendingDelete) { mutableStateOf(initialPendingDelete) }
   var showHistorySheet by rememberSaveable { mutableStateOf(false) }
   var showSettingsSheet by rememberSaveable { mutableStateOf(false) }
+
+  // Not before the database answers, or rotation would close the restored sheet.
+  LaunchedEffect(loaded, matchRecords.isEmpty()) {
+    if (loaded && matchRecords.isEmpty()) showHistorySheet = false
+  }
 
   // Prioritize the most recent live or not-started match for the hero slot.
   val activeMatch =
@@ -145,8 +160,8 @@ fun DashboardContent(
   if (showHistorySheet && matchRecords.isNotEmpty()) {
     MatchHistoryBottomSheet(
       matchRecords = matchRecords,
-      onMatchClick = onMatchClick,
-      onCopyMatchRecord = onCopyMatchRecord,
+      onMatchClick = onSheetMatchClick,
+      onCopyMatchRecord = onSheetCopyMatchRecord,
       onDeleteMatchRecord = { pendingDelete = it },
       onDismiss = { showHistorySheet = false },
     )
@@ -174,6 +189,7 @@ fun DashboardContent(
   Scaffold(
     modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
+      val settingsLabel = stringResource(Res.string.settings)
       AppToolBar(
         title = stringResource(Res.string.app_name),
         scrollBehavior = scrollBehavior,
@@ -186,13 +202,13 @@ fun DashboardContent(
               toDarkLabel = stringResource(Res.string.theme_to_dark),
             )
           }
-          IconTooltip("Settings") {
+          IconTooltip(settingsLabel) {
             IconButton(
               onClick = { showSettingsSheet = true },
               modifier = Modifier.padding(end = 8.dp),
               shapes = IconButtonDefaults.shapes(),
             ) {
-              Icon(imageVector = SettingsGearIcon, contentDescription = "Settings")
+              Icon(imageVector = SettingsGearIcon, contentDescription = settingsLabel)
             }
           }
         },
@@ -215,6 +231,7 @@ fun DashboardContent(
         } else if (loaded) {
           HeroQuickStartCard(
             preset = preset,
+            isQuickStarting = isQuickStarting,
             onStartNewMatch = onAddMatchClick,
             onQuickToss = onQuickTossClick,
             onOpenSettings = { showSettingsSheet = true },
@@ -222,7 +239,7 @@ fun DashboardContent(
         }
       }
 
-      if (recentInlineMatches.isNotEmpty()) {
+      if (matchRecords.isNotEmpty()) {
         item(key = "recent_header") {
           Row(
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -230,15 +247,13 @@ fun DashboardContent(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
-              text = "Recent Matches",
+              text = stringResource(Res.string.recent_matches),
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.SemiBold,
               color = MaterialTheme.colorScheme.onSurface,
             )
-            if (matchRecords.size > MAX_INLINE_RECENT_MATCHES || activeMatch != null) {
-              TextButton(onClick = { showHistorySheet = true }, shapes = ButtonDefaults.shapes()) {
-                Text("View all (${matchRecords.size})")
-              }
+            TextButton(onClick = { showHistorySheet = true }, shapes = ButtonDefaults.shapes()) {
+              Text(stringResource(Res.string.view_all_count, matchRecords.size))
             }
           }
         }

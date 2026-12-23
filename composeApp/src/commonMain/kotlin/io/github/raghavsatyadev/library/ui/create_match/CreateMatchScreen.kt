@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.library.ui.create_match
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -18,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.COPY_BUTTON_CORNER
@@ -31,6 +32,7 @@ import io.github.raghavsatyadev.library.support.components.screenChrome
 import io.github.raghavsatyadev.library.support.components.sharedContainer
 import io.github.raghavsatyadev.library.support.extensions.DateExtensions.formatMillisToDate
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
+import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.getOvers
 import io.github.raghavsatyadev.library.support.models.essential.ErrorCode
 import io.github.raghavsatyadev.library.support.models.essential.UiState
 import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
@@ -50,6 +52,7 @@ data class CreateMatchUiState(
   val tossWonByTeam1: Boolean = true,
   val batFirstByTeam1: Boolean = true,
   val showDateTimePicker: Boolean = false,
+  val isSaving: Boolean = false,
   val errorCode: ErrorCode? = null,
   val errorMessage: String? = null,
   /** The field a validation message sits under; such messages skip the error dialog. */
@@ -69,6 +72,7 @@ private val CreateMatchFormSaver: Saver<CreateMatchUiState, Any> =
         it.matchLocation,
         it.tossWonByTeam1,
         it.batFirstByTeam1,
+        it.showDateTimePicker,
       )
     },
     restore = {
@@ -80,6 +84,7 @@ private val CreateMatchFormSaver: Saver<CreateMatchUiState, Any> =
         matchLocation = it[4] as String,
         tossWonByTeam1 = it[5] as Boolean,
         batFirstByTeam1 = it[6] as Boolean,
+        showDateTimePicker = it[7] as Boolean,
       )
     },
   )
@@ -88,22 +93,20 @@ private val CreateMatchFormSaver: Saver<CreateMatchUiState, Any> =
 fun CreateMatchScreen(
   matchRecord: MatchRecord? = null,
   sharedKey: String = CREATE_MATCH_KEY,
+  fromSheet: Boolean = false,
   viewModel: CreateMatchScreenViewModel = koinViewModel(),
   onMatchCreated: (MatchRecord) -> Unit = {},
   onBack: () -> Unit = {},
 ) {
-  LaunchedEffect(matchRecord) {
-    if (matchRecord != null) {
-      viewModel.setMatchRecord(matchRecord)
-    } else {
-      viewModel.resetMatchRecord()
-    }
-  }
-
+  val focusManager = LocalFocusManager.current
+  val keyboardController = LocalSoftwareKeyboardController.current
   val createMatchState by viewModel.createMatchRecordEvent.collectAsStateWithLifecycle()
+  val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
   val createdRecord = (createMatchState as? UiState.Success)?.data
   LaunchedEffect(createdRecord) {
     createdRecord?.let {
+      focusManager.clearFocus(force = true)
+      keyboardController?.hide()
       onMatchCreated(it)
       viewModel.createMatchEventConsumed()
     }
@@ -114,12 +117,10 @@ fun CreateMatchScreen(
     rememberSaveable(matchRecord, stateSaver = CreateMatchFormSaver) {
       mutableStateOf(
         CreateMatchUiState(
-          selectedDateTimeMillis = matchRecord?.startDateTime ?: System.now().toEpochMilliseconds(),
+          selectedDateTimeMillis = System.now().toEpochMilliseconds(),
           team1Name = matchRecord?.team1Detail?.teamName.orEmpty(),
           team2Name = matchRecord?.team2Detail?.teamName.orEmpty(),
-          inningOver =
-            matchRecord?.ballsPerInning?.div(6)?.toString()
-              ?: savedPreset?.defaultOvers?.toString().orEmpty(),
+          inningOver = matchRecord?.getOvers() ?: savedPreset?.defaultOvers?.toString().orEmpty(),
           matchLocation = matchRecord?.location ?: savedPreset?.defaultLocation.orEmpty(),
           tossWonByTeam1 = matchRecord?.didTeam1WonToss ?: true,
           batFirstByTeam1 = matchRecord?.isTeam1BattingFirst ?: true,
@@ -130,12 +131,17 @@ fun CreateMatchScreen(
   val error = (createMatchState as? UiState.Error)?.error
   val fieldError = error?.exception as? MatchFieldError
   val dialogError = error?.takeIf { fieldError == null }
+  val fieldErrorText = fieldError?.let { fe ->
+    if (fe.formatArg != null) stringResource(fe.messageRes, fe.formatArg)
+    else stringResource(fe.messageRes)
+  }
   val renderedState =
     uiState.copy(
+      isSaving = isSaving,
       errorCode = dialogError?.errorCode,
       errorMessage = dialogError?.let { it.exception?.message ?: it.errorCode.warning },
       fieldError = fieldError?.field,
-      fieldErrorMessage = fieldError?.message,
+      fieldErrorMessage = fieldErrorText,
     )
   // Typing into the field that failed clears its message; a duplicate team name shown under
   // Team 2 also clears when Team 1 changes (see MatchFieldError.clearedBy).
@@ -146,6 +152,7 @@ fun CreateMatchScreen(
   CreateMatchContent(
     state = renderedState,
     sharedKey = sharedKey,
+    fromSheet = fromSheet,
     onMatchDateTimeClick = { uiState = uiState.copy(showDateTimePicker = true) },
     onDateTimeSelected = { millis ->
       uiState = uiState.copy(selectedDateTimeMillis = millis, showDateTimePicker = false)
@@ -160,7 +167,8 @@ fun CreateMatchScreen(
       clearFieldError(MatchField.TEAM_2)
     },
     onInningOverChange = { newText ->
-      uiState = uiState.copy(inningOver = newText.filter { it.isDigit() })
+      val filtered = filterOversInput(newText)
+      uiState = uiState.copy(inningOver = filtered)
       clearFieldError(MatchField.OVERS)
     },
     onMatchLocationChange = {
@@ -181,14 +189,35 @@ fun CreateMatchScreen(
       )
     },
     onDismissError = { viewModel.createMatchEventConsumed() },
-    onBack = onBack,
+    onBack = {
+      focusManager.clearFocus(force = true)
+      keyboardController?.hide()
+      onBack()
+    },
   )
+}
+
+/** Keeps digits and at most one decimal point for overs input like "20" or "5.3". */
+private fun filterOversInput(raw: String): String {
+  var seenDot = false
+  return buildString {
+    for (ch in raw) {
+      when {
+        ch.isDigit() -> append(ch)
+        ch == '.' && !seenDot -> {
+          seenDot = true
+          append(ch)
+        }
+      }
+    }
+  }
 }
 
 @Composable
 fun CreateMatchContent(
   state: CreateMatchUiState,
   sharedKey: String = CREATE_MATCH_KEY,
+  fromSheet: Boolean = false,
   onMatchDateTimeClick: () -> Unit,
   onDateTimeSelected: (Long) -> Unit,
   onDismissDateTimePicker: () -> Unit,
@@ -223,12 +252,12 @@ fun CreateMatchContent(
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
   // The screen grows out of the dashboard's add button, or out of a match card's copy button.
   val corner = if (sharedKey == CREATE_MATCH_KEY) FAB_CORNER else COPY_BUTTON_CORNER
+  val containerModifier =
+    if (fromSheet) modifier
+    else modifier.sharedContainer(sharedKey, fullScreen = true, corner = corner)
 
   Scaffold(
-    modifier =
-      modifier
-        .sharedContainer(sharedKey, fullScreen = true, corner = corner)
-        .nestedScroll(scrollBehavior.nestedScrollConnection),
+    modifier = containerModifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       // Nothing on this screen has a twin on the button it shrinks into, so the bar and the form
       // (Save included) fade out as it closes and the button never fills with squeezed controls.
@@ -243,6 +272,7 @@ fun CreateMatchContent(
     CreateMatchForm(
       state = state,
       matchDateTime = matchDateTime,
+      scaffoldPadding = innerPadding,
       onMatchDateTimeClick = onMatchDateTimeClick,
       onTeam1NameChange = onTeam1NameChange,
       onTeam2NameChange = onTeam2NameChange,
@@ -251,7 +281,7 @@ fun CreateMatchContent(
       onTossWonByTeam1Change = onTossWonByTeam1Change,
       onBatFirstByTeam1Change = onBatFirstByTeam1Change,
       onSaveClick = onSaveClick,
-      modifier = Modifier.padding(innerPadding).screenChrome(),
+      modifier = Modifier.screenChrome(),
     )
   }
 }

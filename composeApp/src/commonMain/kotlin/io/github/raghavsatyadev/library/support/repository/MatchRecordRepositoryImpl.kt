@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 class MatchRecordRepositoryImpl(private val matchRecordDao: MatchRecordDao) :
   MatchRecordRepository {
-  override fun getItemLive(id: String): Flow<MatchRecord> = matchRecordDao.getItemLive(id)
+  override fun getItemLive(id: String): Flow<MatchRecord?> = matchRecordDao.getItemLive(id)
 
-  override suspend fun getItem(id: String): MatchRecord = matchRecordDao.getItem(id)
+  override suspend fun getItem(id: String): MatchRecord? = matchRecordDao.getItem(id)
 
   override suspend fun update(t: MatchRecord): Int {
     t.localUpdateDateTime = Clock.System.now().toEpochMilliseconds()

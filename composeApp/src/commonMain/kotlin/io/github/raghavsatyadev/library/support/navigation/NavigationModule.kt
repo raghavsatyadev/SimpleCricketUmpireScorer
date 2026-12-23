@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.LocalEntryVisibilityScope
+import io.github.raghavsatyadev.library.support.components.LocalSharedTransitionScope
 import io.github.raghavsatyadev.library.support.components.copyMatchKey
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
 import io.github.raghavsatyadev.library.ui.create_match.CreateMatchScreen
@@ -25,19 +26,35 @@ val LocalBackStack = staticCompositionLocalOf<NavBackStack<NavKey>> { error("No 
 /** Metadata key: the screen grows out of a card (a container transform) instead of fading. */
 internal const val CONTAINER_TRANSFORM = "containerTransform"
 
+/** Metadata key: the screen was opened from the history sheet (no card on the dashboard). */
+internal const val FROM_SHEET = "fromSheet"
+
 private val grows = mapOf<String, Any>(CONTAINER_TRANSFORM to true)
 
-private fun NavBackStack<NavKey>.pop() {
-  if (isNotEmpty()) removeAt(size - 1)
+private fun NavBackStack<NavKey>.popIfTop(expected: NavKey) {
+  if (size > 1 && lastOrNull() == expected) removeAt(size - 1)
+}
+
+private fun NavBackStack<NavKey>.pushIfTop(expected: NavKey, next: NavKey) {
+  if (lastOrNull() == expected) add(next)
+}
+
+private fun NavBackStack<NavKey>.replaceTop(expected: NavKey, replacement: NavKey) {
+  if (lastOrNull() == expected) {
+    removeAt(size - 1)
+    add(replacement)
+  }
 }
 
 /**
  * Gives [content] the visibility scope of its nav entry, so a card and the screen it opens can
- * share bounds (see sharedMatchContainer).
+ * share bounds (see sharedMatchContainer). A screen opened [fromSheet] slides as one piece and
+ * shares nothing: the same match may also be a card behind the sheet.
  */
 @Composable
-private fun SharedEntry(content: @Composable () -> Unit) {
+private fun SharedEntry(fromSheet: Boolean = false, content: @Composable () -> Unit) {
   CompositionLocalProvider(
+    LocalSharedTransitionScope provides LocalSharedTransitionScope.current.takeUnless { fromSheet },
     LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current,
     content = content,
   )
@@ -50,12 +67,14 @@ val navigationModule = module {
     val backStack = LocalBackStack.current
     ScusOnboardingScreen(
       onFinished = {
-        if (backStack.size > 1) {
-          backStack.pop()
-        } else {
-          backStack.add(AppRoutes.Dashboard)
-          if (backStack.size > 1 && backStack.first() is AppRoutes.Onboarding) {
-            backStack.removeAt(0)
+        if (backStack.lastOrNull() == AppRoutes.Onboarding) {
+          if (backStack.size > 1) {
+            backStack.removeAt(backStack.size - 1)
+          } else {
+            backStack.add(AppRoutes.Dashboard)
+            if (backStack.size > 1 && backStack.first() is AppRoutes.Onboarding) {
+              backStack.removeAt(0)
+            }
           }
         }
       }
@@ -65,60 +84,88 @@ val navigationModule = module {
     val backStack = LocalBackStack.current
     SharedEntry {
       DashboardScreen(
-        onAddMatchClick = { backStack.add(AppRoutes.CreateMatch()) },
-        onMatchClick = { matchRecord ->
+        onAddMatchClick = { backStack.pushIfTop(AppRoutes.Dashboard, AppRoutes.CreateMatch()) },
+        onMatchClick = { matchRecord, fromSheet ->
           val route =
             when (matchRecord.status) {
               MatchStatus.NOT_STARTED,
               MatchStatus.IN_PROGRESS ->
-                AppRoutes.MatchRecord(matchId = matchRecord.matchRecordId, preview = matchRecord)
+                AppRoutes.MatchRecord(
+                  matchId = matchRecord.matchRecordId,
+                  preview = matchRecord,
+                  openedFromSheet = fromSheet,
+                )
               else ->
-                AppRoutes.MatchComplete(matchId = matchRecord.matchRecordId, preview = matchRecord)
+                AppRoutes.MatchComplete(
+                  matchId = matchRecord.matchRecordId,
+                  preview = matchRecord,
+                  openedFromSheet = fromSheet,
+                )
             }
-          backStack.add(route)
+          backStack.pushIfTop(AppRoutes.Dashboard, route)
         },
-        onCopyMatchRecord = { backStack.add(AppRoutes.CreateMatch(matchRecord = it)) },
-        onReplayOnboarding = { backStack.add(AppRoutes.Onboarding) },
+        onCopyMatchRecord = { record, fromSheet ->
+          backStack.pushIfTop(
+            AppRoutes.Dashboard,
+            AppRoutes.CreateMatch(matchRecord = record, openedFromSheet = fromSheet),
+          )
+        },
+        onReplayOnboarding = { backStack.pushIfTop(AppRoutes.Dashboard, AppRoutes.Onboarding) },
       )
     }
   }
   navigation<AppRoutes.CreateMatch>(metadata = grows) { key ->
     val backStack = LocalBackStack.current
-    SharedEntry {
+    SharedEntry(key.openedFromSheet) {
       CreateMatchScreen(
         matchRecord = key.matchRecord,
         sharedKey = key.matchRecord?.let { r -> copyMatchKey(r.matchRecordId) } ?: CREATE_MATCH_KEY,
+        fromSheet = key.openedFromSheet,
         onMatchCreated = { matchRecord ->
-          backStack.pop()
-          backStack.add(
-            AppRoutes.MatchRecord(matchId = matchRecord.matchRecordId, preview = matchRecord)
+          backStack.replaceTop(
+            expected = key,
+            replacement =
+              AppRoutes.MatchRecord(
+                matchId = matchRecord.matchRecordId,
+                preview = matchRecord,
+                openedFromSheet = key.openedFromSheet,
+              ),
           )
         },
-        onBack = { backStack.pop() },
+        onBack = { backStack.popIfTop(key) },
       )
     }
   }
   navigation<AppRoutes.MatchRecord>(metadata = grows) { key ->
     val backStack = LocalBackStack.current
-    SharedEntry {
+    SharedEntry(key.openedFromSheet) {
       MatchRecordScreen(
         matchRecordId = key.matchId,
         preview = key.preview,
-        onBack = { backStack.pop() },
-        onMatchCompleted = {
-          backStack.pop()
-          backStack.add(AppRoutes.MatchComplete(matchId = key.matchId))
+        fromSheet = key.openedFromSheet,
+        onBack = { backStack.popIfTop(key) },
+        onMatchCompleted = { completed ->
+          backStack.replaceTop(
+            expected = key,
+            replacement =
+              AppRoutes.MatchComplete(
+                matchId = key.matchId,
+                preview = completed,
+                openedFromSheet = key.openedFromSheet,
+              ),
+          )
         },
       )
     }
   }
   navigation<AppRoutes.MatchComplete>(metadata = grows) { key ->
     val backStack = LocalBackStack.current
-    SharedEntry {
+    SharedEntry(key.openedFromSheet) {
       MatchCompleteScreen(
         matchId = key.matchId,
         preview = key.preview,
-        onBack = { backStack.pop() },
+        fromSheet = key.openedFromSheet,
+        onBack = { backStack.popIfTop(key) },
       )
     }
   }

@@ -91,8 +91,10 @@ object MatchRecordExtensions {
   ): String {
     // Stops at 0: the winning hit counts in full in the score, but nothing more is required.
     val runsRequired = (otherTeamRuns + 1 - currentBattingTeamRuns).coerceAtLeast(0)
-    val ballsRemaining = ballsPerInning - currentBattingTeamBalls
-    return "$runsRequired ($ballsRemaining)"
+    val ballsRemaining = (ballsPerInning - currentBattingTeamBalls).coerceAtLeast(0)
+    val runsUnit = if (runsRequired == 1) "run" else "runs"
+    val ballsUnit = if (ballsRemaining == 1) "ball" else "balls"
+    return "$runsRequired $runsUnit from $ballsRemaining $ballsUnit"
   }
 
   fun MatchRecord.toBasicMatchUIDetails(needTeam1Details: Boolean? = null): BasicMatchUIDetails {
@@ -137,6 +139,10 @@ object MatchRecordExtensions {
       otherTeamOvers = getTeamOvers(!shouldPrepareTeam1Details),
       location = location,
       matchTimings = getMatchTimings(),
+      currentWickets = currentWickets,
+      currentBalls = currentBalls,
+      minTotalBalls = maxOf(team1Detail.balls, team2Detail.balls),
+      ballsPerInning = ballsPerInning,
     )
   }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+  <!-- Allowlist (API 26-30): only the consistent match snapshot exported by ScusBackupAgent and
+       user settings are backed up. Encrypted DB/WAL files, AndroidKeyStore keys, diagnostics,
+       updater state, and caches are excluded. -->
+  <include domain="file" path="backup/matches_backup.json" requireFlags="clientSideEncryption" />
+  <include domain="sharedpref" path="umpire_prefs.xml" />
+  <include domain="sharedpref" path="appearance.xml" />
+</full-backup-content>

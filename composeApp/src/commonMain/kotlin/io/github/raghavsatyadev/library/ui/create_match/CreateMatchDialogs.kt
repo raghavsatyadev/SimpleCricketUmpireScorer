@@ -20,8 +20,15 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.cancel
@@ -35,42 +42,40 @@ internal fun DateTimePickerDialogUI(
   hideDatePickerDialog: () -> Unit,
   onDateTimeSelected: (Long) -> Unit,
 ) {
-  var showDatePickerDialogTemp by remember { mutableStateOf(true) }
-  var showTimePickerDialogTemp by remember { mutableStateOf(false) }
+  if (!showDatePickerDialog) return
 
-  val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDateTimeMillis)
+  val systemZone = TimeZone.currentSystemDefault()
+  val initialLocal =
+    remember(selectedDateTimeMillis) {
+      Instant.fromEpochMilliseconds(selectedDateTimeMillis).toLocalDateTime(systemZone)
+    }
+  val initialUtcDateMillis =
+    remember(initialLocal) {
+      initialLocal.date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+    }
 
-  // In CMP we can just use 0, 0 for initial hour and minute for simplicity if we just have
-  // millis, or parse it properly, but for migration just assume current time or defaults.
-  // Getting Hour and Minute from Millis in Kotlinx Datetime requires converting to LocalDateTime
-  val initialHour = 0 // TODO calculate from millis
-  val initialMinute = 0 // TODO calculate from millis
+  var showTimePicker by rememberSaveable { mutableStateOf(false) }
+  var pickedDateMillis by rememberSaveable { mutableStateOf<Long?>(null) }
 
+  val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcDateMillis)
   val timePickerState =
     rememberTimePickerState(
-      initialHour = initialHour,
-      initialMinute = initialMinute,
+      initialHour = initialLocal.hour,
+      initialMinute = initialLocal.minute,
       is24Hour = false,
     )
 
-  var pickedDateMillis by remember { mutableStateOf<Long?>(null) }
-
-  if (showDatePickerDialog && showDatePickerDialogTemp) {
+  if (!showTimePicker) {
     val confirmEnabled by remember { derivedStateOf { datePickerState.selectedDateMillis != null } }
 
     DatePickerDialog(
-      onDismissRequest = {
-        hideDatePickerDialog()
-        showTimePickerDialogTemp = false
-        showDatePickerDialogTemp = true
-      },
+      onDismissRequest = hideDatePickerDialog,
       confirmButton = {
         TextButton(
           shapes = ButtonDefaults.shapes(),
           onClick = {
             pickedDateMillis = datePickerState.selectedDateMillis
-            showDatePickerDialogTemp = false
-            showTimePickerDialogTemp = true
+            showTimePicker = true
           },
           enabled = confirmEnabled,
         ) {
@@ -78,59 +83,40 @@ internal fun DateTimePickerDialogUI(
         }
       },
       dismissButton = {
-        TextButton(
-          shapes = ButtonDefaults.shapes(),
-          onClick = {
-            hideDatePickerDialog()
-            showTimePickerDialogTemp = false
-            showDatePickerDialogTemp = true
-          },
-        ) {
+        TextButton(shapes = ButtonDefaults.shapes(), onClick = hideDatePickerDialog) {
           Text(stringResource(Res.string.cancel))
         }
       },
     ) {
       DatePicker(state = datePickerState, modifier = Modifier.verticalScroll(rememberScrollState()))
     }
-  }
-  if (showTimePickerDialogTemp && pickedDateMillis != null) {
+  } else {
+    val dateMillis = pickedDateMillis ?: initialUtcDateMillis
     TimePickerDialog(
       title = { Text(stringResource(Res.string.select_time)) },
-      onDismissRequest = {
-        hideDatePickerDialog()
-        showTimePickerDialogTemp = false
-        showDatePickerDialogTemp = true
-      },
+      onDismissRequest = hideDatePickerDialog,
       confirmButton = {
         TextButton(
           shapes = ButtonDefaults.shapes(),
           onClick = {
-            // we combine the dates by just adding the millis of the time to the
-            // date.
-            // timePickerState gives hour and min
-            val hourMillis = timePickerState.hour * 60 * 60 * 1000L
-            val minuteMillis = timePickerState.minute * 60 * 1000L
-
-            if (pickedDateMillis != null) {
-              // roughly
-              onDateTimeSelected(pickedDateMillis!! + hourMillis + minuteMillis)
-            }
-            showTimePickerDialogTemp = false
-            showDatePickerDialogTemp = true
+            val pickedDate =
+              Instant.fromEpochMilliseconds(dateMillis).toLocalDateTime(TimeZone.UTC).date
+            val localDateTime =
+              LocalDateTime(
+                year = pickedDate.year,
+                month = pickedDate.month,
+                day = pickedDate.day,
+                hour = timePickerState.hour,
+                minute = timePickerState.minute,
+              )
+            onDateTimeSelected(localDateTime.toInstant(systemZone).toEpochMilliseconds())
           },
         ) {
           Text(stringResource(Res.string.save))
         }
       },
       dismissButton = {
-        TextButton(
-          shapes = ButtonDefaults.shapes(),
-          onClick = {
-            hideDatePickerDialog()
-            showTimePickerDialogTemp = false
-            showDatePickerDialogTemp = true
-          },
-        ) {
+        TextButton(shapes = ButtonDefaults.shapes(), onClick = hideDatePickerDialog) {
           Text(stringResource(Res.string.cancel))
         }
       },

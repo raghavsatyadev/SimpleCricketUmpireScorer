@@ -4,9 +4,9 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import kotlinx.coroutines.flow.Flow
 
 interface MatchRecordRepository {
-  fun getItemLive(id: String): Flow<MatchRecord>
+  fun getItemLive(id: String): Flow<MatchRecord?>
 
-  suspend fun getItem(id: String): MatchRecord
+  suspend fun getItem(id: String): MatchRecord?
 
   suspend fun update(t: MatchRecord): Int
 

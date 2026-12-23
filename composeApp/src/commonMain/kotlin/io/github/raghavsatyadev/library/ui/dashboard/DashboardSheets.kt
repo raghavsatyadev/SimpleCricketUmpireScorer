@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
@@ -36,10 +37,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
@@ -47,15 +53,31 @@ import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.library.support.Constants
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.LightPreview
+import io.github.raghavsatyadev.library.support.components.LocalEntryVisibilityScope
+import io.github.raghavsatyadev.library.support.components.LocalSharedTransitionScope
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.preferences.UmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import io.github.raghavsatyadev.library.support.theme.LocalAppearance
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
+import scus.composeapp.generated.resources.appearance
+import scus.composeapp.generated.resources.default_overs_per_innings
+import scus.composeapp.generated.resources.haptic_feedback_subtitle
+import scus.composeapp.generated.resources.haptic_feedback_title
 import scus.composeapp.generated.resources.ic_privacy
+import scus.composeapp.generated.resources.keep_screen_on_subtitle
+import scus.composeapp.generated.resources.keep_screen_on_title
+import scus.composeapp.generated.resources.match_history_count
+import scus.composeapp.generated.resources.overs_chip
 import scus.composeapp.generated.resources.privacy_policy
+import scus.composeapp.generated.resources.rerun_setup_guide
+import scus.composeapp.generated.resources.switch_rule
+import scus.composeapp.generated.resources.switch_wide_no_ball_rule_cd
+import scus.composeapp.generated.resources.umpire_presets_and_settings
+import scus.composeapp.generated.resources.wide_no_ball_rule
 
 /** Secondary bottom sheet holding the full match archive so Home stays uncluttered. */
 @Composable
@@ -67,35 +89,44 @@ internal fun MatchHistoryBottomSheet(
   onDismiss: () -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val scope = rememberCoroutineScope()
   val properties = MatchRecordProperties.rememberMatchRecordProperties()
+
+  fun dismissThen(action: () -> Unit) {
+    scope.launch {
+      sheetState.hide()
+      onDismiss()
+      action()
+    }
+  }
 
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
       Text(
-        text = "Match History (${matchRecords.size})",
+        text = stringResource(Res.string.match_history_count, matchRecords.size),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
       )
-      LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+      // Items in this modal window must not register duplicate shared keys with the dashboard.
+      CompositionLocalProvider(
+        LocalSharedTransitionScope provides null,
+        LocalEntryVisibilityScope provides null,
       ) {
-        items(matchRecords, key = { it.matchRecordId }) { record ->
-          MatchRecordItem(
-            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
-            matchRecord = record,
-            properties = properties,
-            onCopyClick = {
-              onDismiss()
-              onCopyMatchRecord(record)
-            },
-            onDeleteClick = { onDeleteMatchRecord(record) },
-            onMatchClick = {
-              onDismiss()
-              onMatchClick(it)
-            },
-          )
+        LazyColumn(
+          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          items(matchRecords, key = { it.matchRecordId }) { record ->
+            MatchRecordItem(
+              modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+              matchRecord = record,
+              properties = properties,
+              onCopyClick = { dismissThen { onCopyMatchRecord(record) } },
+              onDeleteClick = { onDeleteMatchRecord(record) },
+              onMatchClick = { clicked -> dismissThen { onMatchClick(clicked) } },
+            )
+          }
         }
       }
     }
@@ -113,13 +144,17 @@ internal fun UmpireSettingsBottomSheet(
   onDismiss: () -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val scope = rememberCoroutineScope()
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     UmpireSettingsSheetContent(
       preset = preset,
       onUpdatePreset = onUpdatePreset,
       onReplayOnboarding = {
-        onDismiss()
-        onReplayOnboarding()
+        scope.launch {
+          sheetState.hide()
+          onDismiss()
+          onReplayOnboarding()
+        }
       },
     )
   }
@@ -147,14 +182,14 @@ internal fun UmpireSettingsSheetContent(
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     Text(
-      text = "Umpire Presets & Settings",
+      text = stringResource(Res.string.umpire_presets_and_settings),
       style = MaterialTheme.typography.titleLarge,
       fontWeight = FontWeight.Bold,
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
-        text = "Default Overs per Innings",
+        text = stringResource(Res.string.default_overs_per_innings),
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
       )
@@ -166,12 +201,14 @@ internal fun UmpireSettingsSheetContent(
           FilterChip(
             selected = preset.defaultOvers == overs,
             onClick = { onUpdatePreset { it.copy(defaultOvers = overs) } },
-            label = { Text("$overs ov") },
+            label = { Text(stringResource(Res.string.overs_chip, overs)) },
           )
         }
       }
     }
 
+    val ruleSwitchCd =
+      stringResource(Res.string.switch_wide_no_ball_rule_cd, preset.extrasRule.label)
     Row(
       modifier =
         Modifier.fillMaxWidth()
@@ -183,7 +220,7 @@ internal fun UmpireSettingsSheetContent(
     ) {
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = "Wide & No-Ball Rule",
+          text = stringResource(Res.string.wide_no_ball_rule),
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.SemiBold,
         )
@@ -196,20 +233,21 @@ internal fun UmpireSettingsSheetContent(
       TextButton(
         onClick = { onUpdatePreset { it.copy(extrasRule = it.extrasRule.next()) } },
         shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.semantics { contentDescription = ruleSwitchCd },
       ) {
-        Text("Switch")
+        Text(stringResource(Res.string.switch_rule))
       }
     }
 
     SettingsSwitchRow(
-      title = "Haptic Feedback",
-      subtitle = "Tactile confirmation on runs, balls, and wickets",
+      title = stringResource(Res.string.haptic_feedback_title),
+      subtitle = stringResource(Res.string.haptic_feedback_subtitle),
       checked = preset.hapticFeedbackEnabled,
       onCheckedChange = { checked -> onUpdatePreset { it.copy(hapticFeedbackEnabled = checked) } },
     )
     SettingsSwitchRow(
-      title = "Keep Screen On",
-      subtitle = "Prevent sleep while scoring a live match",
+      title = stringResource(Res.string.keep_screen_on_title),
+      subtitle = stringResource(Res.string.keep_screen_on_subtitle),
       checked = preset.keepScreenOnEnabled,
       onCheckedChange = { checked -> onUpdatePreset { it.copy(keepScreenOnEnabled = checked) } },
     )
@@ -218,7 +256,7 @@ internal fun UmpireSettingsSheetContent(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
-        text = "Appearance",
+        text = stringResource(Res.string.appearance),
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         color = colors.primary,
@@ -235,7 +273,7 @@ internal fun UmpireSettingsSheetContent(
       shapes = ButtonDefaults.shapes(),
       modifier = Modifier.fillMaxWidth(),
     ) {
-      Text("Re-run Setup Guide")
+      Text(stringResource(Res.string.rerun_setup_guide))
     }
 
     // The AppKit card carries its own "Diagnostics & Logs" title.
@@ -265,7 +303,11 @@ private fun SettingsSwitchRow(
   onCheckedChange: (Boolean) -> Unit,
 ) {
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(12.dp))
+        .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+        .padding(vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
@@ -281,7 +323,7 @@ private fun SettingsSwitchRow(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    Switch(checked = checked, onCheckedChange = onCheckedChange)
+    Switch(checked = checked, onCheckedChange = null)
   }
 }
 

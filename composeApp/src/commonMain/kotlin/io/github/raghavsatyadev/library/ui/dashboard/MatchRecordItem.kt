@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -174,7 +175,12 @@ fun MatchRecordItem(
           combinedStatus = properties.draw
           combinedTone = StatusTone.Neutral
         }
-        else -> {
+        MatchStatus.NOT_STARTED -> {
+          shouldShowCombined = true
+          combinedStatus = properties.notStarted
+          combinedTone = StatusTone.Neutral
+        }
+        MatchStatus.IN_PROGRESS -> {
           shouldShowCombined = true
           combinedStatus = properties.inProgress
           combinedTone = StatusTone.Active
@@ -348,6 +354,8 @@ fun MatchRecordItem(
             top.linkTo(txtMatchLocation.bottom)
           },
       )
+      val actionButtonSize =
+        IconButtonDefaults.smallContainerSize(IconButtonDefaults.IconButtonWidthOption.Wide)
       val copyLabel = stringResource(Res.string.copy_match_record)
       IconTooltip(
         text = copyLabel,
@@ -359,12 +367,17 @@ fun MatchRecordItem(
             IconButtonDefaults.shapes(shape = copyShape, pressedShape = MaterialTheme.shapes.small),
           modifier =
             // A copy opens the create screen, which grows out of this button.
-            Modifier.sharedContainer(
-              copyMatchKey(matchRecord.matchRecordId),
-              corner = COPY_BUTTON_CORNER,
-            ),
+            Modifier.size(actionButtonSize)
+              .sharedContainer(
+                copyMatchKey(matchRecord.matchRecordId),
+                corner = COPY_BUTTON_CORNER,
+              ),
         ) {
-          Icon(painter = painterResource(Res.drawable.ic_copy), contentDescription = copyLabel)
+          Icon(
+            painter = painterResource(Res.drawable.ic_copy),
+            contentDescription = copyLabel,
+            modifier = Modifier.size(20.dp),
+          )
         }
       }
       val deleteLabel = stringResource(Res.string.delete_match_record)
@@ -378,6 +391,7 @@ fun MatchRecordItem(
       ) {
         FilledTonalIconButton(
           onClick = { onDeleteClick(matchRecord) },
+          modifier = Modifier.size(actionButtonSize),
           shapes =
             IconButtonDefaults.shapes(
               shape = deleteShape,
@@ -389,7 +403,11 @@ fun MatchRecordItem(
               contentColor = MaterialTheme.colorScheme.onErrorContainer,
             ),
         ) {
-          Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = deleteLabel)
+          Icon(
+            painter = painterResource(Res.drawable.ic_delete),
+            contentDescription = deleteLabel,
+            modifier = Modifier.size(20.dp),
+          )
         }
       }
     }

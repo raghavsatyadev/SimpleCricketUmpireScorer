@@ -36,16 +36,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
 import io.github.raghavsatyadev.library.support.components.LightPreview
+import io.github.raghavsatyadev.library.support.components.MatchCardCorner
 import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
 import io.github.raghavsatyadev.library.support.components.sharedContainer
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
+import io.github.raghavsatyadev.library.support.components.toStatusBadge
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.toBasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchStatus
@@ -55,8 +56,19 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.add_match
+import scus.composeapp.generated.resources.change_default_preset
+import scus.composeapp.generated.resources.hero_chase_note
+import scus.composeapp.generated.resources.hero_first_innings_note
 import scus.composeapp.generated.resources.ic_add
 import scus.composeapp.generated.resources.ic_ball
+import scus.composeapp.generated.resources.new_match_short
+import scus.composeapp.generated.resources.overs_short
+import scus.composeapp.generated.resources.quick_start_subtitle
+import scus.composeapp.generated.resources.quick_toss_start
+import scus.composeapp.generated.resources.ready_for_toss_prompt
+import scus.composeapp.generated.resources.resume_match
+import scus.composeapp.generated.resources.start_overs_match
+import scus.composeapp.generated.resources.start_scoring
 
 /** Crisp 24dp gear icon for the Home top-right Settings action without external icon packs. */
 internal val SettingsGearIcon: ImageVector by lazy {
@@ -155,7 +167,8 @@ internal fun HeroLiveMatchCard(
   val colors = MaterialTheme.colorScheme
   val details = matchRecord.toBasicMatchUIDetails()
   val isLive = matchRecord.status == MatchStatus.IN_PROGRESS
-  val cardShape = RoundedCornerShape(28.dp)
+  val statusBadge = matchRecord.status.toStatusBadge()
+  val cardShape = RoundedCornerShape(MatchCardCorner)
 
   Surface(
     onClick = onResumeClick,
@@ -173,10 +186,7 @@ internal fun HeroLiveMatchCard(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        StatusPill(
-          text = if (isLive) "Live Match" else "Ready for Toss",
-          tone = if (isLive) StatusTone.Active else StatusTone.Positive,
-        )
+        StatusPill(text = stringResource(statusBadge.labelRes), tone = statusBadge.tone)
         Text(
           text = details.location.ifBlank { preset.defaultLocation },
           style = MaterialTheme.typography.labelMedium,
@@ -208,7 +218,7 @@ internal fun HeroLiveMatchCard(
           )
           Surface(shape = RoundedCornerShape(14.dp), color = colors.primaryContainer) {
             Text(
-              text = "${details.currentFormattedOvers} ov",
+              text = stringResource(Res.string.overs_short, details.currentFormattedOvers),
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.SemiBold,
               color = colors.onPrimaryContainer,
@@ -218,9 +228,13 @@ internal fun HeroLiveMatchCard(
         }
         val chaseNote =
           if (details.isFirstInningComplete) {
-            "Target chase • RRR ${details.currentRRR} • Req ${details.requiredRunsBalls}"
+            stringResource(
+              Res.string.hero_chase_note,
+              details.currentRRR,
+              details.requiredRunsBalls,
+            )
           } else {
-            "1st Innings • CRR ${details.currentCRR}"
+            stringResource(Res.string.hero_first_innings_note, details.currentCRR)
           }
         Text(
           text = chaseNote,
@@ -236,7 +250,9 @@ internal fun HeroLiveMatchCard(
           modifier = Modifier.weight(1.4f).heightIn(min = 52.dp),
         ) {
           Text(
-            text = if (isLive) "Resume Match" else "Start Scoring",
+            text =
+              if (isLive) stringResource(Res.string.resume_match)
+              else stringResource(Res.string.start_scoring),
             style = MaterialTheme.typography.titleSmall,
           )
         }
@@ -254,7 +270,10 @@ internal fun HeroLiveMatchCard(
             modifier = Modifier.size(18.dp),
           )
           Spacer(Modifier.size(6.dp))
-          Text(text = "New", style = MaterialTheme.typography.titleSmall)
+          Text(
+            text = stringResource(Res.string.new_match_short),
+            style = MaterialTheme.typography.titleSmall,
+          )
         }
       }
     }
@@ -272,11 +291,12 @@ internal fun HeroQuickStartCard(
   onQuickToss: () -> Unit,
   onOpenSettings: () -> Unit,
   modifier: Modifier = Modifier,
+  isQuickStarting: Boolean = false,
 ) {
   val colors = MaterialTheme.colorScheme
   Surface(
     modifier = modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(28.dp),
+    shape = RoundedCornerShape(MatchCardCorner),
     color = colors.surfaceContainerLow,
   ) {
     Column(
@@ -313,13 +333,13 @@ internal fun HeroQuickStartCard(
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         Text(
-          text = "Ready for the toss?",
+          text = stringResource(Res.string.ready_for_toss_prompt),
           style = MaterialTheme.typography.headlineSmall,
           fontWeight = FontWeight.Bold,
           textAlign = TextAlign.Center,
         )
         Text(
-          text = "Start scoring right away with your saved match format.",
+          text = stringResource(Res.string.quick_start_subtitle),
           style = MaterialTheme.typography.bodyMedium,
           color = colors.onSurfaceVariant,
           textAlign = TextAlign.Center,
@@ -341,13 +361,14 @@ internal fun HeroQuickStartCard(
         )
         Spacer(Modifier.size(8.dp))
         Text(
-          text = "Start ${preset.defaultOvers}-Over Match",
+          text = stringResource(Res.string.start_overs_match, preset.defaultOvers),
           style = MaterialTheme.typography.titleSmall,
         )
       }
 
       FilledTonalButton(
         onClick = onQuickToss,
+        enabled = !isQuickStarting,
         shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
       ) {
@@ -357,11 +378,14 @@ internal fun HeroQuickStartCard(
           modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.size(8.dp))
-        Text(text = "Quick Toss (Instant Start)", style = MaterialTheme.typography.titleSmall)
+        Text(
+          text = stringResource(Res.string.quick_toss_start),
+          style = MaterialTheme.typography.titleSmall,
+        )
       }
 
       TextButton(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
-        Text("Change default preset")
+        Text(stringResource(Res.string.change_default_preset))
       }
     }
   }

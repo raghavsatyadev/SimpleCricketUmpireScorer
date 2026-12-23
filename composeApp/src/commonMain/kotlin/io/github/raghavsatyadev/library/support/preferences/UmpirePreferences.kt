@@ -79,7 +79,6 @@ data class UmpirePreset(
   val onboardingCompleted: Boolean = false,
   val cricketStyle: CricketFormatStyle = CricketFormatStyle.GULLY_BOX,
   val defaultOvers: Int = 6,
-  val ballsPerOver: Int = 6,
   val extrasRule: ExtrasRule = ExtrasRule.REBALL_PLUS_ONE,
   val hapticFeedbackEnabled: Boolean = true,
   val keepScreenOnEnabled: Boolean = true,

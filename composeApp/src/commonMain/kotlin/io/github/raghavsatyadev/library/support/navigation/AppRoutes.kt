@@ -5,6 +5,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface AppRoutes : NavKey {
+  val openedFromSheet: Boolean
+    get() = false
+
   @Serializable data object Onboarding : AppRoutes
 
   @Serializable data object Dashboard : AppRoutes
@@ -12,7 +15,8 @@ sealed interface AppRoutes : NavKey {
   @Serializable
   data class CreateMatch(
     val matchRecord: io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord? =
-      null
+      null,
+    override val openedFromSheet: Boolean = false,
   ) : AppRoutes
 
   /**
@@ -24,6 +28,7 @@ sealed interface AppRoutes : NavKey {
     val matchId: String,
     val preview: io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord? =
       null,
+    override val openedFromSheet: Boolean = false,
   ) : AppRoutes
 
   @Serializable
@@ -31,5 +36,6 @@ sealed interface AppRoutes : NavKey {
     val matchId: String,
     val preview: io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord? =
       null,
+    override val openedFromSheet: Boolean = false,
   ) : AppRoutes
 }

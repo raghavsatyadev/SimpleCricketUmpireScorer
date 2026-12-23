@@ -26,6 +26,23 @@ import scus.composeapp.generated.resources.ic_copy
 import scus.composeapp.generated.resources.ic_edit
 import scus.composeapp.generated.resources.ic_privacy
 import scus.composeapp.generated.resources.ic_refresh
+import scus.composeapp.generated.resources.onboarding_done
+import scus.composeapp.generated.resources.onboarding_feature_defaults_desc
+import scus.composeapp.generated.resources.onboarding_feature_defaults_title
+import scus.composeapp.generated.resources.onboarding_feature_history_desc
+import scus.composeapp.generated.resources.onboarding_feature_history_title
+import scus.composeapp.generated.resources.onboarding_feature_offline_desc
+import scus.composeapp.generated.resources.onboarding_feature_offline_title
+import scus.composeapp.generated.resources.onboarding_feature_rates_desc
+import scus.composeapp.generated.resources.onboarding_feature_rates_title
+import scus.composeapp.generated.resources.onboarding_feature_tally_desc
+import scus.composeapp.generated.resources.onboarding_feature_tally_title
+import scus.composeapp.generated.resources.onboarding_feature_undo_desc
+import scus.composeapp.generated.resources.onboarding_feature_undo_title
+import scus.composeapp.generated.resources.onboarding_matches_subtitle
+import scus.composeapp.generated.resources.onboarding_matches_title
+import scus.composeapp.generated.resources.onboarding_scoring_subtitle
+import scus.composeapp.generated.resources.onboarding_scoring_title
 import scus.composeapp.generated.resources.theme_to_dark
 import scus.composeapp.generated.resources.theme_to_light
 
@@ -55,7 +72,7 @@ fun ScusOnboardingContent(
   OnboardingFlowScaffold(
     state = flowState,
     modifier = modifier,
-    labels = OnboardingFlowLabels(done = "Start scoring"),
+    labels = OnboardingFlowLabels(done = stringResource(Res.string.onboarding_done)),
     onSkip = onFinished,
     topBarTrailing = {
       LocalAppearance.current?.let { appearance ->
@@ -74,23 +91,23 @@ fun ScusOnboardingContent(
 private fun scoringStep() =
   OnboardingStep.WalkthroughStep(
     id = "scoring",
-    title = "Score a match with one thumb",
-    subtitle = "Tap once for each ball. SCUS keeps the count.",
+    title = stringResource(Res.string.onboarding_scoring_title),
+    subtitle = stringResource(Res.string.onboarding_scoring_subtitle),
     features =
       listOf(
         OnboardingFeature(
-          title = "Runs, balls and wickets",
-          description = "Large buttons at the bottom of the screen. Overs add up on their own.",
+          title = stringResource(Res.string.onboarding_feature_tally_title),
+          description = stringResource(Res.string.onboarding_feature_tally_desc),
           icon = vectorResource(Res.drawable.ic_ball),
         ),
         OnboardingFeature(
-          title = "Undo",
-          description = "Takes back the last ball if you tap the wrong button.",
+          title = stringResource(Res.string.onboarding_feature_undo_title),
+          description = stringResource(Res.string.onboarding_feature_undo_desc),
           icon = vectorResource(Res.drawable.ic_refresh),
         ),
         OnboardingFeature(
-          title = "Run rates",
-          description = "Current and required rates update after every ball of a chase.",
+          title = stringResource(Res.string.onboarding_feature_rates_title),
+          description = stringResource(Res.string.onboarding_feature_rates_desc),
           icon = OnboardingIcons.Play,
         ),
       ),
@@ -100,23 +117,23 @@ private fun scoringStep() =
 private fun matchesStep(defaultOvers: Int) =
   OnboardingStep.WalkthroughStep(
     id = "matches",
-    title = "Start quickly, keep every match",
-    subtitle = "There is nothing to set up. New matches start at $defaultOvers overs.",
+    title = stringResource(Res.string.onboarding_matches_title),
+    subtitle = stringResource(Res.string.onboarding_matches_subtitle, defaultOvers),
     features =
       listOf(
         OnboardingFeature(
-          title = "Your usual match",
-          description = "Change the overs and the wide and no-ball rule in Settings.",
+          title = stringResource(Res.string.onboarding_feature_defaults_title),
+          description = stringResource(Res.string.onboarding_feature_defaults_desc),
           icon = vectorResource(Res.drawable.ic_edit),
         ),
         OnboardingFeature(
-          title = "Match history",
-          description = "Open any past scorecard, share it, or copy it for a rematch.",
+          title = stringResource(Res.string.onboarding_feature_history_title),
+          description = stringResource(Res.string.onboarding_feature_history_desc),
           icon = vectorResource(Res.drawable.ic_copy),
         ),
         OnboardingFeature(
-          title = "Works offline",
-          description = "Matches stay on this device. No account, no ads.",
+          title = stringResource(Res.string.onboarding_feature_offline_title),
+          description = stringResource(Res.string.onboarding_feature_offline_desc),
           icon = vectorResource(Res.drawable.ic_privacy),
         ),
       ),

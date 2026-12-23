@@ -37,6 +37,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -55,6 +59,7 @@ import io.github.raghavsatyadev.library.support.components.sharedContent
 import io.github.raghavsatyadev.library.support.components.teamNameKey
 import io.github.raghavsatyadev.library.support.components.teamOversKey
 import io.github.raghavsatyadev.library.support.components.teamScoreKey
+import io.github.raghavsatyadev.library.support.components.toStatusBadge
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.oversToBalls
 import org.jetbrains.compose.resources.painterResource
@@ -64,7 +69,7 @@ import scus.composeapp.generated.resources.batting
 import scus.composeapp.generated.resources.crr
 import scus.composeapp.generated.resources.edit_total_overs
 import scus.composeapp.generated.resources.ic_edit
-import scus.composeapp.generated.resources.in_progress
+import scus.composeapp.generated.resources.innings_over
 import scus.composeapp.generated.resources.overs
 import scus.composeapp.generated.resources.required_runs_balls
 import scus.composeapp.generated.resources.rrr
@@ -220,6 +225,7 @@ internal fun MatchScore(
   slide: FiniteAnimationSpec<IntOffset>,
   fade: FiniteAnimationSpec<Float>,
   animate: Boolean,
+  isInningsOver: Boolean,
   showEditOversDialog: () -> Unit,
   onScorePositioned: (Offset) -> Unit,
   modifier: Modifier = Modifier,
@@ -230,7 +236,12 @@ internal fun MatchScore(
       targetState = record.currentRunsAndWickets,
       modifier =
         Modifier.onGloballyPositioned { onScorePositioned(it.boundsInRoot().center) }
-          .sharedContent(teamScoreKey(matchId, record.isTeam1)),
+          .sharedContent(teamScoreKey(matchId, record.isTeam1))
+          // One text for both the leaving and the coming score, so TalkBack reads it once.
+          .clearAndSetSemantics {
+            contentDescription = record.currentRunsAndWickets
+            liveRegion = LiveRegionMode.Polite
+          },
       transitionSpec = { dataSwap(slide, fade, animate, retract = lastWasUndo) },
       label = "runs",
     ) {
@@ -276,6 +287,14 @@ internal fun MatchScore(
       behind = isBehind(record),
       modifier = Modifier.fillMaxWidth().screenChrome(),
     )
+    if (isInningsOver) {
+      Spacer(modifier = Modifier.height(10.dp))
+      StatusPill(
+        text = stringResource(Res.string.innings_over),
+        tone = StatusTone.Neutral,
+        modifier = Modifier.screenChrome(),
+      )
+    }
   }
 }
 
@@ -304,13 +323,14 @@ internal fun MatchHeader(
       modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+      val statusBadge = record.matchStatus.toStatusBadge()
       StatusPill(
-        text = stringResource(Res.string.in_progress),
-        tone = StatusTone.Active,
+        text = stringResource(statusBadge.labelRes),
+        tone = statusBadge.tone,
         modifier =
           Modifier.sharedContent(matchStatusKey(matchId))
             .luminousEnergyBorder(
-              active = true,
+              active = statusBadge.tone == StatusTone.Active,
               shape = MaterialTheme.shapes.small,
               seed = MaterialTheme.colorScheme.primary,
               strokeWidth = 1.25.dp,
@@ -390,4 +410,4 @@ internal fun MatchHeader(
 }
 
 /** The edit-overs button beside the overs, and the space balancing it on the other side. */
-private val EDIT_BUTTON_SIZE = 40.dp
+private val EDIT_BUTTON_SIZE = 48.dp

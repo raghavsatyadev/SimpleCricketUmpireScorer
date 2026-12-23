@@ -16,7 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,14 +27,79 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.cancel
+import scus.composeapp.generated.resources.confirm_end_inning_message
+import scus.composeapp.generated.resources.confirm_end_inning_title
+import scus.composeapp.generated.resources.confirm_end_match_message
+import scus.composeapp.generated.resources.confirm_end_match_title
 import scus.composeapp.generated.resources.edit_total_overs
+import scus.composeapp.generated.resources.end_inning
+import scus.composeapp.generated.resources.end_match
 import scus.composeapp.generated.resources.reset_full
 import scus.composeapp.generated.resources.reset_full_match_message
 import scus.composeapp.generated.resources.reset_inning
 import scus.composeapp.generated.resources.reset_inning_message
 import scus.composeapp.generated.resources.reset_match
 import scus.composeapp.generated.resources.save
+import scus.composeapp.generated.resources.warning_overs
 import scus.composeapp.generated.resources.warning_overs_below_bowled
+import scus.composeapp.generated.resources.warning_overs_invalid
+import scus.composeapp.generated.resources.warning_overs_range
+
+/** Action captured when the end button is tapped, so confirming never runs the wrong step. */
+enum class EndAction {
+  END_INNING,
+  END_MATCH,
+}
+
+@Composable
+internal fun ConfirmEndDialog(
+  action: EndAction,
+  onConfirm: () -> Unit,
+  dismissDialog: () -> Unit,
+) {
+  val title =
+    if (action == EndAction.END_INNING) {
+      stringResource(Res.string.confirm_end_inning_title)
+    } else {
+      stringResource(Res.string.confirm_end_match_title)
+    }
+  val message =
+    if (action == EndAction.END_INNING) {
+      stringResource(Res.string.confirm_end_inning_message)
+    } else {
+      stringResource(Res.string.confirm_end_match_message)
+    }
+  val confirmLabel =
+    if (action == EndAction.END_INNING) {
+      stringResource(Res.string.end_inning)
+    } else {
+      stringResource(Res.string.end_match)
+    }
+
+  AlertDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+    onDismissRequest = dismissDialog,
+    title = { Text(title) },
+    text = { Text(message) },
+    confirmButton = {
+      TextButton(
+        shapes = ButtonDefaults.shapes(),
+        onClick = {
+          onConfirm()
+          dismissDialog()
+        },
+      ) {
+        Text(confirmLabel)
+      }
+    },
+    dismissButton = {
+      TextButton(shapes = ButtonDefaults.shapes(), onClick = dismissDialog) {
+        Text(stringResource(Res.string.cancel))
+      }
+    },
+  )
+}
 
 @Composable
 internal fun ResetDialog(
@@ -91,8 +156,14 @@ internal fun ResetDialog(
   )
 }
 
-/** Whole overs, optionally with a ball count of 0 to 5 after a dot ("10", "10.4"). */
-private val OversInputPattern = Regex("""\d+(\.[0-5])?""")
+/**
+ * Up to three digits of whole overs, optionally with a ball count of 0 to 5 after a dot ("10",
+ * "10.4").
+ */
+internal val OversInputPattern = Regex("""\d{1,3}(\.[0-5])?""")
+
+internal const val MAX_OVERS_PER_INNING = 100
+private const val MAX_BALLS_PER_INNING = MAX_OVERS_PER_INNING * 6
 
 @Composable
 internal fun EditOversDialog(
@@ -100,9 +171,26 @@ internal fun EditOversDialog(
   editedOversInBalls: (Int) -> Unit,
   dismissDialog: () -> Unit,
 ) {
-  var editedOvers by remember { mutableStateOf(record.totalOvers) }
-  var belowBowled by remember { mutableStateOf(false) }
-  var invalidOvers by remember { mutableStateOf(false) }
+  var editedOvers by rememberSaveable(record.totalOvers) { mutableStateOf(record.totalOvers) }
+  val trimmed = editedOvers.trim()
+  val minBalls =
+    maxOf(record.minTotalBalls, runCatching { oversToBalls(record.currentOvers) }.getOrDefault(0))
+  val parsedBalls =
+    if (OversInputPattern.matches(trimmed)) {
+      runCatching { oversToBalls(trimmed) }.getOrNull()
+    } else {
+      null
+    }
+  val errorMessage =
+    when {
+      trimmed.isEmpty() -> stringResource(Res.string.warning_overs)
+      parsedBalls == null -> stringResource(Res.string.warning_overs_invalid)
+      parsedBalls <= 0 || parsedBalls > MAX_BALLS_PER_INNING ->
+        stringResource(Res.string.warning_overs_range, MAX_OVERS_PER_INNING)
+      parsedBalls < minBalls -> stringResource(Res.string.warning_overs_below_bowled)
+      else -> null
+    }
+
   AlertDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -111,43 +199,18 @@ internal fun EditOversDialog(
     text = {
       OutlinedTextField(
         value = editedOvers,
-        onValueChange = {
-          editedOvers = it
-          belowBowled = false
-          invalidOvers = false
-        },
+        onValueChange = { editedOvers = it },
         singleLine = true,
-        isError = belowBowled || invalidOvers,
-        supportingText =
-          if (belowBowled) {
-            { Text(stringResource(Res.string.warning_overs_below_bowled)) }
-          } else {
-            null
-          },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        isError = errorMessage != null,
+        supportingText = errorMessage?.let { msg -> { Text(msg) } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
       )
     },
     confirmButton = {
       TextButton(
         shapes = ButtonDefaults.shapes(),
-        onClick = {
-          try {
-            val input = editedOvers.trim()
-            // "0" and "10.9" (a ball count above 5) are not valid overs; 0 balls would stall
-            // scoring.
-            if (!OversInputPattern.matches(input) || oversToBalls(input) <= 0) {
-              invalidOvers = true
-              return@TextButton
-            }
-            val editedBalls = oversToBalls(input)
-            // currentOvers is "3.2"; currentFormattedOvers is "3.2 / 12.0" and cannot be parsed.
-            if (editedBalls < oversToBalls(record.currentOvers)) {
-              belowBowled = true
-              return@TextButton
-            }
-            editedOversInBalls(editedBalls)
-          } catch (_: Exception) {}
-        },
+        enabled = errorMessage == null && parsedBalls != null,
+        onClick = { parsedBalls?.let(editedOversInBalls) },
       ) {
         Text(stringResource(Res.string.save))
       }

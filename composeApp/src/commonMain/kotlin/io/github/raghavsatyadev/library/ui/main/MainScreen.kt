@@ -13,10 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.ErrorDialog
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.sampleDashboardRecords
+import io.github.raghavsatyadev.library.support.models.essential.ErrorCode
 import io.github.raghavsatyadev.library.support.navigation.AppNavHost
 import io.github.raghavsatyadev.library.support.navigation.AppRoutes
 import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
@@ -27,10 +30,17 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
   val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+  val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
   val onboardingCompleted = LocalUmpirePreset.current?.preset?.onboardingCompleted ?: true
   val startRoute: AppRoutes = if (onboardingCompleted) AppRoutes.Dashboard else AppRoutes.Onboarding
 
-  MainScreenContent(isLoading = isLoading) { AppNavHost(startRoute) }
+  MainScreenContent(
+    isLoading = isLoading,
+    errorMessage = errorMessage,
+    onDismissError = viewModel::dismissError,
+  ) {
+    AppNavHost(startRoute)
+  }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -38,9 +48,19 @@ fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
 fun MainScreenContent(
   isLoading: Boolean,
   modifier: Modifier = Modifier,
+  errorMessage: String? = null,
+  onDismissError: () -> Unit = {},
   content: @Composable () -> Unit,
 ) {
   val motion = MaterialTheme.motionScheme
+
+  errorMessage?.let { message ->
+    ErrorDialog(
+      errorCode = ErrorCode.UNKNOWN_ERROR,
+      errorMessage = message,
+      onDismiss = onDismissError,
+    )
+  }
 
   Box(modifier = modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.surface)) {
     content()
@@ -52,7 +72,15 @@ fun MainScreenContent(
     ) {
       Box(
         modifier =
-          Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)),
+          Modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+            .pointerInput(Unit) {
+              awaitPointerEventScope {
+                while (true) {
+                  awaitPointerEvent().changes.forEach { it.consume() }
+                }
+              }
+            },
         contentAlignment = Alignment.Center,
       ) {
         ContainedLoadingIndicator()

@@ -127,6 +127,7 @@ dependencies {
   implementation(appkit.androidx.compose.ui)
   implementation(appkit.androidx.compose.foundation)
   implementation(appkit.compose.material3)
+  implementation(appkit.kotlinx.serialization.json)
   implementation(appkit.bundles.appkit.updater.play.clean)
   // The installer (REQUEST_INSTALL_PACKAGES) only in the Dev and Git flavors, never Prod.
   "DevImplementation"(appkit.appkit.updater.android.installer)

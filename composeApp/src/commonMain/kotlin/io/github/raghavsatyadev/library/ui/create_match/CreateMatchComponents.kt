@@ -3,19 +3,25 @@
 package io.github.raghavsatyadev.library.ui.create_match
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -35,8 +41,17 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,29 +74,37 @@ import scus.composeapp.generated.resources.which_team_bats_first
 
 @Composable
 fun ClickableReadOnlyOutlinedTextField(
+  label: String,
   value: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-  labelContent: @Composable () -> Unit,
 ) {
-  Box(modifier = modifier) {
+  Box(
+    modifier =
+      modifier
+        .semantics(mergeDescendants = true) {
+          contentDescription = "$label, $value"
+          role = Role.Button
+        }
+        .clickable(
+          interactionSource = remember { MutableInteractionSource() },
+          indication = null,
+          role = Role.Button,
+          onClick = onClick,
+        )
+  ) {
     OutlinedTextField(
       value = value,
       onValueChange = {},
       readOnly = true,
       enabled = true,
-      label = labelContent,
-      modifier = Modifier.fillMaxWidth(),
+      label = { Text(text = label) },
+      modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
     )
     Spacer(
       modifier =
-        Modifier.matchParentSize()
-          .clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            role = Role.Button,
-            onClick = onClick,
-          )
+        // Takes taps from the text field; the box above is the one button for TalkBack.
+        Modifier.matchParentSize().pointerInput(onClick) { detectTapGestures { onClick() } }
     )
   }
 }
@@ -90,6 +113,7 @@ fun ClickableReadOnlyOutlinedTextField(
 internal fun CreateMatchForm(
   state: CreateMatchUiState,
   matchDateTime: String,
+  scaffoldPadding: PaddingValues,
   onMatchDateTimeClick: () -> Unit,
   onTeam1NameChange: (String) -> Unit,
   onTeam2NameChange: (String) -> Unit,
@@ -101,6 +125,8 @@ internal fun CreateMatchForm(
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
+  val focusManager = LocalFocusManager.current
+  val keyboardController = LocalSoftwareKeyboardController.current
   // A failed save can land on a field scrolled off the top (Save sits at the bottom), so the
   // failing field is brought back into view. Every tap re-runs it, even with the same error.
   val fieldRequesters = remember { MatchField.entries.associateWith { BringIntoViewRequester() } }
@@ -117,7 +143,16 @@ internal fun CreateMatchForm(
       state.team2Name.trim().ifEmpty { team2Fallback },
     )
 
-  ConstraintLayout(modifier = modifier.fillMaxSize().verticalScroll(scrollState).padding(16.dp)) {
+  ConstraintLayout(
+    modifier =
+      modifier
+        .fillMaxSize()
+        .padding(scaffoldPadding)
+        .consumeWindowInsets(scaffoldPadding)
+        .imePadding()
+        .verticalScroll(scrollState)
+        .padding(16.dp)
+  ) {
     val (
       dateTimeRef,
       team1Ref,
@@ -132,8 +167,13 @@ internal fun CreateMatchForm(
       createRefs()
 
     ClickableReadOnlyOutlinedTextField(
+      label = stringResource(Res.string.match_date_time),
       value = matchDateTime,
-      onClick = onMatchDateTimeClick,
+      onClick = {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        onMatchDateTimeClick()
+      },
       modifier =
         Modifier.constrainAs(dateTimeRef) {
           top.linkTo(parent.top)
@@ -141,13 +181,14 @@ internal fun CreateMatchForm(
           end.linkTo(parent.end)
           width = Dimension.fillToConstraints
         },
-      labelContent = { Text(text = stringResource(Res.string.match_date_time)) },
     )
 
     OutlinedTextField(
       value = state.team1Name,
       onValueChange = onTeam1NameChange,
       singleLine = true,
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
       isError = state.fieldError == MatchField.TEAM_1,
       supportingText = state.fieldMessage(MatchField.TEAM_1),
       label = { Text(stringResource(Res.string.team_1_name)) },
@@ -165,6 +206,8 @@ internal fun CreateMatchForm(
       value = state.team2Name,
       onValueChange = onTeam2NameChange,
       singleLine = true,
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
       isError = state.fieldError == MatchField.TEAM_2,
       supportingText = state.fieldMessage(MatchField.TEAM_2),
       label = { Text(stringResource(Res.string.team_2_name)) },
@@ -179,7 +222,9 @@ internal fun CreateMatchForm(
     )
 
     OutlinedTextField(
-      keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+      keyboardOptions =
+        KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
       value = state.inningOver,
       onValueChange = onInningOverChange,
       isError = state.fieldError == MatchField.OVERS,
@@ -249,6 +294,19 @@ internal fun CreateMatchForm(
     OutlinedTextField(
       value = state.matchLocation,
       onValueChange = onMatchLocationChange,
+      singleLine = true,
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions =
+        KeyboardActions(
+          onDone = {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+            if (!state.isSaving) {
+              saveTaps++
+              onSaveClick()
+            }
+          }
+        ),
       isError = state.fieldError == MatchField.LOCATION,
       supportingText = state.fieldMessage(MatchField.LOCATION),
       label = { Text(stringResource(Res.string.match_location)) },
@@ -267,8 +325,12 @@ internal fun CreateMatchForm(
       shapes = ButtonDefaults.shapesFor(saveHeight),
       contentPadding = ButtonDefaults.contentPaddingFor(saveHeight),
       onClick = {
-        saveTaps++
-        onSaveClick()
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        if (!state.isSaving) {
+          saveTaps++
+          onSaveClick()
+        }
       },
       modifier =
         Modifier.constrainAs(saveBtnRef) {
@@ -296,7 +358,7 @@ private fun ToggleButtonGroup(
   onSelection: (Boolean) -> Unit,
 ) {
   FlowRow(
-    modifier = modifier,
+    modifier = modifier.selectableGroup(),
     horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
@@ -305,7 +367,7 @@ private fun ToggleButtonGroup(
       ToggleButton(
         checked = isSelected,
         onCheckedChange = { if (index == 0) onSelection(true) else onSelection(false) },
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
         shapes =
           when (index) {
             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()

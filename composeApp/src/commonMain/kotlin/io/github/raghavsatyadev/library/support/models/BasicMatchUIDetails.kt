@@ -38,4 +38,12 @@ data class BasicMatchUIDetails(
   val location: String = "",
   /** When the match started and, once it is over, ended. */
   val matchTimings: String = "",
+  /** Wickets lost by the batting side (0..10). */
+  val currentWickets: Int = 0,
+  /** Legal balls bowled to the batting side. */
+  val currentBalls: Int = 0,
+  /** Minimum valid total balls per innings (max of both teams' bowled balls). */
+  val minTotalBalls: Int = 0,
+  /** Total legal balls allocated per innings. */
+  val ballsPerInning: Int = 0,
 )

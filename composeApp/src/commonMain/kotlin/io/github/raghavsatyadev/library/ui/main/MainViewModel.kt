@@ -6,4 +6,10 @@ import io.github.raghavsatyadev.library.support.core.CoreScreenViewModel
 class MainViewModel(uiStateManager: UiStateManager) : CoreScreenViewModel(uiStateManager) {
   var isLoading = uiStateManager.isLoading
     private set
+
+  val errorMessage = uiStateManager.errorMessage
+
+  fun dismissError() {
+    uiStateManager.clearError()
+  }
 }

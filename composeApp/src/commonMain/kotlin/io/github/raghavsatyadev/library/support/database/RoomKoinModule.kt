@@ -15,9 +15,9 @@ expect fun platformDatabaseModule(): Module
 val commonDatabaseModule = module {
   single {
     get<RoomDatabase.Builder<AppDatabase>>()
-      .fallbackToDestructiveMigration(true)
       .setDriver(get<SQLiteDriver>())
       .setQueryCoroutineContext(Dispatchers.IO)
+      .addMigrations(*MigrationUtil.migrations)
       .build()
   }
   single { get<AppDatabase>().matchRecordDao() }

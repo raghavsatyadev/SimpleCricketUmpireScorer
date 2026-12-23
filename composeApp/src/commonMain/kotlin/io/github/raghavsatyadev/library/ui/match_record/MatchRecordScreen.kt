@@ -27,12 +27,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,13 +52,13 @@ import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.MatchNotFoundState
 import io.github.raghavsatyadev.library.support.components.firstInningSampleDetails
 import io.github.raghavsatyadev.library.support.components.screenChrome
 import io.github.raghavsatyadev.library.support.components.secondInningChaseSampleDetails
 import io.github.raghavsatyadev.library.support.components.sharedMatchContainer
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
-import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.isMatchCompleted
 import io.github.raghavsatyadev.library.support.preferences.ExtrasRule
 import io.github.raghavsatyadev.library.support.preferences.KeepScreenOnEffect
 import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
@@ -81,36 +81,51 @@ import scus.composeapp.generated.resources.reset_match
 fun MatchRecordScreen(
   matchRecordId: String,
   preview: MatchRecord? = null,
+  fromSheet: Boolean = false,
   viewModel: MatchRecordScreenViewModel = koinViewModel(),
   onBack: () -> Unit = {},
-  onMatchCompleted: () -> Unit = {},
+  onMatchCompleted: (MatchRecord) -> Unit = {},
 ) {
-  var showResetDialog by remember { mutableStateOf(false) }
-  var showEditOversDialog by remember { mutableStateOf(false) }
+  var showResetDialog by rememberSaveable { mutableStateOf(false) }
+  var showEditOversDialog by rememberSaveable { mutableStateOf(false) }
+  var pendingEndAction by rememberSaveable { mutableStateOf<EndAction?>(null) }
 
   // Synchronous, before the first frame, so the screen is complete while its card grows into it.
   remember(preview) { viewModel.showPreview(preview) }
   LaunchedEffect(matchRecordId) { viewModel.loadMatchRecord(matchRecordId) }
 
-  DisposableEffect(Unit) { onDispose { viewModel.clearLoadingState() } }
-
   val recordState by viewModel.matchRecordEvent.collectAsStateWithLifecycle()
-  val matchStatus = recordState?.matchStatus
+  val hasLoadedFromDb by viewModel.hasLoadedFromDb.collectAsStateWithLifecycle()
+  val matchNotFound by viewModel.matchNotFound.collectAsStateWithLifecycle()
+  val completedRecord by viewModel.completedRecord.collectAsStateWithLifecycle()
 
-  LaunchedEffect(matchStatus) {
-    if (recordState?.isMatchCompleted() == true) {
-      onMatchCompleted()
-    }
+  LaunchedEffect(completedRecord) {
+    completedRecord?.let { onMatchCompleted(it) }
   }
+
+  val containerModifier =
+    if (fromSheet) Modifier else Modifier.sharedMatchContainer(matchRecordId, fullScreen = true)
 
   MatchRecordContent(
     record = recordState,
     matchId = matchRecordId,
+    hasLoadedFromDb = hasLoadedFromDb,
+    matchNotFound = matchNotFound,
     showResetDialog = showResetDialog,
     showEditOversDialog = showEditOversDialog,
+    pendingEndAction = pendingEndAction,
     onBack = onBack,
-    onEndInning = { viewModel.endInning(matchRecordId) },
-    onEndMatch = { viewModel.endMatch(matchRecordId) },
+    onRequestEndAction = { action ->
+      if (pendingEndAction == null) pendingEndAction = action
+    },
+    onConfirmEndAction = { action ->
+      when (action) {
+        EndAction.END_INNING -> viewModel.endInning(matchRecordId)
+        EndAction.END_MATCH -> viewModel.endMatch(matchRecordId)
+      }
+      pendingEndAction = null
+    },
+    onDismissEndAction = { pendingEndAction = null },
     onSetWicket = { viewModel.setWicket(matchRecordId, it) },
     onSetBall = { balls, isAdd -> viewModel.setBall(matchRecordId, balls, isAdd) },
     onSetRun = { runs, isAdd -> viewModel.setRun(matchRecordId, runs, isAdd) },
@@ -121,7 +136,7 @@ fun MatchRecordScreen(
     onShowEditOversDialog = { showEditOversDialog = true },
     onDismissEditOversDialog = { showEditOversDialog = false },
     onEditTotalOvers = { viewModel.editTotalOvers(matchRecordId, it) },
-    modifier = Modifier.sharedMatchContainer(matchRecordId, fullScreen = true),
+    modifier = containerModifier,
   )
 }
 
@@ -137,11 +152,15 @@ private fun parseScore(runsAndWickets: String): Pair<Int, Int>? {
 fun MatchRecordContent(
   record: BasicMatchUIDetails?,
   matchId: String = "",
+  hasLoadedFromDb: Boolean = true,
+  matchNotFound: Boolean = false,
   showResetDialog: Boolean = false,
   showEditOversDialog: Boolean = false,
+  pendingEndAction: EndAction? = null,
   onBack: () -> Unit = {},
-  onEndMatch: () -> Unit = {},
-  onEndInning: () -> Unit = {},
+  onRequestEndAction: (EndAction) -> Unit = {},
+  onConfirmEndAction: (EndAction) -> Unit = {},
+  onDismissEndAction: () -> Unit = {},
   onSetWicket: (shouldAdd: Boolean) -> Unit = {},
   onSetBall: (balls: Int, shouldAdd: Boolean) -> Unit = { _, _ -> },
   onSetRun: (runs: Int, shouldAdd: Boolean) -> Unit = { _, _ -> },
@@ -176,6 +195,14 @@ fun MatchRecordContent(
     )
   }
 
+  if (record != null && pendingEndAction != null) {
+    ConfirmEndDialog(
+      action = pendingEndAction,
+      onConfirm = { onConfirmEndAction(pendingEndAction) },
+      dismissDialog = onDismissEndAction,
+    )
+  }
+
   val slide = AppMotion.tapDataSpec<IntOffset>()
   val fade = AppMotion.tapDataSpec<Float>()
   val animate = animationsEnabled()
@@ -201,19 +228,23 @@ fun MatchRecordContent(
     lastWasUndo = true
     action()
   }
-  // Celebrate events, not taps: a wicket gets a burst, every 50 runs a confetti shower. A run is
-  // tapped a hundred times a match, so it only gets the score swap. Never on an undo or on open.
+  // Celebrate events, not taps: a wicket gets a burst, every 50 runs a confetti shower. Seeded
+  // from the first database value and kept across rotation so reopening or rotating never fires.
   var celebrationTrigger by remember { mutableIntStateOf(0) }
   var celebrationKind by remember { mutableStateOf(CelebrationKind.Burst) }
   var milestoneRuns by remember { mutableIntStateOf(0) }
   val score = record?.let { parseScore(it.currentRunsAndWickets) }
-  var previousScore by remember { mutableStateOf(score) }
-  LaunchedEffect(score) {
-    val before = previousScore
-    previousScore = score
-    if (before == null || score == null || lastWasUndo) return@LaunchedEffect
-    val milestone = score.first / RUN_MILESTONE > before.first / RUN_MILESTONE
-    val wicket = score.second > before.second
+  var previousRuns by rememberSaveable { mutableStateOf<Int?>(null) }
+  var previousWickets by rememberSaveable { mutableStateOf<Int?>(null) }
+  LaunchedEffect(score, hasLoadedFromDb) {
+    if (!hasLoadedFromDb || score == null) return@LaunchedEffect
+    val beforeRuns = previousRuns
+    val beforeWickets = previousWickets
+    previousRuns = score.first
+    previousWickets = score.second
+    if (beforeRuns == null || beforeWickets == null || lastWasUndo) return@LaunchedEffect
+    val milestone = score.first / RUN_MILESTONE > beforeRuns / RUN_MILESTONE
+    val wicket = score.second > beforeWickets
     if (milestone || wicket) {
       // A milestone outranks a wicket that lands on the same change.
       celebrationKind = if (milestone) CelebrationKind.Shower else CelebrationKind.Burst
@@ -226,6 +257,10 @@ fun MatchRecordContent(
   var scoreCenter by remember { mutableStateOf(Offset.Zero) }
   var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
 
+  val canAddWicket = record != null && record.currentWickets < MAX_WICKETS
+  val canAddBall =
+    record != null && (record.ballsPerInning <= 0 || record.currentBalls < record.ballsPerInning)
+
   Scaffold(
     modifier = modifier,
     topBar = {
@@ -236,19 +271,23 @@ fun MatchRecordContent(
         onNavigateBack = onBack,
         centerTitle = false,
         actions = {
-          val resetLabel = stringResource(Res.string.reset_match)
-          IconTooltip(resetLabel) {
-            IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
-              Icon(
-                painter = painterResource(Res.drawable.ic_refresh),
-                contentDescription = resetLabel,
-              )
-            }
-          }
           if (record != null) {
+            val resetLabel = stringResource(Res.string.reset_match)
+            IconTooltip(resetLabel) {
+              IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                  painter = painterResource(Res.drawable.ic_refresh),
+                  contentDescription = resetLabel,
+                )
+              }
+            }
             FilledTonalButton(
               shapes = ButtonDefaults.shapes(),
-              onClick = if (record.isFirstInningComplete) onEndMatch else onEndInning,
+              onClick = {
+                onRequestEndAction(
+                  if (record.isFirstInningComplete) EndAction.END_MATCH else EndAction.END_INNING
+                )
+              },
               colors =
                 ButtonDefaults.filledTonalButtonColors(
                   containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -272,6 +311,10 @@ fun MatchRecordContent(
       )
     },
   ) { padding ->
+    if (matchNotFound) {
+      MatchNotFoundState(onBack = onBack, modifier = Modifier.padding(padding))
+      return@Scaffold
+    }
     if (record == null) {
       // The record loads in a few milliseconds; the indicator only shows when it takes longer, so
       // it never flashes during the card's transform.
@@ -290,58 +333,83 @@ fun MatchRecordContent(
         Modifier.fillMaxSize().onGloballyPositioned { overlayOrigin = it.positionInRoot() },
       contentAlignment = Alignment.TopCenter,
     ) {
-      Column(
+      val extrasRule = umpirePreset?.extrasRule ?: ExtrasRule.REBALL_PLUS_ONE
+      BoxWithConstraints(
         modifier =
-          Modifier.widthIn(max = 640.dp)
-            .fillMaxSize()
+          Modifier.fillMaxSize()
             .padding(padding)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .graphicsLayer { alpha = contentAlpha.value }
+            .graphicsLayer { alpha = contentAlpha.value },
+        contentAlignment = Alignment.TopCenter,
       ) {
-        // The match header, hero scoreboard, and Bento rate pills share the upper space evenly so
-        // the live score and overs own the focal center without dead top whitespace; scoring
-        // controls stay pinned at the bottom.
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-          Column(
-            modifier =
-              Modifier.fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly,
-          ) {
-            MatchHeader(record = record, matchId = matchId, modifier = Modifier.fillMaxWidth())
-            MatchScore(
-              record = record,
-              matchId = matchId,
-              lastWasUndo = lastWasUndo,
-              slide = slide,
-              fade = fade,
-              animate = animate,
-              showEditOversDialog = onShowEditOversDialog,
-              onScorePositioned = { scoreCenter = it },
-              modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        if (maxHeight < COMPACT_LANDSCAPE_HEIGHT && maxWidth > maxHeight) {
+          MatchRecordLandscapeLayout(
+            record = record,
+            matchId = matchId,
+            lastWasUndo = lastWasUndo,
+            slide = slide,
+            fade = fade,
+            animate = animate,
+            extrasRule = extrasRule,
+            canAddWicket = canAddWicket,
+            canAddBall = canAddBall,
+            add = add,
+            undo = undo,
+            onShowEditOversDialog = onShowEditOversDialog,
+            onScorePositioned = { scoreCenter = it },
+            onExtra = onExtra,
+            onSetWicket = onSetWicket,
+            onSetBall = onSetBall,
+            onSetRun = onSetRun,
+          )
+        } else {
+          Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+            // The match header, hero scoreboard, and Bento rate pills share the upper space evenly
+            // so the live score and overs own the focal center without dead top whitespace; scoring
+            // controls stay pinned at the bottom.
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+              Column(
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly,
+              ) {
+                MatchHeader(record = record, matchId = matchId, modifier = Modifier.fillMaxWidth())
+                MatchScore(
+                  record = record,
+                  matchId = matchId,
+                  lastWasUndo = lastWasUndo,
+                  slide = slide,
+                  fade = fade,
+                  animate = animate,
+                  isInningsOver = !canAddWicket || !canAddBall,
+                  showEditOversDialog = onShowEditOversDialog,
+                  onScorePositioned = { scoreCenter = it },
+                  modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                )
+                MatchRates(record = record, modifier = Modifier.fillMaxWidth().screenChrome())
+              }
+            }
+            ExtrasButton(
+              rule = extrasRule,
+              canAddBall = canAddBall,
+              onClick = { add { onExtra(extrasRule) } },
+              modifier = Modifier.fillMaxWidth().padding(top = 12.dp).screenChrome(),
             )
-            MatchRates(
-              record = record,
-              modifier = Modifier.fillMaxWidth().screenChrome(),
+            ScoringButtons(
+              add = add,
+              undo = undo,
+              setWicket = onSetWicket,
+              setBall = onSetBall,
+              setRun = onSetRun,
+              canAddWicket = canAddWicket,
+              canAddBall = canAddBall,
+              modifier = Modifier.fillMaxWidth().padding(top = 8.dp).screenChrome(),
             )
           }
         }
-        val extrasRule = umpirePreset?.extrasRule ?: ExtrasRule.REBALL_PLUS_ONE
-        ExtrasButton(
-          rule = extrasRule,
-          onClick = { add { onExtra(extrasRule) } },
-          modifier = Modifier.fillMaxWidth().padding(top = 12.dp).screenChrome(),
-        )
-        ScoringButtons(
-          add = add,
-          undo = undo,
-          setWicket = onSetWicket,
-          setBall = onSetBall,
-          setRun = onSetRun,
-          modifier = Modifier.fillMaxWidth().padding(top = 8.dp).screenChrome(),
-        )
       }
       // Over everything, but with no pointer input: taps reach the scoring buttons beneath it.
       CelebrationOverlay(
@@ -403,3 +471,6 @@ private const val LOADING_INDICATOR_DELAY_MILLIS = 400L
 
 /** A run milestone worth a bigger celebration: 50, 100, 150... */
 private const val RUN_MILESTONE = 50
+
+/** Compact height threshold below which the two-pane landscape layout is used. */
+private val COMPACT_LANDSCAPE_HEIGHT = 480.dp

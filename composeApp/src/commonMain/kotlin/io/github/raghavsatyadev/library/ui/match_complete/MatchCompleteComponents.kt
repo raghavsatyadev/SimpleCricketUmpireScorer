@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -293,13 +297,13 @@ internal fun MatchCompleteTeamToggle(
   modifier: Modifier = Modifier,
 ) {
   FlowRow(
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth().selectableGroup(),
     horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
   ) {
     ToggleButton(
       checked = showTeam1,
       onCheckedChange = { onSelectTeam1(true) },
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
       shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
     ) {
       if (showTeam1) {
@@ -320,7 +324,7 @@ internal fun MatchCompleteTeamToggle(
     ToggleButton(
       checked = !showTeam1,
       onCheckedChange = { onSelectTeam1(false) },
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
       shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
     ) {
       if (!showTeam1) {

@@ -14,10 +14,10 @@ interface MatchRecordDao : BaseDao<MatchRecord> {
   @Query("SELECT COUNT(match_record_id) FROM match_record") fun getCountLive(): Flow<Long>
 
   @Query("SELECT * FROM match_record WHERE match_record_id = :id LIMIT 1")
-  fun getItemLive(id: String): Flow<MatchRecord>
+  fun getItemLive(id: String): Flow<MatchRecord?>
 
   @Query("SELECT * FROM match_record WHERE match_record_id = :id LIMIT 1")
-  suspend fun getItem(id: String): MatchRecord
+  suspend fun getItem(id: String): MatchRecord?
 
   @Query("DELETE FROM match_record WHERE match_record_id = :id") suspend fun delete(id: String): Int
 

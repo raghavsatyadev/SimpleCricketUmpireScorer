@@ -25,18 +25,25 @@ import scus.composeapp.generated.resources.extra_run_only
 
 /** The wide / no-ball tally, labelled with what the saved [rule] will score. */
 @Composable
-internal fun ExtrasButton(rule: ExtrasRule, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ExtrasButton(
+  rule: ExtrasRule,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  canAddBall: Boolean = true,
+) {
   val label =
     when (rule) {
       ExtrasRule.REBALL_PLUS_ONE -> Res.string.extra_reball_plus_one
       ExtrasRule.REBALL_ONLY -> Res.string.extra_reball_only
       ExtrasRule.RUN_ONLY_NO_REBALL -> Res.string.extra_run_only
     }
+  val enabled =
+    rule != ExtrasRule.REBALL_ONLY && (rule != ExtrasRule.RUN_ONLY_NO_REBALL || canAddBall)
   FilledTonalButton(
     onClick = onClick,
     shapes = ButtonDefaults.shapes(),
-    // A re-bowl with no run changes nothing, so the button only states the rule.
-    enabled = rule != ExtrasRule.REBALL_ONLY,
+    // A re-bowl with no run changes nothing, and a ball-counting extra stops at the overs limit.
+    enabled = enabled,
     modifier = modifier.heightIn(min = 48.dp),
   ) {
     Text(stringResource(label))

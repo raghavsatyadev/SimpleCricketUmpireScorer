@@ -4,9 +4,16 @@ package io.github.raghavsatyadev.library.ui.match_complete
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -20,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +39,7 @@ import io.github.raghavsatyadev.appkit.motion.rememberLiquidRippleState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
+import io.github.raghavsatyadev.library.support.components.MatchNotFoundState
 import io.github.raghavsatyadev.library.support.components.matchLocationKey
 import io.github.raghavsatyadev.library.support.components.matchTimingsKey
 import io.github.raghavsatyadev.library.support.components.sampleCompletedMatch
@@ -58,6 +67,7 @@ import scus.composeapp.generated.resources.share_scorecard
 fun MatchCompleteScreen(
   matchId: String,
   preview: MatchRecord? = null,
+  fromSheet: Boolean = false,
   viewModel: MatchCompleteScreenViewModel = koinViewModel(),
   onBack: () -> Unit = {},
 ) {
@@ -66,19 +76,23 @@ fun MatchCompleteScreen(
   LaunchedEffect(matchId) { viewModel.loadMatchRecord(matchId) }
 
   val matchRecord by viewModel.matchRecord.collectAsStateWithLifecycle()
+  val matchNotFound by viewModel.matchNotFound.collectAsStateWithLifecycle()
 
   val team1Details = remember(matchRecord) { matchRecord?.toBasicMatchUIDetails(true) }
   val team2Details = remember(matchRecord) { matchRecord?.toBasicMatchUIDetails(false) }
   val shareText = rememberTextSharer()
   val shareTitle = stringResource(Res.string.share_scorecard)
+  val containerModifier =
+    if (fromSheet) Modifier else Modifier.sharedMatchContainer(matchId, fullScreen = true)
 
   MatchCompleteContent(
     matchRecord = matchRecord,
     team1Details = team1Details,
     team2Details = team2Details,
+    matchNotFound = matchNotFound,
     onBack = onBack,
     onShare = { matchRecord?.let { shareText(it.toScorecardText(), shareTitle) } },
-    modifier = Modifier.sharedMatchContainer(matchId, fullScreen = true),
+    modifier = containerModifier,
   )
 }
 
@@ -89,17 +103,16 @@ fun MatchCompleteContent(
   team2Details: BasicMatchUIDetails?,
   onBack: () -> Unit = {},
   modifier: Modifier = Modifier,
+  matchNotFound: Boolean = false,
   initialShowTeam1: Boolean? = null,
   onShare: () -> Unit = {},
 ) {
-  var showTeam1 by
-    remember(matchRecord, initialShowTeam1) {
-      mutableStateOf(
-        initialShowTeam1
-          ?: (matchRecord?.status == MatchStatus.TEAM_1_WON ||
-            matchRecord?.status == MatchStatus.DRAW)
-      )
-    }
+  var userSelectedTeam1 by
+    rememberSaveable(matchRecord?.matchRecordId) { mutableStateOf<Boolean?>(null) }
+  val defaultShowTeam1 =
+    initialShowTeam1
+      ?: (matchRecord?.status == MatchStatus.TEAM_1_WON || matchRecord?.status == MatchStatus.DRAW)
+  val showTeam1 = userSelectedTeam1 ?: defaultShowTeam1
   val details: BasicMatchUIDetails? = if (showTeam1) team1Details else team2Details
   val matchId = matchRecord?.matchRecordId.orEmpty()
   val ripple = rememberLiquidRippleState()
@@ -132,42 +145,62 @@ fun MatchCompleteContent(
       )
     },
   ) { padding ->
-    Column(
-      modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
-      verticalArrangement = Arrangement.SpaceBetween,
-      horizontalAlignment = Alignment.CenterHorizontally,
+    if (matchNotFound) {
+      MatchNotFoundState(onBack = onBack, modifier = Modifier.padding(padding))
+      return@Scaffold
+    }
+    BoxWithConstraints(
+      modifier = Modifier.fillMaxSize().padding(padding),
+      contentAlignment = Alignment.TopCenter,
     ) {
-      // Where and when, flown in from the match card.
-      matchRecord?.let { record ->
-        Text(
-          text = record.location,
-          style = MaterialTheme.typography.bodyMedium,
-          fontWeight = FontWeight.ExtraBold,
-          modifier = Modifier.sharedContent(matchLocationKey(matchId)),
-        )
-        Text(
-          text = record.getMatchTimings(),
-          style = MaterialTheme.typography.bodyMedium,
-          modifier = Modifier.sharedContent(matchTimingsKey(matchId)),
-        )
+      val viewportHeight = maxHeight
+      Box(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.TopCenter,
+      ) {
+        Column(
+          modifier =
+            Modifier.widthIn(max = 600.dp)
+              .fillMaxWidth()
+              .heightIn(min = viewportHeight)
+              .padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+          // Where and when, flown in from the match card.
+          matchRecord?.let { record ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+              Text(
+                text = record.location,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.sharedContent(matchLocationKey(matchId)),
+              )
+              Text(
+                text = record.getMatchTimings(),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.sharedContent(matchTimingsKey(matchId)),
+              )
+            }
+          }
+
+          MatchCompleteResultBody(
+            matchRecord = matchRecord,
+            details = details,
+            matchId = matchId,
+            showTeam1 = showTeam1,
+            contentAlpha = contentAlpha.value,
+            ripple = ripple,
+          )
+
+          MatchCompleteTeamToggle(
+            matchRecord = matchRecord,
+            matchId = matchId,
+            showTeam1 = showTeam1,
+            onSelectTeam1 = { userSelectedTeam1 = it },
+          )
+        }
       }
-
-      MatchCompleteResultBody(
-        matchRecord = matchRecord,
-        details = details,
-        matchId = matchId,
-        showTeam1 = showTeam1,
-        contentAlpha = contentAlpha.value,
-        ripple = ripple,
-        modifier = Modifier.weight(1f),
-      )
-
-      MatchCompleteTeamToggle(
-        matchRecord = matchRecord,
-        matchId = matchId,
-        showTeam1 = showTeam1,
-        onSelectTeam1 = { showTeam1 = it },
-      )
     }
   }
 }
