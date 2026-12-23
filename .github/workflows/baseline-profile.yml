@@ -63,10 +63,20 @@ jobs:
           echo "storeFile=../keystore_123456.jks" >> secret.properties
 
       - name: Generate the baseline profile
-        run: >
-          chmod +x gradlew && ./gradlew :androidCMP:generateBaselineProfile
-          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
-          --console=plain
+        run: |
+          chmod +x gradlew
+          generate() {
+            ./gradlew :androidCMP:generateBaselineProfile \
+              -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+              --console=plain
+          }
+          # The runner's emulator sometimes dies between the two flavors. Try once more on a fresh one;
+          # the flavor that already passed is reused.
+          if ! generate; then
+            echo "::warning::Profile generation failed, retrying once"
+            ./gradlew cleanManagedDevices --console=plain || true
+            generate
+          fi
 
       - name: Upload the profile
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
