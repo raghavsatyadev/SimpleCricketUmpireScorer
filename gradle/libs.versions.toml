@@ -24,8 +24,8 @@ compileSdkPreview = "Baklava"
 buildTools = "36.1.0"
 
 # App Version Codes
-versionCode = "12"
-versionName = "1.1.7"
+versionCode = "13"
+versionName = "1.1.8"
 
 # Plugin Versions (app-specific only; shared versions, libraries, plugins and bundles come from
 # the AppKit catalog `appkit`)
