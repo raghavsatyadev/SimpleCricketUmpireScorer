@@ -17,6 +17,14 @@ val secretProps =
     rootProject.file("secret.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
   }
 
+// One APK per ABI. Off for app bundles (Play splits those itself); -PenableAbiSplits overrides.
+val enableAbiSplits =
+  providers
+    .gradleProperty("enableAbiSplits")
+    .map { it.toBoolean() }
+    .orElse(gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) })
+    .get()
+
 android {
   signingConfigs {
     create("release") {
@@ -70,6 +78,16 @@ android {
     resValues = true
   }
   packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+  splits {
+    abi {
+      isEnable = enableAbiSplits
+      reset()
+      if (enableAbiSplits) {
+        include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+        isUniversalApk = false
+      }
+    }
+  }
 }
 
 androidComponents {
