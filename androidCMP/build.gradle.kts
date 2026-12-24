@@ -39,8 +39,14 @@ android {
       signingConfig = signingConfigs.getByName("release")
       isMinifyEnabled = true
       isShrinkResources = true
+      vcsInfo { include = false }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
+  }
+  androidResources { localeFilters += listOf("en") }
+  dependenciesInfo {
+    includeInApk = false
+    includeInBundle = false
   }
   namespace = libs.versions.nameSpace.get()
   compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 2 } }
@@ -77,7 +83,18 @@ android {
     buildConfig = true
     resValues = true
   }
-  packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+  packaging {
+    resources {
+      excludes +=
+        listOf(
+          "/META-INF/{AL2.0,LGPL2.1}",
+          "DebugProbesKt.bin",
+          "kotlin-tooling-metadata.json",
+          "META-INF/native-image/**",
+          "META-INF/third_party_licenses/**",
+        )
+    }
+  }
   splits {
     abi {
       isEnable = enableAbiSplits
