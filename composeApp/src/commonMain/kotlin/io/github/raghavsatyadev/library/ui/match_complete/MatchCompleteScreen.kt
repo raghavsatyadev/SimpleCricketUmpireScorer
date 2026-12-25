@@ -25,15 +25,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.CelebrationKind
+import io.github.raghavsatyadev.appkit.components.CelebrationOverlay
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.motion.rememberLiquidRippleState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
@@ -55,6 +62,7 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.toScoreca
 import io.github.raghavsatyadev.library.support.share.rememberTextSharer
 import io.github.raghavsatyadev.library.support.theme.AppMotion
 import io.github.raghavsatyadev.library.support.theme.AppTheme
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,12 +70,16 @@ import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.ic_share
 import scus.composeapp.generated.resources.match_complete_title
 import scus.composeapp.generated.resources.share_scorecard
+import scus.composeapp.generated.resources.won
+
+private const val CELEBRATION_DELAY_MILLIS = 260L
 
 @Composable
 fun MatchCompleteScreen(
   matchId: String,
   preview: MatchRecord? = null,
   fromSheet: Boolean = false,
+  celebrate: Boolean = false,
   viewModel: MatchCompleteScreenViewModel = koinViewModel(),
   onBack: () -> Unit = {},
 ) {
@@ -93,6 +105,7 @@ fun MatchCompleteScreen(
     onBack = onBack,
     onShare = { matchRecord?.let { shareText(it.toScorecardText(), shareTitle) } },
     modifier = containerModifier,
+    celebrate = celebrate,
   )
 }
 
@@ -106,6 +119,7 @@ fun MatchCompleteContent(
   matchNotFound: Boolean = false,
   initialShowTeam1: Boolean? = null,
   onShare: () -> Unit = {},
+  celebrate: Boolean = false,
 ) {
   var userSelectedTeam1 by
     rememberSaveable(matchRecord?.matchRecordId) { mutableStateOf<Boolean?>(null) }
@@ -121,6 +135,23 @@ fun MatchCompleteContent(
   val contentSpec = AppMotion.effectsSpec<Float>()
   val contentAlpha = remember { Animatable(if (details != null) 1f else 0f) }
   LaunchedEffect(details != null) { if (details != null) contentAlpha.animateTo(1f, contentSpec) }
+
+  // A match just won gets one shower of confetti from the result, once: not on reopening, rotating
+  // or switching teams, and never for a draw.
+  val won =
+    matchRecord?.status == MatchStatus.TEAM_1_WON || matchRecord?.status == MatchStatus.TEAM_2_WON
+  var celebrated by rememberSaveable { mutableStateOf(false) }
+  var celebrationTrigger by remember { mutableIntStateOf(0) }
+  LaunchedEffect(celebrate, won) {
+    if (celebrate && won && !celebrated) {
+      // The screen is still growing out of the scoring screen.
+      delay(CELEBRATION_DELAY_MILLIS)
+      celebrated = true
+      celebrationTrigger = 1
+    }
+  }
+  var heroCenter by remember { mutableStateOf(Offset.Zero) }
+  var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
 
   Scaffold(
     modifier = modifier,
@@ -150,7 +181,10 @@ fun MatchCompleteContent(
       return@Scaffold
     }
     BoxWithConstraints(
-      modifier = Modifier.fillMaxSize().padding(padding),
+      modifier =
+        Modifier.fillMaxSize().padding(padding).onGloballyPositioned {
+          overlayOrigin = it.positionInRoot()
+        },
       contentAlignment = Alignment.TopCenter,
     ) {
       val viewportHeight = maxHeight
@@ -191,6 +225,7 @@ fun MatchCompleteContent(
             showTeam1 = showTeam1,
             contentAlpha = contentAlpha.value,
             ripple = ripple,
+            modifier = Modifier.onGloballyPositioned { heroCenter = it.boundsInRoot().center },
           )
 
           MatchCompleteTeamToggle(
@@ -201,6 +236,14 @@ fun MatchCompleteContent(
           )
         }
       }
+      // Over the result, with no pointer input: back and share keep working.
+      CelebrationOverlay(
+        trigger = celebrationTrigger,
+        kind = CelebrationKind.Shower,
+        label = stringResource(Res.string.won),
+        origin = heroCenter - overlayOrigin,
+        modifier = Modifier.matchParentSize(),
+      )
     }
   }
 }

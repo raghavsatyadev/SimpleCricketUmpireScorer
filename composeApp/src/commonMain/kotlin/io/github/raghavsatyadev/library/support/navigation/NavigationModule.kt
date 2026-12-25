@@ -152,6 +152,7 @@ val navigationModule = module {
                 matchId = key.matchId,
                 preview = completed,
                 openedFromSheet = key.openedFromSheet,
+                justCompleted = true,
               ),
           )
         },
@@ -165,6 +166,7 @@ val navigationModule = module {
         matchId = key.matchId,
         preview = key.preview,
         fromSheet = key.openedFromSheet,
+        celebrate = key.justCompleted,
         onBack = { backStack.popIfTop(key) },
       )
     }

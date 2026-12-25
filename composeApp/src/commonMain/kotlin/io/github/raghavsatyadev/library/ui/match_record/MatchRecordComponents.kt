@@ -2,16 +2,6 @@
 
 package io.github.raghavsatyadev.library.ui.match_record
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -20,88 +10,47 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
-import io.github.raghavsatyadev.library.support.components.InningsProgressBar
+import io.github.raghavsatyadev.library.support.components.DarkPreview
+import io.github.raghavsatyadev.library.support.components.LightPreview
 import io.github.raghavsatyadev.library.support.components.isScreenClosing
 import io.github.raghavsatyadev.library.support.components.matchLocationKey
 import io.github.raghavsatyadev.library.support.components.matchStatusKey
 import io.github.raghavsatyadev.library.support.components.matchTimingsKey
 import io.github.raghavsatyadev.library.support.components.screenChrome
+import io.github.raghavsatyadev.library.support.components.secondInningChaseSampleDetails
 import io.github.raghavsatyadev.library.support.components.sharedContent
 import io.github.raghavsatyadev.library.support.components.teamNameKey
 import io.github.raghavsatyadev.library.support.components.teamOversKey
 import io.github.raghavsatyadev.library.support.components.teamScoreKey
 import io.github.raghavsatyadev.library.support.components.toStatusBadge
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
-import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.oversToBalls
-import org.jetbrains.compose.resources.painterResource
+import io.github.raghavsatyadev.library.support.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.batting
 import scus.composeapp.generated.resources.crr
-import scus.composeapp.generated.resources.edit_total_overs
-import scus.composeapp.generated.resources.ic_edit
-import scus.composeapp.generated.resources.innings_over
 import scus.composeapp.generated.resources.overs
 import scus.composeapp.generated.resources.required_runs_balls
 import scus.composeapp.generated.resources.rrr
 
-/**
- * A score or overs value swapping in: it slides a little and fades on the quick effects spring, so
- * a number read as data never overshoots. An undo ([retract]) only fades: taking a ball back is a
- * correction, not progress, so it moves less than the add. With motion reduced it only fades.
- */
-private fun <T> AnimatedContentTransitionScope<T>.dataSwap(
-  slide: FiniteAnimationSpec<IntOffset>,
-  fade: FiniteAnimationSpec<Float>,
-  animate: Boolean,
-  retract: Boolean,
-): ContentTransform =
-  if (animate && !retract) {
-    (slideInVertically(slide) { it / 2 } + fadeIn(fade)) togetherWith
-      (slideOutVertically(slide) { -it / 2 } + fadeOut(fade)) using
-      SizeTransform(clip = false)
-  } else {
-    fadeIn(fade) togetherWith fadeOut(fade)
-  }
-
-/** How much of the innings is bowled, 0 to 1; 0 when the overs cannot be read. */
-private fun inningsProgress(record: BasicMatchUIDetails): Float = runCatching {
-  val total = oversToBalls(record.totalOvers)
-  if (total <= 0) 0f else oversToBalls(record.currentOvers).toFloat() / total
-}
-  .getOrDefault(0f)
-
 /** True in a chase whose required rate is above the current rate. */
-private fun isBehind(record: BasicMatchUIDetails): Boolean {
+internal fun isBehind(record: BasicMatchUIDetails): Boolean {
   if (!record.isFirstInningComplete) return false
   val rrr = record.currentRRR.toDoubleOrNull() ?: return false
   val crr = record.currentCRR.toDoubleOrNull() ?: return false
@@ -165,6 +114,23 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
   }
 }
 
+@Composable
+private fun MatchRatesPreviewContent() {
+  Surface { MatchRates(secondInningChaseSampleDetails, Modifier.padding(16.dp)) }
+}
+
+@LightPreview
+@Composable
+private fun MatchRatesLightPreview() {
+  AppTheme(darkTheme = false) { MatchRatesPreviewContent() }
+}
+
+@DarkPreview
+@Composable
+private fun MatchRatesDarkPreview() {
+  AppTheme(darkTheme = true) { MatchRatesPreviewContent() }
+}
+
 private fun splitLabelValue(formatted: String, delimiter: Char): Pair<String, String> {
   val index = formatted.indexOf(delimiter)
   return if (index >= 0) {
@@ -208,91 +174,6 @@ private fun RateBentoPill(
         fontWeight = FontWeight.Bold,
         color = onContainer,
         textAlign = TextAlign.Center,
-      )
-    }
-  }
-}
-
-/**
- * Hero scoreboard: high-impact `Google Sans Flex` scoreboard numerals (`opsz 144, wght 750, wdth
- * 92, ROND 60, "tnum"`) + overs + innings progress bar.
- */
-@Composable
-internal fun MatchScore(
-  record: BasicMatchUIDetails,
-  matchId: String,
-  lastWasUndo: Boolean,
-  slide: FiniteAnimationSpec<IntOffset>,
-  fade: FiniteAnimationSpec<Float>,
-  animate: Boolean,
-  isInningsOver: Boolean,
-  showEditOversDialog: () -> Unit,
-  onScorePositioned: (Offset) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val isFirstInningComplete = record.isFirstInningComplete
-  Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    AnimatedContent(
-      targetState = record.currentRunsAndWickets,
-      modifier =
-        Modifier.onGloballyPositioned { onScorePositioned(it.boundsInRoot().center) }
-          .sharedContent(teamScoreKey(matchId, record.isTeam1))
-          // One text for both the leaving and the coming score, so TalkBack reads it once.
-          .clearAndSetSemantics {
-            contentDescription = record.currentRunsAndWickets
-            liveRegion = LiveRegionMode.Polite
-          },
-      transitionSpec = { dataSwap(slide, fade, animate, retract = lastWasUndo) },
-      label = "runs",
-    ) {
-      Text(text = it, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
-    }
-    Spacer(modifier = Modifier.height(2.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      // Balances the edit button, so the overs stay centred under the score.
-      if (!isFirstInningComplete) Spacer(modifier = Modifier.size(EDIT_BUTTON_SIZE))
-      AnimatedContent(
-        targetState = record.currentFormattedOvers,
-        modifier = Modifier.sharedContent(teamOversKey(matchId, record.isTeam1)),
-        transitionSpec = { dataSwap(slide, fade, animate, retract = lastWasUndo) },
-        label = "overs",
-      ) {
-        Text(
-          text = it,
-          style = MaterialTheme.typography.headlineMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          fontWeight = FontWeight.Bold,
-        )
-      }
-      if (!isFirstInningComplete) {
-        val editOversLabel = stringResource(Res.string.edit_total_overs)
-        IconTooltip(editOversLabel) {
-          IconButton(
-            onClick = showEditOversDialog,
-            shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.size(EDIT_BUTTON_SIZE).screenChrome(),
-          ) {
-            Icon(
-              tint = MaterialTheme.colorScheme.primary,
-              painter = painterResource(Res.drawable.ic_edit),
-              contentDescription = editOversLabel,
-            )
-          }
-        }
-      }
-    }
-    Spacer(modifier = Modifier.height(14.dp))
-    InningsProgressBar(
-      progress = inningsProgress(record),
-      behind = isBehind(record),
-      modifier = Modifier.fillMaxWidth().screenChrome(),
-    )
-    if (isInningsOver) {
-      Spacer(modifier = Modifier.height(10.dp))
-      StatusPill(
-        text = stringResource(Res.string.innings_over),
-        tone = StatusTone.Neutral,
-        modifier = Modifier.screenChrome(),
       )
     }
   }
@@ -409,5 +290,21 @@ internal fun MatchHeader(
   }
 }
 
-/** The edit-overs button beside the overs, and the space balancing it on the other side. */
-private val EDIT_BUTTON_SIZE = 48.dp
+@Composable
+private fun MatchHeaderPreviewContent() {
+  Surface {
+    MatchHeader(secondInningChaseSampleDetails, matchId = "preview", Modifier.padding(16.dp))
+  }
+}
+
+@LightPreview
+@Composable
+private fun MatchHeaderLightPreview() {
+  AppTheme(darkTheme = false) { MatchHeaderPreviewContent() }
+}
+
+@DarkPreview
+@Composable
+private fun MatchHeaderDarkPreview() {
+  AppTheme(darkTheme = true) { MatchHeaderPreviewContent() }
+}

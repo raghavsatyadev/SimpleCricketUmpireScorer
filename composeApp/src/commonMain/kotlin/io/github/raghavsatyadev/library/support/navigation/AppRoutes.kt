@@ -37,5 +37,7 @@ sealed interface AppRoutes : NavKey {
     val preview: io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord? =
       null,
     override val openedFromSheet: Boolean = false,
+    /** True only when scoring has just ended the match, so an old result never celebrates. */
+    val justCompleted: Boolean = false,
   ) : AppRoutes
 }

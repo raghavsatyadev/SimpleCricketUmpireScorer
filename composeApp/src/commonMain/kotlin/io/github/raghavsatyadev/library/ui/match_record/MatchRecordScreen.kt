@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,7 +47,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.CelebrationKind
 import io.github.raghavsatyadev.appkit.components.CelebrationOverlay
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.motion.FlyToTargetHost
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
+import io.github.raghavsatyadev.appkit.motion.flySource
+import io.github.raghavsatyadev.appkit.motion.rememberFlyToTargetState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
@@ -140,14 +142,6 @@ fun MatchRecordScreen(
   )
 }
 
-/** Runs and wickets from a "72-5" score; null when it cannot be read. */
-private fun parseScore(runsAndWickets: String): Pair<Int, Int>? {
-  val parts = runsAndWickets.split('-')
-  val runs = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: return null
-  val wickets = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
-  return runs to wickets
-}
-
 @Composable
 fun MatchRecordContent(
   record: BasicMatchUIDetails?,
@@ -228,30 +222,21 @@ fun MatchRecordContent(
     lastWasUndo = true
     action()
   }
-  // Celebrate events, not taps: a wicket gets a burst, every 50 runs a confetti shower. Seeded
-  // from the first database value and kept across rotation so reopening or rotating never fires.
-  var celebrationTrigger by remember { mutableIntStateOf(0) }
-  var celebrationKind by remember { mutableStateOf(CelebrationKind.Burst) }
-  var milestoneRuns by remember { mutableIntStateOf(0) }
-  val score = record?.let { parseScore(it.currentRunsAndWickets) }
-  var previousRuns by rememberSaveable { mutableStateOf<Int?>(null) }
-  var previousWickets by rememberSaveable { mutableStateOf<Int?>(null) }
-  LaunchedEffect(score, hasLoadedFromDb) {
-    if (!hasLoadedFromDb || score == null) return@LaunchedEffect
-    val beforeRuns = previousRuns
-    val beforeWickets = previousWickets
-    previousRuns = score.first
-    previousWickets = score.second
-    if (beforeRuns == null || beforeWickets == null || lastWasUndo) return@LaunchedEffect
-    val milestone = score.first / RUN_MILESTONE > beforeRuns / RUN_MILESTONE
-    val wicket = score.second > beforeWickets
-    if (milestone || wicket) {
-      // A milestone outranks a wicket that lands on the same change.
-      celebrationKind = if (milestone) CelebrationKind.Shower else CelebrationKind.Burst
-      milestoneRuns = score.first / RUN_MILESTONE * RUN_MILESTONE
-      celebrationTrigger++
-      if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-    }
+  val flights = rememberFlyToTargetState()
+  val motion = rememberScoringMotion(record, hasLoadedFromDb, flights, hapticsEnabled)
+  // Which button each run and ball came from, so it flies from the one that was tapped.
+  val setRun = { runs: Int, shouldAdd: Boolean ->
+    if (shouldAdd) motion.runSource = ScoreFlyKey.RunButton
+    onSetRun(runs, shouldAdd)
+  }
+  val setBall = { balls: Int, shouldAdd: Boolean ->
+    if (shouldAdd) motion.ballSource = ScoreFlyKey.BallButton
+    onSetBall(balls, shouldAdd)
+  }
+  val addExtra = { rule: ExtrasRule ->
+    motion.runSource = ScoreFlyKey.ExtrasButton
+    motion.ballSource = ScoreFlyKey.ExtrasButton
+    onExtra(rule)
   }
   // Where the score sits, so the celebration bursts out of it.
   var scoreCenter by remember { mutableStateOf(Offset.Zero) }
@@ -261,176 +246,192 @@ fun MatchRecordContent(
   val canAddBall =
     record != null && (record.ballsPerInning <= 0 || record.currentBalls < record.ballsPerInning)
 
-  Scaffold(
-    modifier = modifier,
-    topBar = {
-      val title = record?.currentTeamName ?: stringResource(Res.string.match_record_title)
-      AppToolBar(
-        modifier = Modifier.screenChrome(),
-        title = title,
-        onNavigateBack = onBack,
-        centerTitle = false,
-        actions = {
-          if (record != null) {
-            val resetLabel = stringResource(Res.string.reset_match)
-            IconTooltip(resetLabel) {
-              IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                  painter = painterResource(Res.drawable.ic_refresh),
-                  contentDescription = resetLabel,
+  // The tap already ticks, so a landing stays silent.
+  FlyToTargetHost(modifier = modifier, state = flights, hapticsEnabled = false) {
+    Scaffold(
+      topBar = {
+        val title = record?.currentTeamName ?: stringResource(Res.string.match_record_title)
+        AppToolBar(
+          modifier = Modifier.screenChrome(),
+          title = title,
+          onNavigateBack = onBack,
+          centerTitle = false,
+          actions = {
+            if (record != null) {
+              val resetLabel = stringResource(Res.string.reset_match)
+              IconTooltip(resetLabel) {
+                IconButton(onClick = onShowResetDialog, shapes = IconButtonDefaults.shapes()) {
+                  Icon(
+                    painter = painterResource(Res.drawable.ic_refresh),
+                    contentDescription = resetLabel,
+                  )
+                }
+              }
+              FilledTonalButton(
+                shapes = ButtonDefaults.shapes(),
+                onClick = {
+                  onRequestEndAction(
+                    if (record.isFirstInningComplete) EndAction.END_MATCH else EndAction.END_INNING
+                  )
+                },
+                colors =
+                  ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                  ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.padding(end = 8.dp),
+              ) {
+                Text(
+                  text =
+                    if (record.isFirstInningComplete) {
+                      stringResource(Res.string.end_match)
+                    } else {
+                      stringResource(Res.string.end_inning)
+                    },
+                  style = MaterialTheme.typography.labelLarge,
                 )
               }
             }
-            FilledTonalButton(
-              shapes = ButtonDefaults.shapes(),
-              onClick = {
-                onRequestEndAction(
-                  if (record.isFirstInningComplete) EndAction.END_MATCH else EndAction.END_INNING
-                )
-              },
-              colors =
-                ButtonDefaults.filledTonalButtonColors(
-                  containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                  contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-              modifier = Modifier.padding(end = 8.dp),
-            ) {
-              Text(
-                text =
-                  if (record.isFirstInningComplete) {
-                    stringResource(Res.string.end_match)
-                  } else {
-                    stringResource(Res.string.end_inning)
-                  },
-                style = MaterialTheme.typography.labelLarge,
+          },
+        )
+      }
+    ) { padding ->
+      if (matchNotFound) {
+        MatchNotFoundState(onBack = onBack, modifier = Modifier.padding(padding))
+        return@Scaffold
+      }
+      if (record == null) {
+        // The record loads in a few milliseconds; the indicator only shows when it takes longer, so
+        // it never flashes during the card's transform.
+        var slow by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+          delay(LOADING_INDICATOR_DELAY_MILLIS)
+          slow = true
+        }
+        Box(
+          modifier = Modifier.fillMaxSize().padding(padding),
+          contentAlignment = Alignment.Center,
+        ) {
+          if (slow) LoadingIndicator()
+        }
+        return@Scaffold
+      }
+      Box(
+        modifier =
+          Modifier.fillMaxSize().onGloballyPositioned { overlayOrigin = it.positionInRoot() },
+        contentAlignment = Alignment.TopCenter,
+      ) {
+        val extrasRule = umpirePreset?.extrasRule ?: ExtrasRule.REBALL_PLUS_ONE
+        BoxWithConstraints(
+          modifier =
+            Modifier.fillMaxSize()
+              .padding(padding)
+              .padding(horizontal = 16.dp, vertical = 12.dp)
+              .graphicsLayer { alpha = contentAlpha.value },
+          contentAlignment = Alignment.TopCenter,
+        ) {
+          if (maxHeight < COMPACT_LANDSCAPE_HEIGHT && maxWidth > maxHeight) {
+            MatchRecordLandscapeLayout(
+              record = record,
+              matchId = matchId,
+              lastWasUndo = lastWasUndo,
+              slide = slide,
+              fade = fade,
+              animate = animate,
+              extrasRule = extrasRule,
+              canAddWicket = canAddWicket,
+              canAddBall = canAddBall,
+              add = add,
+              undo = undo,
+              onShowEditOversDialog = onShowEditOversDialog,
+              onScorePositioned = { scoreCenter = it },
+              scoreModifier = motion.shakeModifier,
+              onExtra = addExtra,
+              onSetWicket = onSetWicket,
+              onSetBall = setBall,
+              onSetRun = setRun,
+            )
+          } else {
+            Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+              // The match header, hero scoreboard, and Bento rate pills share the upper space
+              // evenly
+              // so the live score and overs own the focal center without dead top whitespace;
+              // scoring
+              // controls stay pinned at the bottom.
+              BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                  modifier =
+                    Modifier.fillMaxWidth()
+                      .verticalScroll(rememberScrollState())
+                      .heightIn(min = maxHeight),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+                  verticalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                  MatchHeader(
+                    record = record,
+                    matchId = matchId,
+                    modifier = Modifier.fillMaxWidth(),
+                  )
+                  MatchScore(
+                    record = record,
+                    matchId = matchId,
+                    lastWasUndo = lastWasUndo,
+                    slide = slide,
+                    fade = fade,
+                    animate = animate,
+                    isInningsOver = !canAddWicket || !canAddBall,
+                    showEditOversDialog = onShowEditOversDialog,
+                    onScorePositioned = { scoreCenter = it },
+                    modifier = motion.shakeModifier.fillMaxWidth().padding(vertical = 8.dp),
+                  )
+                  MatchRates(record = record, modifier = Modifier.fillMaxWidth().screenChrome())
+                }
+              }
+              ExtrasButton(
+                rule = extrasRule,
+                canAddBall = canAddBall,
+                onClick = { add { addExtra(extrasRule) } },
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .screenChrome()
+                    .flySource(ScoreFlyKey.ExtrasButton),
+              )
+              ScoringButtons(
+                add = add,
+                undo = undo,
+                setWicket = onSetWicket,
+                setBall = setBall,
+                setRun = setRun,
+                canAddWicket = canAddWicket,
+                canAddBall = canAddBall,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).screenChrome(),
               )
             }
           }
-        },
-      )
-    },
-  ) { padding ->
-    if (matchNotFound) {
-      MatchNotFoundState(onBack = onBack, modifier = Modifier.padding(padding))
-      return@Scaffold
-    }
-    if (record == null) {
-      // The record loads in a few milliseconds; the indicator only shows when it takes longer, so
-      // it never flashes during the card's transform.
-      var slow by remember { mutableStateOf(false) }
-      LaunchedEffect(Unit) {
-        delay(LOADING_INDICATOR_DELAY_MILLIS)
-        slow = true
-      }
-      Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-        if (slow) LoadingIndicator()
-      }
-      return@Scaffold
-    }
-    Box(
-      modifier =
-        Modifier.fillMaxSize().onGloballyPositioned { overlayOrigin = it.positionInRoot() },
-      contentAlignment = Alignment.TopCenter,
-    ) {
-      val extrasRule = umpirePreset?.extrasRule ?: ExtrasRule.REBALL_PLUS_ONE
-      BoxWithConstraints(
-        modifier =
-          Modifier.fillMaxSize()
-            .padding(padding)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .graphicsLayer { alpha = contentAlpha.value },
-        contentAlignment = Alignment.TopCenter,
-      ) {
-        if (maxHeight < COMPACT_LANDSCAPE_HEIGHT && maxWidth > maxHeight) {
-          MatchRecordLandscapeLayout(
-            record = record,
-            matchId = matchId,
-            lastWasUndo = lastWasUndo,
-            slide = slide,
-            fade = fade,
-            animate = animate,
-            extrasRule = extrasRule,
-            canAddWicket = canAddWicket,
-            canAddBall = canAddBall,
-            add = add,
-            undo = undo,
-            onShowEditOversDialog = onShowEditOversDialog,
-            onScorePositioned = { scoreCenter = it },
-            onExtra = onExtra,
-            onSetWicket = onSetWicket,
-            onSetBall = onSetBall,
-            onSetRun = onSetRun,
-          )
-        } else {
-          Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxSize()) {
-            // The match header, hero scoreboard, and Bento rate pills share the upper space evenly
-            // so the live score and overs own the focal center without dead top whitespace; scoring
-            // controls stay pinned at the bottom.
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-              Column(
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceEvenly,
-              ) {
-                MatchHeader(record = record, matchId = matchId, modifier = Modifier.fillMaxWidth())
-                MatchScore(
-                  record = record,
-                  matchId = matchId,
-                  lastWasUndo = lastWasUndo,
-                  slide = slide,
-                  fade = fade,
-                  animate = animate,
-                  isInningsOver = !canAddWicket || !canAddBall,
-                  showEditOversDialog = onShowEditOversDialog,
-                  onScorePositioned = { scoreCenter = it },
-                  modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                )
-                MatchRates(record = record, modifier = Modifier.fillMaxWidth().screenChrome())
-              }
-            }
-            ExtrasButton(
-              rule = extrasRule,
-              canAddBall = canAddBall,
-              onClick = { add { onExtra(extrasRule) } },
-              modifier = Modifier.fillMaxWidth().padding(top = 12.dp).screenChrome(),
-            )
-            ScoringButtons(
-              add = add,
-              undo = undo,
-              setWicket = onSetWicket,
-              setBall = onSetBall,
-              setRun = onSetRun,
-              canAddWicket = canAddWicket,
-              canAddBall = canAddBall,
-              modifier = Modifier.fillMaxWidth().padding(top = 8.dp).screenChrome(),
-            )
-          }
         }
+        // Over everything, but with no pointer input: taps reach the scoring buttons beneath it.
+        CelebrationOverlay(
+          trigger = motion.celebrationTrigger,
+          kind = motion.celebrationKind,
+          label =
+            if (motion.celebrationKind == CelebrationKind.Shower) {
+              stringResource(Res.string.celebrate_runs, motion.milestoneRuns)
+            } else {
+              stringResource(Res.string.celebrate_wicket)
+            },
+          origin = scoreCenter - overlayOrigin,
+          colors =
+            listOf(
+              MaterialTheme.colorScheme.primary,
+              MaterialTheme.colorScheme.tertiary,
+              MaterialTheme.colorScheme.secondary,
+              MaterialTheme.colorScheme.error,
+            ),
+          modifier = Modifier.fillMaxSize(),
+        )
       }
-      // Over everything, but with no pointer input: taps reach the scoring buttons beneath it.
-      CelebrationOverlay(
-        trigger = celebrationTrigger,
-        kind = celebrationKind,
-        label =
-          if (celebrationKind == CelebrationKind.Shower) {
-            stringResource(Res.string.celebrate_runs, milestoneRuns)
-          } else {
-            stringResource(Res.string.celebrate_wicket)
-          },
-        origin = scoreCenter - overlayOrigin,
-        colors =
-          listOf(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.tertiary,
-            MaterialTheme.colorScheme.secondary,
-            MaterialTheme.colorScheme.error,
-          ),
-        modifier = Modifier.fillMaxSize(),
-      )
     }
   }
 }
@@ -468,9 +469,6 @@ private fun MatchRecordResetDialogDarkPreview() {
 }
 
 private const val LOADING_INDICATOR_DELAY_MILLIS = 400L
-
-/** A run milestone worth a bigger celebration: 50, 100, 150... */
-private const val RUN_MILESTONE = 50
 
 /** Compact height threshold below which the two-pane landscape layout is used. */
 private val COMPACT_LANDSCAPE_HEIGHT = 480.dp

@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.motion.flySource
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.LightPreview
 import io.github.raghavsatyadev.library.support.components.firstInningSampleDetails
@@ -53,6 +54,7 @@ internal fun MatchRecordLandscapeLayout(
   onSetBall: (balls: Int, shouldAdd: Boolean) -> Unit,
   onSetRun: (runs: Int, shouldAdd: Boolean) -> Unit,
   modifier: Modifier = Modifier,
+  scoreModifier: Modifier = Modifier,
 ) {
   Row(
     modifier = modifier.fillMaxSize(),
@@ -79,7 +81,7 @@ internal fun MatchRecordLandscapeLayout(
         isInningsOver = !canAddWicket || !canAddBall,
         showEditOversDialog = onShowEditOversDialog,
         onScorePositioned = onScorePositioned,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = scoreModifier.fillMaxWidth(),
       )
       MatchRates(record = record, modifier = Modifier.fillMaxWidth().screenChrome())
     }
@@ -97,7 +99,7 @@ internal fun MatchRecordLandscapeLayout(
         rule = extrasRule,
         canAddBall = canAddBall,
         onClick = { add { onExtra(extrasRule) } },
-        modifier = Modifier.fillMaxWidth().screenChrome(),
+        modifier = Modifier.fillMaxWidth().screenChrome().flySource(ScoreFlyKey.ExtrasButton),
       )
       ScoringButtons(
         add = add,

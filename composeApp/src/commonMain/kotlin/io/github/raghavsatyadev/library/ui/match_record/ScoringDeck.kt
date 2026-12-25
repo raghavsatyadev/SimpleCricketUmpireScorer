@@ -3,6 +3,8 @@
 package io.github.raghavsatyadev.library.ui.match_record
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -11,6 +13,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +25,10 @@ import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.motion.flySource
+import io.github.raghavsatyadev.library.support.components.DarkPreview
+import io.github.raghavsatyadev.library.support.components.LightPreview
+import io.github.raghavsatyadev.library.support.theme.AppTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -180,7 +187,9 @@ internal fun ScoringButtons(
       iconSize = 36.dp,
       restingCorner = 28.dp,
       pressedCorner = 16.dp,
-      modifier = Modifier.constrainAs(btnAddRun) { bottom.linkTo(parent.bottom) },
+      modifier =
+        Modifier.constrainAs(btnAddRun) { bottom.linkTo(parent.bottom) }
+          .flySource(ScoreFlyKey.RunButton),
     )
     TallyIconButton(
       onClick = { add { setBall(1, true) } },
@@ -193,9 +202,37 @@ internal fun ScoringButtons(
       restingCorner = 28.dp,
       pressedCorner = 16.dp,
       enabled = canAddBall,
-      modifier = Modifier.constrainAs(btnAddBall) { bottom.linkTo(parent.bottom) },
+      modifier =
+        Modifier.constrainAs(btnAddBall) { bottom.linkTo(parent.bottom) }
+          .flySource(ScoreFlyKey.BallButton),
     )
   }
+}
+
+@Composable
+private fun ScoringButtonsPreviewContent() {
+  Surface {
+    ScoringButtons(
+      add = { it() },
+      undo = { it() },
+      setWicket = {},
+      setBall = { _, _ -> },
+      setRun = { _, _ -> },
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+    )
+  }
+}
+
+@LightPreview
+@Composable
+private fun ScoringButtonsLightPreview() {
+  AppTheme(darkTheme = false) { ScoringButtonsPreviewContent() }
+}
+
+@DarkPreview
+@Composable
+private fun ScoringButtonsDarkPreview() {
+  AppTheme(darkTheme = true) { ScoringButtonsPreviewContent() }
 }
 
 @Composable
