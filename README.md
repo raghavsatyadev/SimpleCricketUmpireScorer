@@ -4,55 +4,67 @@
 
 **Score local cricket matches one ball, run, or wicket at a time with live overs, run rates, chase targets, and match history on Android and iOS.**
 
-[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS-1b6b46?style=flat-square)](#for-developers)
-[![Framework](https://img.shields.io/badge/Compose-Multiplatform-3b4cca?style=flat-square)](#what-it-does)
+[![Release](https://img.shields.io/github/v/release/raghavsatyadev/SimpleCricketUmpireScorer?style=flat-square&color=1b6b46&label=Release)](../../releases/latest)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%208.0%2B%20%7C%20iOS%20source-3b4cca?style=flat-square)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-d97706?style=flat-square)](LICENSE)
 
-[Download](../../releases)
+[Download latest](../../releases/latest)
 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" width="19%" alt="Home screen with the current match" />
-  <img src="docs/screenshots/dashboard-light.png" width="19%" alt="Home screen in the light theme" />
-  <img src="docs/screenshots/create-match.png" width="19%" alt="Create match" />
-  <img src="docs/screenshots/scoring.png" width="19%" alt="Live scoring" />
-  <img src="docs/screenshots/match-complete.png" width="19%" alt="Match result" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/dashboard-light.png" />
+    <img src="docs/screenshots/dashboard.png" width="23%" alt="Home screen showing an active match and two recent results" />
+  </picture>
+  <img src="docs/screenshots/create-match.png" width="23%" alt="Create match form with team names, overs, toss, and venue" />
+  <img src="docs/screenshots/scoring.png" width="23%" alt="Live second-innings chase scoring screen with CRR, RRR, and extras button" />
+  <img src="docs/screenshots/match-complete.png" width="23%" alt="Finished match result screen with scorecard share button" />
 </p>
 
 ## In action
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="SCUS demo opening a live cricket match and scoring screen" width="260" />
+  <img src="docs/media/demo.gif" alt="SCUS scoring a second-innings chase with live CRR and RRR updates before returning to Home" width="260" />
 </p>
 
 ---
 
 ## Install
 
-Download the APK from **[Releases](../../releases/latest)** and install it on your Android phone. There is no iOS download yet; build `iosApp` from source. The latest release can be older than `master`, so it may not yet include everything described here.
+1. Open **[Releases](../../releases/latest)** on your Android phone (Android 8.0 / API 26 or newer).
+2. Download the APK matching your phone ABI:
+   - `SCUS-1.1.9-arm64-v8a.apk` for almost all modern phones.
+   - `SCUS-1.1.9-armeabi-v7a.apk` for older 32-bit phones.
+   - `SCUS-1.1.9-x86_64.apk` or `SCUS-1.1.9-x86.apk` for emulators.
+3. Optional: check the file against `SHA256SUMS.txt` on the same release page.
+4. Open the downloaded APK and install it.
+
+There is no iOS download yet; build `iosApp` from source on macOS with Xcode. The `Git` release APKs include self-update from GitHub Releases; the `Prod` flavor disables self-update.
 
 ---
 
 ## What It Does
 
-- **No setup:** A two-page guide shows what the app does. Default overs, the wide and no-ball rule, haptics and keep-screen-on are in Settings.
-- **Quick Toss:** Start a match from your saved defaults in one tap.
-- **Quick match setup:** Enter team names, overs per innings, toss winner, and batting order in a few taps, or copy a past match for an instant rematch.
-- **One-handed live scoring:** Large buttons for runs, legal balls, and wickets sit at the bottom of the screen with instant undo, automatic over counts, and live current and required run rates.
-- **Wide and no-ball rules:** Re-bowl with a run, re-bowl without a run, or add a run and count the ball.
-- **Scorecard sharing:** Share the result, scores, overs, and venue as text from the finished match.
-- **Clear chase progress:** An innings progress bar changes color when the chasing side falls behind the required rate, with animations on wickets and every 50-run milestone.
-- **Saved match history:** Browse won, lost, drawn, and active matches offline, and inspect full innings summaries.
-- **Light or dark:** A sun/moon button on the home screen changes the theme with a circular reveal, and matches animate into the screens they open.
+- **Two-page setup guide:** Opens once on first launch and can be replayed from Settings.
+- **Quick Toss instant start:** One tap on the Home card creates a `Team A` vs `Team B` match using your saved default overs and venue.
+- **Quick match setup and rematch copy:** Set date and time, team names, overs per innings (1 to 100, decimals supported), toss winner, batting order, and ground, or copy a past match for a rematch.
+- **One-handed live scoring and landscape layout:** Large bottom buttons add runs, legal balls, and wickets with smaller minus buttons for instant undo, haptic feedback, and automatic over rollovers. Rotating to a compact height below `480 dp` switches to a two-pane landscape layout.
+- **Wide and no-ball rules:** Switch between `Re-ball + 1 run`, `Re-ball only`, and `+1 run, no re-ball` from the live scoring screen or Settings.
+- **Run rates, chase progress, and milestones:** Shows CRR in both innings plus RRR and required runs/balls in the second innings. With animations enabled, the innings progress bar stays wavy and turns crimson when the chasing side falls behind RRR. Wickets trigger a burst animation and every 50 runs plays a confetti shower.
+- **Mid-match controls:** Edit total overs during the first innings, reset the current innings or the full match, and confirm before ending an innings, ending a match, or deleting history.
+- **Scorecard sharing:** Share a plain-text summary of the result, scores, overs, and venue from the finished match screen.
+- **Match history:** Home shows up to two recent finished matches with a `View all (N)` sheet for older results.
+- **Settings and light/dark theme:** Pick default overs (`6, 8, 10, 15, 20, 50`), wide/no-ball rule, haptic feedback, keep screen on, dark or light appearance (circular reveal toggle on Home), and opt-in local crash logs.
 
 ---
 
 ## Privacy and Permissions
 
-- Matches are stored on the device in an encrypted database. The app has no ads or analytics. See the [privacy policy](https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html).
-- **Internet and install apps (GitHub APK only):** lets the app update itself from GitHub Releases.
-- Crash logs are optional and stay on the device.
+- Matches are stored on Android in an encrypted database (on-device SQLite on iOS). There are no ads, accounts, or analytics. See the [privacy policy](https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html).
+- **Android Auto Backup:** `ScusBackupAgent` exports and imports a JSON snapshot for Android Auto Backup and device transfer.
+- **Internet and install apps (GitHub APK only):** Lets the `Git` and `Dev` builds check for and install updates from GitHub Releases. The `Prod` flavor removes `REQUEST_INSTALL_PACKAGES`.
+- **Crash logs:** Disabled by default. Turning on Local crash and diagnostic logs saves traces on the device for bug reports.
 
 ---
 
@@ -61,15 +73,19 @@ Download the APK from **[Releases](../../releases/latest)** and install it on yo
 <details>
 <summary>Build from source &amp; developer notes</summary>
 
-Build the Android debug APK:
+Build Android variants (signing uses `secret.properties` if present):
 
 ```bash
 git clone https://github.com/raghavsatyadev/SimpleCricketUmpireScorer.git
 cd SimpleCricketUmpireScorer
 ./gradlew :androidCMP:assembleDevDebug
+./gradlew :androidCMP:assembleGitRelease
+./gradlew :androidCMP:assembleProdRelease
 ```
 
-Modules: `composeApp` (shared Compose Multiplatform UI and scoring logic), `androidCMP`, and `iosApp`.
+Release builds split APKs by ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`). `GitRelease` enables GitHub Releases self-update; `ProdRelease` disables it for Google Play packaging.
+
+Modules: `composeApp` (shared Compose Multiplatform UI, scoring logic, Room 3 database), `androidCMP` (Android app, encrypted DB driver, backup agent, updater), and `iosApp` (Xcode project, `SCUSLib` framework).
 
 </details>
 
