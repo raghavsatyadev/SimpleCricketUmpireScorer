@@ -105,11 +105,11 @@
     - { action: assert_ui_text, value: '"Re-ball only"' }
     - { action: press_back }
     - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: "Gully / Box • 10 ov • Re-ball only" }
+    - { action: assert_ui_text, value: "10 overs • Re-ball only" }
     - { action: relaunch }
     - { action: tap_text_optional, target: "Not now" }
     - { action: wait_for_ui_text, value: '"Start 10-Over Match"' }
-    - { action: assert_ui_text, value: "Gully / Box • 10 ov • Re-ball only" }
+    - { action: assert_ui_text, value: "10 overs • Re-ball only" }
   visual_expectations:
     - "The selected overs chip and the extras rule change inside the sheet"
     - "Home summary pill and primary button show 10 overs, also after restart"
