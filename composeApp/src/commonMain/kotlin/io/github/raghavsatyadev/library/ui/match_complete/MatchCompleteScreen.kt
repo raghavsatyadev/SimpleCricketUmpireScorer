@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +43,7 @@ import io.github.raghavsatyadev.appkit.components.CelebrationOverlay
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.motion.rememberLiquidRippleState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
+import io.github.raghavsatyadev.library.support.components.CelebrationAnchorHolder
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.MatchNotFoundState
@@ -150,8 +150,7 @@ fun MatchCompleteContent(
       celebrationTrigger = 1
     }
   }
-  var heroCenter by remember { mutableStateOf(Offset.Zero) }
-  var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
+  val anchor = remember { CelebrationAnchorHolder() }
 
   Scaffold(
     modifier = modifier,
@@ -183,7 +182,8 @@ fun MatchCompleteContent(
     BoxWithConstraints(
       modifier =
         Modifier.fillMaxSize().padding(padding).onGloballyPositioned {
-          overlayOrigin = it.positionInRoot()
+          anchor.overlayOrigin = it.positionInRoot()
+          anchor.overlaySize = it.size
         },
       contentAlignment = Alignment.TopCenter,
     ) {
@@ -225,7 +225,11 @@ fun MatchCompleteContent(
             showTeam1 = showTeam1,
             contentAlpha = contentAlpha.value,
             ripple = ripple,
-            modifier = Modifier.onGloballyPositioned { heroCenter = it.boundsInRoot().center },
+            modifier =
+              Modifier.onGloballyPositioned {
+                anchor.scoreCenter =
+                  it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f)
+              },
           )
 
           MatchCompleteTeamToggle(
@@ -241,7 +245,7 @@ fun MatchCompleteContent(
         trigger = celebrationTrigger,
         kind = CelebrationKind.Shower,
         label = stringResource(Res.string.won),
-        origin = heroCenter - overlayOrigin,
+        origin = remember(celebrationTrigger) { anchor.resolveOrigin() },
         modifier = Modifier.matchParentSize(),
       )
     }

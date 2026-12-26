@@ -35,14 +35,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.CelebrationKind
@@ -53,6 +51,7 @@ import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.motion.flySource
 import io.github.raghavsatyadev.appkit.motion.rememberFlyToTargetState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
+import io.github.raghavsatyadev.library.support.components.CelebrationAnchorHolder
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.MatchNotFoundState
@@ -476,20 +475,3 @@ private const val LOADING_INDICATOR_DELAY_MILLIS = 400L
 
 /** Compact height threshold below which the two-pane landscape layout is used. */
 private val COMPACT_LANDSCAPE_HEIGHT = 480.dp
-
-/** Non-snapshot coordinates for [CelebrationOverlay], with top-center fallback if outside. */
-private class CelebrationAnchorHolder {
-  var scoreCenter: Offset = Offset.Unspecified
-  var overlayOrigin: Offset = Offset.Zero
-  var overlaySize: IntSize = IntSize.Zero
-
-  fun resolveOrigin(): Offset {
-    val fallback = Offset(overlaySize.width / 2f, overlaySize.height * 0.25f)
-    if (scoreCenter == Offset.Unspecified || overlaySize == IntSize.Zero) return fallback
-    val relative = scoreCenter - overlayOrigin
-    val inside =
-      relative.x in 0f..overlaySize.width.toFloat() &&
-        relative.y in 0f..overlaySize.height.toFloat()
-    return if (inside) relative else fallback
-  }
-}
