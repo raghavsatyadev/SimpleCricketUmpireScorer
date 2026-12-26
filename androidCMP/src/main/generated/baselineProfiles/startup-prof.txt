@@ -1567,7 +1567,7 @@ PLandroidx/compose/animation/core/InfiniteTransition;->access$setRefreshChildNee
 PLandroidx/compose/animation/core/InfiniteTransition;->access$setStartTimeNanos$p(Landroidx/compose/animation/core/InfiniteTransition;J)V
 HSPLandroidx/compose/animation/core/InfiniteTransition;->addAnimation$androidx_compose_animation_animation_core(Landroidx/compose/animation/core/InfiniteTransition$TransitionAnimationState;)V
 HSPLandroidx/compose/animation/core/InfiniteTransition;->isRunning()Z
-PLandroidx/compose/animation/core/InfiniteTransition;->onFrame(J)V
+HPLandroidx/compose/animation/core/InfiniteTransition;->onFrame(J)V
 HSPLandroidx/compose/animation/core/InfiniteTransition;->run$androidx_compose_animation_animation_core(Landroidx/compose/runtime/Composer;I)V
 HSPLandroidx/compose/animation/core/InfiniteTransition;->setRefreshChildNeeded(Z)V
 PLandroidx/compose/animation/core/InfiniteTransition;->setRunning(Z)V
@@ -5301,7 +5301,7 @@ HSPLandroidx/compose/runtime/CompositionImpl;->prepareCompose(Lkotlin/jvm/functi
 HSPLandroidx/compose/runtime/CompositionImpl;->recompose()Z
 PLandroidx/compose/runtime/CompositionImpl;->recomposeScopeReleased(Landroidx/compose/runtime/RecomposeScopeImpl;)V
 HSPLandroidx/compose/runtime/CompositionImpl;->recordModificationsOf(Ljava/util/Set;)V
-HPLandroidx/compose/runtime/CompositionImpl;->recordReadOf(Ljava/lang/Object;)V
+HSPLandroidx/compose/runtime/CompositionImpl;->recordReadOf(Ljava/lang/Object;)V
 HSPLandroidx/compose/runtime/CompositionImpl;->recordWriteOf(Ljava/lang/Object;)V
 HSPLandroidx/compose/runtime/CompositionImpl;->removeObservation$androidx_compose_runtime_runtime(Ljava/lang/Object;Landroidx/compose/runtime/RecomposeScopeImpl;)V
 HSPLandroidx/compose/runtime/CompositionImpl;->setContent(Lkotlin/jvm/functions/Function2;)V
@@ -6471,6 +6471,7 @@ HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->parent(I)I
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->parent([II)I
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->parentAnchorToIndex(I)I
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->parentIndexToAnchor(II)I
+HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->rawUpdate(Ljava/lang/Object;)Ljava/lang/Object;
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->recalculateMarks()V
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->removeAnchors(IILjava/util/HashMap;)Z
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->removeGroup()Z
@@ -6492,7 +6493,6 @@ HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->startGroup()V
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->startGroup(ILjava/lang/Object;)V
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->startGroup(ILjava/lang/Object;ZLjava/lang/Object;)V
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->startNode(ILjava/lang/Object;)V
-HPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->update(Ljava/lang/Object;)Ljava/lang/Object;
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->updateAnchors(II)V
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->updateContainsMark(I)V
 HSPLandroidx/compose/runtime/composer/gapbuffer/SlotWriter;->updateContainsMarkNow-qrM0pCk(ILandroidx/collection/MutableIntList;)V
@@ -8273,7 +8273,6 @@ PLandroidx/compose/ui/graphics/AndroidPath;->transform-58bKbWc([F)V
 PLandroidx/compose/ui/graphics/AndroidPath;->translate-k-4lQ0M(J)V
 Landroidx/compose/ui/graphics/AndroidPath_androidKt;
 HSPLandroidx/compose/ui/graphics/AndroidPath_androidKt;->Path()Landroidx/compose/ui/graphics/Path;
-HSPLandroidx/compose/ui/graphics/AndroidPath_androidKt;->asComposePath(Landroid/graphics/Path;)Landroidx/compose/ui/graphics/Path;
 Landroidx/compose/ui/graphics/Api26Bitmap;
 HSPLandroidx/compose/ui/graphics/Api26Bitmap;-><clinit>()V
 HSPLandroidx/compose/ui/graphics/Api26Bitmap;-><init>()V
@@ -11543,11 +11542,11 @@ HSPLandroidx/compose/ui/platform/AndroidComposeView$root$1$1;->create()Landroidx
 Landroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;
 HSPLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;-><clinit>()V
 HSPLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;-><init>(Landroidx/compose/ui/platform/AndroidSemanticsHost;)V
-HPLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->_get_currentSemanticsNodes_$lambda$0(ILandroidx/collection/MutableIntObjectMap;Landroidx/compose/ui/semantics/SemanticsNode;IIIIZ)V
+PLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->_get_currentSemanticsNodes_$lambda$0(ILandroidx/collection/MutableIntObjectMap;Landroidx/compose/ui/semantics/SemanticsNode;IIIIZ)V
 PLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->access$createNodeInfo(Landroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;I)Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat;
 PLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->access$getSendingFocusAffectingEvent$p(Landroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;)Z
 HPLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->addChildToNodeInfo(Landroidx/compose/ui/semantics/AdjustedSemanticsNode;Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat;ZI)V
-PLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->addSetProgressAction(Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat;Landroidx/compose/ui/semantics/SemanticsNode;)V
+HPLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->addSetProgressAction(Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat;Landroidx/compose/ui/semantics/SemanticsNode;)V
 PLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->boundsInScreen(Landroidx/compose/ui/semantics/AdjustedSemanticsNode;)Landroid/graphics/Rect;
 HPLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->createNodeInfo(I)Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat;
 PLandroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;->getAccessibilityManager()Landroid/view/accessibility/AccessibilityManager;
@@ -12399,7 +12398,7 @@ PLandroidx/compose/ui/semantics/SemanticsNode;->getId()I
 PLandroidx/compose/ui/semantics/SemanticsNode;->getLayoutInfo()Landroidx/compose/ui/layout/LayoutInfo;
 PLandroidx/compose/ui/semantics/SemanticsNode;->getLayoutNode$androidx_compose_ui_ui()Landroidx/compose/ui/node/LayoutNode;
 HPLandroidx/compose/ui/semantics/SemanticsNode;->getParent()Landroidx/compose/ui/semantics/SemanticsNode;
-HPLandroidx/compose/ui/semantics/SemanticsNode;->getTouchBoundsInRoot()Landroidx/compose/ui/geometry/Rect;
+PLandroidx/compose/ui/semantics/SemanticsNode;->getTouchBoundsInRoot()Landroidx/compose/ui/geometry/Rect;
 HPLandroidx/compose/ui/semantics/SemanticsNode;->getUnmergedConfig()Landroidx/compose/ui/semantics/SemanticsPropertyProvider;
 PLandroidx/compose/ui/semantics/SemanticsNode;->get_unmergedConfig$androidx_compose_ui_ui()Landroidx/compose/ui/semantics/SemanticsConfiguration;
 PLandroidx/compose/ui/semantics/SemanticsNode;->hasAccessibilityChild()Z
@@ -12412,6 +12411,7 @@ HPLandroidx/compose/ui/semantics/SemanticsNode;->visitUnmergedAccessibilityChild
 Landroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda2;
 PLandroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda2;-><init>(Ljava/util/List;)V
 PLandroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+Landroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda3;
 Landroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda4;
 PLandroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda4;-><init>(Landroidx/compose/ui/semantics/Role;)V
 PLandroidx/compose/ui/semantics/SemanticsNode$$ExternalSyntheticLambda4;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -14044,14 +14044,7 @@ PLandroidx/core/view/AccessibilityDelegateCompat$AccessibilityDelegateAdapter;->
 PLandroidx/core/view/AccessibilityDelegateCompat$AccessibilityDelegateAdapter;->onPopulateAccessibilityEvent(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
 PLandroidx/core/view/AccessibilityDelegateCompat$AccessibilityDelegateAdapter;->sendAccessibilityEventUnchecked(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
 Landroidx/core/view/DisplayCutoutCompat;
-HSPLandroidx/core/view/DisplayCutoutCompat;-><init>(Landroid/view/DisplayCutout;)V
-HSPLandroidx/core/view/DisplayCutoutCompat;->getCutoutPath()Landroid/graphics/Path;
-HSPLandroidx/core/view/DisplayCutoutCompat;->getWaterfallInsets()Landroidx/core/graphics/Insets;
 HSPLandroidx/core/view/DisplayCutoutCompat;->wrap(Landroid/view/DisplayCutout;)Landroidx/core/view/DisplayCutoutCompat;
-Landroidx/core/view/DisplayCutoutCompat$Api30Impl;
-HSPLandroidx/core/view/DisplayCutoutCompat$Api30Impl;->getWaterfallInsets(Landroid/view/DisplayCutout;)Landroid/graphics/Insets;
-Landroidx/core/view/DisplayCutoutCompat$Api31Impl;
-HSPLandroidx/core/view/DisplayCutoutCompat$Api31Impl;->getCutoutPath(Landroid/view/DisplayCutout;)Landroid/graphics/Path;
 Landroidx/core/view/DisplayShapeCompat;
 Landroidx/core/view/KeyEventDispatcher$Component;
 Landroidx/core/view/MenuHost;
@@ -14226,7 +14219,7 @@ Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat;
 PLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;-><clinit>()V
 PLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo;)V
 PLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;->addAction(I)V
-PLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;->addAction(Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat$AccessibilityActionCompat;)V
+HPLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;->addAction(Landroidx/core/view/accessibility/AccessibilityNodeInfoCompat$AccessibilityActionCompat;)V
 PLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;->addChild(Landroid/view/View;I)V
 HPLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;->extrasIntList(Ljava/lang/String;)Ljava/util/List;
 PLandroidx/core/view/accessibility/AccessibilityNodeInfoCompat;->getMovementGranularities()I
