@@ -1,10 +1,12 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.library.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -183,11 +185,13 @@ internal fun HeroLiveMatchCard(
     Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         StatusPill(text = stringResource(statusBadge.labelRes), tone = statusBadge.tone)
         Text(
+          modifier = Modifier.weight(1f),
+          textAlign = TextAlign.End,
           text = details.location.ifBlank { preset.defaultLocation },
           style = MaterialTheme.typography.labelMedium,
           color = colors.onSurfaceVariant,
@@ -205,10 +209,11 @@ internal fun HeroLiveMatchCard(
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
-        Row(
+        FlowRow(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.Bottom,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+          itemVerticalAlignment = Alignment.Bottom,
         ) {
           Text(
             text = details.currentRunsAndWickets,

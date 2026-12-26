@@ -178,16 +178,19 @@ internal fun UmpireSettingsSheetContent(
         .fillMaxWidth()
         .verticalScroll(rememberScrollState())
         .navigationBarsPadding()
-        .padding(horizontal = 20.dp, vertical = 8.dp),
+        .padding(vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
+    // The appearance row brings its own 16dp side padding, so the rest is inset around it.
+    val inset = Modifier.padding(horizontal = 20.dp)
     Text(
+      modifier = inset,
       text = stringResource(Res.string.umpire_presets_and_settings),
       style = MaterialTheme.typography.titleLarge,
       fontWeight = FontWeight.Bold,
     )
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = inset, verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
         text = stringResource(Res.string.default_overs_per_innings),
         style = MaterialTheme.typography.titleSmall,
@@ -211,7 +214,8 @@ internal fun UmpireSettingsSheetContent(
       stringResource(Res.string.switch_wide_no_ball_rule_cd, preset.extrasRule.label)
     Row(
       modifier =
-        Modifier.fillMaxWidth()
+        inset
+          .fillMaxWidth()
           .clip(RoundedCornerShape(18.dp))
           .background(colors.surfaceContainerHigh)
           .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -244,45 +248,42 @@ internal fun UmpireSettingsSheetContent(
       subtitle = stringResource(Res.string.haptic_feedback_subtitle),
       checked = preset.hapticFeedbackEnabled,
       onCheckedChange = { checked -> onUpdatePreset { it.copy(hapticFeedbackEnabled = checked) } },
+      modifier = inset,
     )
     SettingsSwitchRow(
       title = stringResource(Res.string.keep_screen_on_title),
       subtitle = stringResource(Res.string.keep_screen_on_subtitle),
       checked = preset.keepScreenOnEnabled,
       onCheckedChange = { checked -> onUpdatePreset { it.copy(keepScreenOnEnabled = checked) } },
+      modifier = inset,
     )
 
-    HorizontalDivider()
+    HorizontalDivider(modifier = inset)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        text = stringResource(Res.string.appearance),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = colors.primary,
+    LocalAppearance.current?.let { appearance ->
+      ExpressiveThemeSwitchRow(
+        mode = appearance.mode,
+        onModeChange = { appearance.mode = it },
+        modifier = Modifier.padding(horizontal = 4.dp),
+        title = stringResource(Res.string.appearance),
       )
-      LocalAppearance.current?.let { appearance ->
-        Surface(shape = RoundedCornerShape(18.dp), color = colors.surfaceContainerHigh) {
-          ExpressiveThemeSwitchRow(mode = appearance.mode, onModeChange = { appearance.mode = it })
-        }
-      }
     }
 
     FilledTonalButton(
       onClick = onReplayOnboarding,
       shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.fillMaxWidth(),
+      modifier = inset.fillMaxWidth(),
     ) {
       Text(stringResource(Res.string.rerun_setup_guide))
     }
 
     // The AppKit card carries its own "Diagnostics & Logs" title.
-    DiagnosticsSettingsSection()
+    DiagnosticsSettingsSection(modifier = inset)
 
     OutlinedButton(
       onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },
       shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+      modifier = inset.fillMaxWidth().padding(bottom = 12.dp),
     ) {
       Icon(
         painter = painterResource(Res.drawable.ic_privacy),
@@ -301,10 +302,12 @@ private fun SettingsSwitchRow(
   subtitle: String,
   checked: Boolean,
   onCheckedChange: (Boolean) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   Row(
     modifier =
-      Modifier.fillMaxWidth()
+      modifier
+        .fillMaxWidth()
         .clip(RoundedCornerShape(12.dp))
         .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
         .padding(vertical = 4.dp),

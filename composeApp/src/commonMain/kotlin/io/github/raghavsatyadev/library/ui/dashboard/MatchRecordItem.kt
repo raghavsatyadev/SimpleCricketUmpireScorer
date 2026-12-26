@@ -1,15 +1,16 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.library.ui.dashboard
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
@@ -190,13 +191,15 @@ fun MatchRecordItem(
       val statusBarrier =
         createBottomBarrier(txtCombinedStatus, txtTeam1Status, txtTeam2Status, margin = 8.dp)
       val teamBarrier = createTopBarrier(txtTeam1Name, txtTeam2Name, txtTeam1Status, txtTeam2Status)
+      // The taller of the two scores, so a wrapped one pushes the divider and location down.
+      val scoreBarrier = createBottomBarrier(txtTeam1Score, txtTeam2Score)
       Spacer(
         modifier =
           Modifier.constrainAs(separatorTeam) {
               start.linkTo(parent.start)
               end.linkTo(parent.end)
               top.linkTo(teamBarrier)
-              bottom.linkTo(txtTeam1Score.bottom)
+              bottom.linkTo(scoreBarrier)
               width = Dimension.value(1.dp)
               height = Dimension.fillToConstraints
             }
@@ -281,8 +284,8 @@ fun MatchRecordItem(
           Modifier.sharedContent(teamNameKey(matchRecord.matchRecordId, true)).constrainAs(
             txtTeam1Name
           ) {
-            start.linkTo(parent.start)
-            end.linkTo(midVerticalGuideLine)
+            start.linkTo(parent.start, 8.dp)
+            end.linkTo(midVerticalGuideLine, 8.dp)
             top.linkTo(statusBarrier)
             // Wraps within its half rather than running into the other team's name.
             width = Dimension.preferredWrapContent
@@ -297,8 +300,8 @@ fun MatchRecordItem(
           Modifier.sharedContent(teamNameKey(matchRecord.matchRecordId, false)).constrainAs(
             txtTeam2Name
           ) {
-            start.linkTo(midVerticalGuideLine)
-            end.linkTo(parent.end)
+            start.linkTo(midVerticalGuideLine, 8.dp)
+            end.linkTo(parent.end, 8.dp)
             top.linkTo(statusBarrier)
             // Wraps within its half rather than running into the other team's name.
             width = Dimension.preferredWrapContent
@@ -314,9 +317,10 @@ fun MatchRecordItem(
         overs = matchRecord.getTeamOvers(true),
         modifier =
           Modifier.constrainAs(txtTeam1Score) {
-            start.linkTo(parent.start)
-            end.linkTo(midVerticalGuideLine)
+            start.linkTo(parent.start, 8.dp)
+            end.linkTo(midVerticalGuideLine, 8.dp)
             top.linkTo(txtTeam1Name.bottom)
+            width = Dimension.preferredWrapContent
           },
       )
       TeamScore(
@@ -326,9 +330,10 @@ fun MatchRecordItem(
         overs = matchRecord.getTeamOvers(false),
         modifier =
           Modifier.constrainAs(txtTeam2Score) {
-            start.linkTo(midVerticalGuideLine)
-            end.linkTo(parent.end)
+            start.linkTo(midVerticalGuideLine, 8.dp)
+            end.linkTo(parent.end, 8.dp)
             top.linkTo(txtTeam2Name.bottom)
+            width = Dimension.preferredWrapContent
           },
       )
       Text(
@@ -339,8 +344,9 @@ fun MatchRecordItem(
           Modifier.sharedContent(matchLocationKey(matchRecord.matchRecordId)).constrainAs(
             txtMatchLocation
           ) {
-            start.linkTo(parent.start)
-            top.linkTo(txtTeam1Score.bottom, 10.dp)
+            linkTo(start = parent.start, end = parent.end, bias = 0f)
+            top.linkTo(scoreBarrier, 10.dp)
+            width = Dimension.preferredWrapContent
           },
       )
       Text(
@@ -350,8 +356,9 @@ fun MatchRecordItem(
           Modifier.sharedContent(matchTimingsKey(matchRecord.matchRecordId)).constrainAs(
             txtMatchDuration
           ) {
-            start.linkTo(parent.start)
+            linkTo(start = parent.start, end = parent.end, bias = 0f)
             top.linkTo(txtMatchLocation.bottom)
+            width = Dimension.preferredWrapContent
           },
       )
       val actionButtonSize =
@@ -426,13 +433,17 @@ private fun TeamScore(
   overs: String,
   modifier: Modifier = Modifier,
 ) {
-  Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+  // Overs drop under the score when a large font leaves no room beside it.
+  FlowRow(
+    modifier = modifier,
+    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+    itemVerticalAlignment = Alignment.CenterVertically,
+  ) {
     Text(
       text = runsAndWickets,
       style = MaterialTheme.typography.titleMedium,
       modifier = Modifier.sharedContent(teamScoreKey(matchId, team1)),
     )
-    Spacer(modifier = Modifier.width(4.dp))
     Text(
       text = overs,
       style = MaterialTheme.typography.titleMedium,

@@ -1,8 +1,10 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.library.ui.match_record
 
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -10,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -122,9 +125,12 @@ internal fun ResetDialog(
       )
     },
     confirmButton = {
-      Row {
+      val destructive =
+        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+      FlowRow(horizontalArrangement = Arrangement.End) {
         TextButton(
           shapes = ButtonDefaults.shapes(),
+          colors = destructive,
           onClick = {
             onReset(false)
             dismissDialog()
@@ -135,6 +141,7 @@ internal fun ResetDialog(
         if (record.isFirstInningComplete) {
           TextButton(
             shapes = ButtonDefaults.shapes(),
+            colors = destructive,
             onClick = {
               onReset(true)
               dismissDialog()
