@@ -35,8 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -133,7 +133,7 @@ private fun RollingNumber(
 ) {
   // Scores read left to right in every language.
   CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    FlowRow(modifier = modifier) {
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.Center) {
       // Each piece keeps its trailing space or dash, and the row wraps only between pieces.
       value.split(WRAP_AFTER).forEachIndexed { wordIndex, word ->
         key(wordIndex) {
@@ -192,7 +192,9 @@ internal fun MatchScore(
       animate = animate,
       retract = lastWasUndo,
       modifier =
-        Modifier.onGloballyPositioned { onScorePositioned(it.boundsInRoot().center) }
+        Modifier.onGloballyPositioned {
+            onScorePositioned(it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f))
+          }
           // The number is data: it does not pulse when the run lands.
           .flyTarget(ScoreFlyKey.Score, pulseScale = 0f)
           .sharedContent(teamScoreKey(matchId, record.isTeam1))

@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.CelebrationKind
@@ -238,9 +239,9 @@ fun MatchRecordContent(
     motion.ballSource = ScoreFlyKey.ExtrasButton
     onExtra(rule)
   }
-  // Where the score sits, so the celebration bursts out of it.
-  var scoreCenter by remember { mutableStateOf(Offset.Zero) }
-  var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
+  // Plain non-snapshot holder so layout updates (including wicket shake) never recompose the
+  // scaffold; origin is captured once per celebration event.
+  val celebrationAnchor = remember { CelebrationAnchorHolder() }
 
   val canAddWicket = record != null && record.currentWickets < MAX_WICKETS
   val canAddBall =
@@ -319,7 +320,10 @@ fun MatchRecordContent(
       }
       Box(
         modifier =
-          Modifier.fillMaxSize().onGloballyPositioned { overlayOrigin = it.positionInRoot() },
+          Modifier.fillMaxSize().onGloballyPositioned {
+            celebrationAnchor.overlayOrigin = it.positionInRoot()
+            celebrationAnchor.overlaySize = it.size
+          },
         contentAlignment = Alignment.TopCenter,
       ) {
         val extrasRule = umpirePreset?.extrasRule ?: ExtrasRule.REBALL_PLUS_ONE
@@ -345,7 +349,7 @@ fun MatchRecordContent(
               add = add,
               undo = undo,
               onShowEditOversDialog = onShowEditOversDialog,
-              onScorePositioned = { scoreCenter = it },
+              onScorePositioned = { celebrationAnchor.scoreCenter = it },
               scoreModifier = motion.shakeModifier,
               onExtra = addExtra,
               onSetWicket = onSetWicket,
@@ -382,7 +386,7 @@ fun MatchRecordContent(
                     animate = animate,
                     isInningsOver = !canAddWicket || !canAddBall,
                     showEditOversDialog = onShowEditOversDialog,
-                    onScorePositioned = { scoreCenter = it },
+                    onScorePositioned = { celebrationAnchor.scoreCenter = it },
                     modifier = motion.shakeModifier.fillMaxWidth().padding(vertical = 8.dp),
                   )
                   MatchRates(record = record, modifier = Modifier.fillMaxWidth().screenChrome())
@@ -421,7 +425,7 @@ fun MatchRecordContent(
             } else {
               stringResource(Res.string.celebrate_wicket)
             },
-          origin = scoreCenter - overlayOrigin,
+          origin = remember(motion.celebrationTrigger) { celebrationAnchor.resolveOrigin() },
           colors =
             listOf(
               MaterialTheme.colorScheme.primary,
@@ -472,3 +476,20 @@ private const val LOADING_INDICATOR_DELAY_MILLIS = 400L
 
 /** Compact height threshold below which the two-pane landscape layout is used. */
 private val COMPACT_LANDSCAPE_HEIGHT = 480.dp
+
+/** Non-snapshot coordinates for [CelebrationOverlay], with top-center fallback if outside. */
+private class CelebrationAnchorHolder {
+  var scoreCenter: Offset = Offset.Unspecified
+  var overlayOrigin: Offset = Offset.Zero
+  var overlaySize: IntSize = IntSize.Zero
+
+  fun resolveOrigin(): Offset {
+    val fallback = Offset(overlaySize.width / 2f, overlaySize.height * 0.25f)
+    if (scoreCenter == Offset.Unspecified || overlaySize == IntSize.Zero) return fallback
+    val relative = scoreCenter - overlayOrigin
+    val inside =
+      relative.x in 0f..overlaySize.width.toFloat() &&
+        relative.y in 0f..overlaySize.height.toFloat()
+    return if (inside) relative else fallback
+  }
+}
