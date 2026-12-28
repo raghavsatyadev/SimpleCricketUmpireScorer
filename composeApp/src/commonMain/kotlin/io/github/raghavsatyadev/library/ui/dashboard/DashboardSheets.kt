@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.EcosystemApps
+import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.library.support.Constants
@@ -59,6 +61,7 @@ import io.github.raghavsatyadev.library.support.models.db.match_record.MatchReco
 import io.github.raghavsatyadev.library.support.preferences.UmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import io.github.raghavsatyadev.library.support.theme.LocalAppearance
+import io.github.raghavsatyadev.library.support.theme.LocalSelfUpdateEnabled
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -279,6 +282,11 @@ internal fun UmpireSettingsSheetContent(
 
     // The AppKit card carries its own "Diagnostics & Logs" title.
     DiagnosticsSettingsSection(modifier = inset)
+
+    RelatedAppsSection(
+      apps = if (LocalSelfUpdateEnabled.current) listOf(EcosystemApps.ReleaseDeck) else emptyList(),
+      modifier = Modifier.padding(horizontal = 4.dp),
+    )
 
     OutlinedButton(
       onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },

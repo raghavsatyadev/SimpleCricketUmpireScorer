@@ -30,13 +30,17 @@ class Appearance internal constructor(mode: AppThemeMode) {
 @Suppress("CompositionLocalAllowlist")
 val LocalAppearance = staticCompositionLocalOf<Appearance?> { null }
 
+/** Whether this build ships self-updating (non-Play flavors). */
+@Suppress("CompositionLocalAllowlist")
+val LocalSelfUpdateEnabled = staticCompositionLocalOf { false }
+
 /**
  * The app's root: [AppTheme] in the chosen light or dark mode, with AppKit's circular theme reveal
  * around the content. Platform entry points use this instead of [AppTheme]. The mode survives
  * configuration changes and app restarts ([ThemeModeStore]).
  */
 @Composable
-fun AppRoot(content: @Composable () -> Unit) {
+fun AppRoot(selfUpdateEnabled: Boolean = false, content: @Composable () -> Unit) {
   val store = rememberThemeModeStore()
   val appearance = remember(store) { Appearance(store.load()) }
   LaunchedEffect(appearance, store) { snapshotFlow { appearance.mode }.collect(store::save) }
@@ -53,6 +57,7 @@ fun AppRoot(content: @Composable () -> Unit) {
     ThemeRevealHost(themeKey = mode) {
       CompositionLocalProvider(
         LocalAppearance provides appearance,
+        LocalSelfUpdateEnabled provides selfUpdateEnabled,
         LocalUmpirePreset provides umpireController,
         content = content,
       )
