@@ -40,7 +40,7 @@
 3. Optional: check the file against `SHA256SUMS.txt` on the same release page.
 4. Open the downloaded APK and install it.
 
-There is no iOS download yet; build `iosApp` from source on macOS with Xcode. The `Git` release APKs include self-update from GitHub Releases; the `Prod` flavor disables self-update.
+There is no iOS download yet; build `iosApp` from source on macOS with Xcode. The `Git` release APKs include self-update from GitHub Releases (or track updates with [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck)); the `Prod` flavor disables self-update.
 
 ---
 
@@ -90,6 +90,11 @@ Modules: `composeApp` (shared Compose Multiplatform UI, scoring logic, Room 3 da
 </details>
 
 ---
+
+## Related Projects
+
+- [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck): Keeps GitHub-released apps updated on Android and desktop.
+- [AppKit](https://github.com/raghavsatyadev/AppKit): Shared Kotlin and Compose Multiplatform modules used by SCUS.
 
 ## Support
 
