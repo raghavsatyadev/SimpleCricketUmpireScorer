@@ -9,6 +9,7 @@
   journey: core
   driver: androidworld
   tier: smoke
+  showcase: true
   precondition: none
   timeout_sec: 180
   steps:
