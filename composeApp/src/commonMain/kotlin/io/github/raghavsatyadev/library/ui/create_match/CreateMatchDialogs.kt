@@ -4,13 +4,11 @@ package io.github.raghavsatyadev.library.ui.create_match
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberDatePickerState
@@ -23,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -71,8 +71,7 @@ internal fun DateTimePickerDialogUI(
     DatePickerDialog(
       onDismissRequest = hideDatePickerDialog,
       confirmButton = {
-        TextButton(
-          shapes = ButtonDefaults.shapes(),
+        EnergyButton(
           onClick = {
             pickedDateMillis = datePickerState.selectedDateMillis
             showTimePicker = true
@@ -83,7 +82,7 @@ internal fun DateTimePickerDialogUI(
         }
       },
       dismissButton = {
-        TextButton(shapes = ButtonDefaults.shapes(), onClick = hideDatePickerDialog) {
+        EnergyGhostButton(onClick = hideDatePickerDialog) {
           Text(stringResource(Res.string.cancel))
         }
       },
@@ -96,8 +95,7 @@ internal fun DateTimePickerDialogUI(
       title = { Text(stringResource(Res.string.select_time)) },
       onDismissRequest = hideDatePickerDialog,
       confirmButton = {
-        TextButton(
-          shapes = ButtonDefaults.shapes(),
+        EnergyButton(
           onClick = {
             val pickedDate =
               Instant.fromEpochMilliseconds(dateMillis).toLocalDateTime(TimeZone.UTC).date
@@ -110,13 +108,13 @@ internal fun DateTimePickerDialogUI(
                 minute = timePickerState.minute,
               )
             onDateTimeSelected(localDateTime.toInstant(systemZone).toEpochMilliseconds())
-          },
+          }
         ) {
           Text(stringResource(Res.string.save))
         }
       },
       dismissButton = {
-        TextButton(shapes = ButtonDefaults.shapes(), onClick = hideDatePickerDialog) {
+        EnergyGhostButton(onClick = hideDatePickerDialog) {
           Text(stringResource(Res.string.cancel))
         }
       },

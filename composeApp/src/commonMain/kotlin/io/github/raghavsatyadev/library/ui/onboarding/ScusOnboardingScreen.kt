@@ -5,13 +5,13 @@ package io.github.raghavsatyadev.library.ui.onboarding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFeature
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingIcons
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.LightRealDevicePreview
 import io.github.raghavsatyadev.library.support.preferences.LocalUmpirePreset
@@ -76,7 +76,7 @@ fun ScusOnboardingContent(
     onSkip = onFinished,
     topBarTrailing = {
       LocalAppearance.current?.let { appearance ->
-        ExpressiveThemeToggleButton(
+        EnergyThemeToggleButton(
           mode = appearance.mode,
           onModeChange = { appearance.mode = it },
           toLightLabel = stringResource(Res.string.theme_to_light),

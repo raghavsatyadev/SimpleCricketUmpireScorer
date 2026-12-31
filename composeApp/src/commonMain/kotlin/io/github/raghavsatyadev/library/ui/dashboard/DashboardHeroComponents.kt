@@ -14,16 +14,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,11 +31,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
+import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.DarkPreview
-import io.github.raghavsatyadev.library.support.components.DriftingShape
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
 import io.github.raghavsatyadev.library.support.components.LightPreview
 import io.github.raghavsatyadev.library.support.components.MatchCardCorner
@@ -167,28 +170,48 @@ internal fun HeroLiveMatchCard(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val appHue = LocalAppEnergyHue.current
   val details = matchRecord.toBasicMatchUIDetails()
   val isLive = matchRecord.status == MatchStatus.IN_PROGRESS
   val statusBadge = matchRecord.status.toStatusBadge()
   val cardShape = RoundedCornerShape(MatchCardCorner)
+  val cardTime = rememberEnergyTime(matchRecord.matchRecordId)
 
-  Surface(
+  GlassPanel(
     onClick = onResumeClick,
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .sharedMatchContainer(matchRecord.matchRecordId)
-        .luminousEnergyBorder(active = isLive, shape = cardShape, seed = colors.primary),
+    modifier = modifier.fillMaxWidth().sharedMatchContainer(matchRecord.matchRecordId),
     shape = cardShape,
-    color = colors.surfaceContainerLow,
+    hue = appHue,
+    glow = { if (isLive) 0.95f else 0.65f },
   ) {
-    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .aurora(
+            hue = { appHue },
+            shape = AuroraShape.HORIZON,
+            time = cardTime,
+            gain = { if (isLive) 0.56f else 0.36f },
+          )
+          .padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        StatusPill(text = stringResource(statusBadge.labelRes), tone = statusBadge.tone)
+        val badgeHue =
+          when (statusBadge.tone) {
+            StatusTone.Active,
+            StatusTone.Positive -> appHue
+            StatusTone.Negative -> EnergyHue.Coral
+            StatusTone.Neutral,
+            StatusTone.Muted -> null
+          }
+        EnergyBadge(hue = badgeHue, filled = statusBadge.tone == StatusTone.Active) {
+          Text(text = stringResource(statusBadge.labelRes))
+        }
         Text(
           modifier = Modifier.weight(1f),
           textAlign = TextAlign.End,
@@ -217,17 +240,15 @@ internal fun HeroLiveMatchCard(
         ) {
           Text(
             text = details.currentRunsAndWickets,
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
             color = colors.onSurface,
           )
-          Surface(shape = RoundedCornerShape(14.dp), color = colors.primaryContainer) {
+          EnergyBadge(hue = appHue) {
             Text(
               text = stringResource(Res.string.overs_short, details.currentFormattedOvers),
-              style = MaterialTheme.typography.titleSmall,
+              style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
               fontWeight = FontWeight.SemiBold,
-              color = colors.onPrimaryContainer,
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             )
           }
         }
@@ -249,9 +270,8 @@ internal fun HeroLiveMatchCard(
       }
 
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Button(
+        EnergyButton(
           onClick = onResumeClick,
-          shapes = ButtonDefaults.shapes(),
           modifier = Modifier.weight(1.4f).heightIn(min = 52.dp),
         ) {
           Text(
@@ -261,9 +281,8 @@ internal fun HeroLiveMatchCard(
             style = MaterialTheme.typography.titleSmall,
           )
         }
-        FilledTonalButton(
+        EnergySecondaryButton(
           onClick = onNewMatchClick,
-          shapes = ButtonDefaults.shapes(),
           modifier =
             Modifier.weight(1f)
               .heightIn(min = 52.dp)
@@ -299,37 +318,43 @@ internal fun HeroQuickStartCard(
   isQuickStarting: Boolean = false,
 ) {
   val colors = MaterialTheme.colorScheme
-  Surface(
+  val appHue = LocalAppEnergyHue.current
+  val dark = isDarkEnergy
+  val time = rememberEnergyTime(preset.defaultOvers)
+  GlassPanel(
     modifier = modifier.fillMaxWidth(),
     shape = RoundedCornerShape(MatchCardCorner),
-    color = colors.surfaceContainerLow,
+    hue = appHue,
+    glow = { 0.8f },
   ) {
     Column(
-      modifier = Modifier.padding(horizontal = 22.dp, vertical = 26.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .aurora(hue = { appHue }, shape = AuroraShape.HORIZON, time = time, gain = { 0.45f })
+          .padding(horizontal = 22.dp, vertical = 26.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Box(contentAlignment = Alignment.Center) {
-        DriftingShape(
-          color = colors.primaryContainer,
-          shape = MaterialShapes.Cookie12Sided,
-          size = 124.dp,
-        )
-        Icon(
-          painter = painterResource(Res.drawable.ic_ball),
-          contentDescription = null,
-          tint = colors.onPrimaryContainer,
-          modifier = Modifier.size(46.dp),
-        )
+      GlassPanel(
+        shape = androidx.compose.foundation.shape.CircleShape,
+        hue = appHue,
+        glow = { 0.85f },
+      ) {
+        Box(modifier = Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+          Icon(
+            painter = painterResource(Res.drawable.ic_ball),
+            contentDescription = null,
+            tint = if (dark) appHue.darkInk else appHue.ink,
+            modifier = Modifier.size(44.dp),
+          )
+        }
       }
 
-      Surface(shape = RoundedCornerShape(999.dp), color = colors.secondaryContainer) {
+      EnergyBadge(hue = EnergyHue.Gold) {
         Text(
           text = preset.summaryLine(),
           style = MaterialTheme.typography.labelMedium,
           fontWeight = FontWeight.SemiBold,
-          color = colors.onSecondaryContainer,
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
         )
       }
 
@@ -351,9 +376,8 @@ internal fun HeroQuickStartCard(
         )
       }
 
-      Button(
+      EnergyButton(
         onClick = onStartNewMatch,
-        shapes = ButtonDefaults.shapes(),
         modifier =
           Modifier.fillMaxWidth()
             .heightIn(min = 54.dp)
@@ -371,10 +395,9 @@ internal fun HeroQuickStartCard(
         )
       }
 
-      FilledTonalButton(
+      EnergySecondaryButton(
         onClick = onQuickToss,
         enabled = !isQuickStarting,
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
       ) {
         Icon(
@@ -389,7 +412,7 @@ internal fun HeroQuickStartCard(
         )
       }
 
-      TextButton(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
+      EnergyGhostButton(onClick = onOpenSettings) {
         Text(stringResource(Res.string.change_default_preset))
       }
     }

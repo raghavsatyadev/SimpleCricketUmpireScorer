@@ -17,10 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +38,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.CelebrationKind
 import io.github.raghavsatyadev.appkit.components.CelebrationOverlay
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.appkit.motion.rememberLiquidRippleState
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.CelebrationAnchorHolder
@@ -151,8 +153,22 @@ fun MatchCompleteContent(
     }
   }
   val anchor = remember { CelebrationAnchorHolder() }
+  val appHue = LocalAppEnergyHue.current
+  val shownTeamWon =
+    (showTeam1 && matchRecord?.status == MatchStatus.TEAM_1_WON) ||
+      (!showTeam1 && matchRecord?.status == MatchStatus.TEAM_2_WON)
+  val shownTeamLost =
+    (showTeam1 && matchRecord?.status == MatchStatus.TEAM_2_WON) ||
+      (!showTeam1 && matchRecord?.status == MatchStatus.TEAM_1_WON)
+  val stageHue =
+    when {
+      shownTeamWon -> appHue
+      shownTeamLost -> EnergyHue.Coral
+      matchRecord?.status == MatchStatus.DRAW -> EnergyHue.Gold
+      else -> appHue
+    }
 
-  Scaffold(
+  EnergyScaffold(
     modifier = modifier,
     topBar = {
       AppToolBar(
@@ -163,7 +179,7 @@ fun MatchCompleteContent(
           if (matchRecord != null) {
             val shareLabel = stringResource(Res.string.share_scorecard)
             IconTooltip(shareLabel) {
-              IconButton(onClick = onShare, shapes = IconButtonDefaults.shapes()) {
+              EnergyIconButton(onClick = onShare) {
                 Icon(
                   painter = painterResource(Res.drawable.ic_share),
                   contentDescription = shareLabel,
@@ -175,79 +191,83 @@ fun MatchCompleteContent(
       )
     },
   ) { padding ->
-    if (matchNotFound) {
-      MatchNotFoundState(onBack = onBack, modifier = Modifier.padding(padding))
-      return@Scaffold
-    }
-    BoxWithConstraints(
-      modifier =
-        Modifier.fillMaxSize().padding(padding).onGloballyPositioned {
-          anchor.overlayOrigin = it.positionInRoot()
-          anchor.overlaySize = it.size
-        },
-      contentAlignment = Alignment.TopCenter,
-    ) {
-      val viewportHeight = maxHeight
-      Box(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+    Box(modifier = Modifier.fillMaxSize()) {
+      StageLight(hue = { stageHue }, gain = { 0.38f })
+      if (matchNotFound) {
+        MatchNotFoundState(onBack = onBack, modifier = Modifier.padding(padding))
+        return@Box
+      }
+      BoxWithConstraints(
+        modifier =
+          Modifier.fillMaxSize().padding(padding).onGloballyPositioned {
+            anchor.overlayOrigin = it.positionInRoot()
+            anchor.overlaySize = it.size
+          },
         contentAlignment = Alignment.TopCenter,
       ) {
-        Column(
-          modifier =
-            Modifier.widthIn(max = 600.dp)
-              .fillMaxWidth()
-              .heightIn(min = viewportHeight)
-              .padding(16.dp),
-          verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-          horizontalAlignment = Alignment.CenterHorizontally,
+        val viewportHeight = maxHeight
+        Box(
+          modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+          contentAlignment = Alignment.TopCenter,
         ) {
-          // Where and when, flown in from the match card.
-          matchRecord?.let { record ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              Text(
-                text = record.location,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.sharedContent(matchLocationKey(matchId)),
-              )
-              Text(
-                text = record.getMatchTimings(),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.sharedContent(matchTimingsKey(matchId)),
-              )
-            }
-          }
-
-          MatchCompleteResultBody(
-            matchRecord = matchRecord,
-            details = details,
-            matchId = matchId,
-            showTeam1 = showTeam1,
-            contentAlpha = contentAlpha.value,
-            ripple = ripple,
+          Column(
             modifier =
-              Modifier.onGloballyPositioned {
-                anchor.scoreCenter =
-                  it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f)
-              },
-          )
+              Modifier.widthIn(max = 600.dp)
+                .fillMaxWidth()
+                .heightIn(min = viewportHeight)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+          ) {
+            // Where and when, flown in from the match card.
+            matchRecord?.let { record ->
+              Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                  text = record.location,
+                  style = MaterialTheme.typography.bodyMedium,
+                  fontWeight = FontWeight.ExtraBold,
+                  modifier = Modifier.sharedContent(matchLocationKey(matchId)),
+                )
+                Text(
+                  text = record.getMatchTimings(),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.sharedContent(matchTimingsKey(matchId)),
+                )
+              }
+            }
 
-          MatchCompleteTeamToggle(
-            matchRecord = matchRecord,
-            matchId = matchId,
-            showTeam1 = showTeam1,
-            onSelectTeam1 = { userSelectedTeam1 = it },
-          )
+            MatchCompleteResultBody(
+              matchRecord = matchRecord,
+              details = details,
+              matchId = matchId,
+              showTeam1 = showTeam1,
+              contentAlpha = contentAlpha.value,
+              ripple = ripple,
+              modifier =
+                Modifier.onGloballyPositioned {
+                  anchor.scoreCenter =
+                    it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f)
+                },
+            )
+
+            MatchCompleteTeamToggle(
+              matchRecord = matchRecord,
+              matchId = matchId,
+              showTeam1 = showTeam1,
+              onSelectTeam1 = { userSelectedTeam1 = it },
+            )
+          }
         }
+        // Over the result, with no pointer input: back and share keep working.
+        CelebrationOverlay(
+          trigger = celebrationTrigger,
+          kind = CelebrationKind.Shower,
+          label = stringResource(Res.string.won),
+          origin = remember(celebrationTrigger) { anchor.resolveOrigin() },
+          modifier = Modifier.matchParentSize(),
+        )
       }
-      // Over the result, with no pointer input: back and share keep working.
-      CelebrationOverlay(
-        trigger = celebrationTrigger,
-        kind = CelebrationKind.Shower,
-        label = stringResource(Res.string.won),
-        origin = remember(celebrationTrigger) { anchor.resolveOrigin() },
-        modifier = Modifier.matchParentSize(),
-      )
     }
   }
 }

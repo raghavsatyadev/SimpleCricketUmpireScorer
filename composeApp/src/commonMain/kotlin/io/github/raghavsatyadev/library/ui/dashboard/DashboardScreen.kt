@@ -4,7 +4,6 @@ package io.github.raghavsatyadev.library.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,17 +12,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,12 +28,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.DarkRealDevicePreview
 import io.github.raghavsatyadev.library.support.components.ENTRANCE_DURATION_MILLIS
@@ -187,7 +188,8 @@ fun DashboardContent(
     }
   }
 
-  Scaffold(
+  val appHue = LocalAppEnergyHue.current
+  EnergyScaffold(
     modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       val settingsLabel = stringResource(Res.string.settings)
@@ -196,7 +198,7 @@ fun DashboardContent(
         scrollBehavior = scrollBehavior,
         actions = {
           LocalAppearance.current?.let { appearance ->
-            ExpressiveThemeToggleButton(
+            EnergyThemeToggleButton(
               mode = appearance.mode,
               onModeChange = { appearance.mode = it },
               toLightLabel = stringResource(Res.string.theme_to_light),
@@ -204,10 +206,9 @@ fun DashboardContent(
             )
           }
           IconTooltip(settingsLabel) {
-            IconButton(
+            EnergyIconButton(
               onClick = { showSettingsSheet = true },
               modifier = Modifier.padding(end = 8.dp),
-              shapes = IconButtonDefaults.shapes(),
             ) {
               Icon(imageVector = SettingsGearIcon, contentDescription = settingsLabel)
             }
@@ -216,6 +217,7 @@ fun DashboardContent(
       )
     },
   ) { innerPadding ->
+    StageLight(hue = { appHue }, gain = { 0.36f })
     LazyColumn(
       modifier =
         Modifier.fillMaxSize()
@@ -247,21 +249,15 @@ fun DashboardContent(
 
       if (matchRecords.isNotEmpty()) {
         item(key = "recent_header") {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = stringResource(Res.string.recent_matches),
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
-            TextButton(onClick = { showHistorySheet = true }, shapes = ButtonDefaults.shapes()) {
-              Text(stringResource(Res.string.view_all_count, matchRecords.size))
-            }
-          }
+          EnergySectionHeader(
+            title = stringResource(Res.string.recent_matches),
+            modifier = Modifier.padding(top = 4.dp),
+            trailing = {
+              EnergyGhostButton(onClick = { showHistorySheet = true }) {
+                Text(stringResource(Res.string.view_all_count, matchRecords.size))
+              }
+            },
+          )
         }
 
         itemsIndexed(items = recentInlineMatches, key = { _, record -> record.matchRecordId }) {
@@ -297,24 +293,21 @@ fun DashboardContent(
 
 @Composable
 private fun DeleteMatchDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
+    hue = EnergyHue.Coral,
     icon = { Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = null) },
     title = { Text(stringResource(Res.string.delete_match_record)) },
     text = { Text(stringResource(Res.string.delete_match_record_message)) },
     confirmButton = {
-      TextButton(
-        onClick = onConfirm,
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-      ) {
+      EnergyButton(onClick = onConfirm, hue = EnergyHue.Coral) {
         Text(stringResource(Res.string.yes))
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+      EnergyGhostButton(onClick = onDismiss) {
         Text(stringResource(Res.string.no))
       }
     },

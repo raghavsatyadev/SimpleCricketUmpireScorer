@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -19,13 +20,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.appkit.components.StatusTone
-import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
+import io.github.raghavsatyadev.appkit.energy.rememberContinuousEnergyTime
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.LightPreview
 import io.github.raghavsatyadev.library.support.components.isScreenClosing
@@ -58,12 +64,12 @@ internal fun isBehind(record: BasicMatchUIDetails): Boolean {
 }
 
 /**
- * Compact 2- or 3-up flat tonal Bento stat pills for CRR, Required runs/balls, and RRR — replacing
- * thin wireframe dividers with semantic stadium-navy / pitch-emerald / ball-amber containers.
+ * Compact 2- or 3-up Borealis glass stat pills for CRR, Required runs/balls, and RRR — highlighting
+ * live chase pressure in luminous Emerald or Coral.
  */
 @Composable
 internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifier) {
-  val scheme = MaterialTheme.colorScheme
+  val appHue = LocalAppEnergyHue.current
   val crrParts = splitLabelValue(stringResource(Res.string.crr, record.currentCRR), ':')
 
   Row(
@@ -74,8 +80,8 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
     RateBentoPill(
       label = crrParts.first,
       value = crrParts.second,
-      container = scheme.secondaryContainer,
-      onContainer = scheme.onSecondaryContainer,
+      accentHue = EnergyHue.Gold,
+      glowing = false,
       modifier = Modifier.weight(1f),
     )
 
@@ -89,8 +95,8 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
       RateBentoPill(
         label = reqParts.first,
         value = reqParts.second,
-        container = if (behind) scheme.tertiaryContainer else scheme.primaryContainer,
-        onContainer = if (behind) scheme.onTertiaryContainer else scheme.onPrimaryContainer,
+        accentHue = if (behind) EnergyHue.Coral else appHue,
+        glowing = true,
         modifier = Modifier.weight(1.2f),
       )
 
@@ -98,16 +104,16 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
       RateBentoPill(
         label = rrrParts.first,
         value = rrrParts.second,
-        container = scheme.surfaceContainerLow,
-        onContainer = scheme.onSurface,
+        accentHue = if (behind) EnergyHue.Coral else null,
+        glowing = false,
         modifier = Modifier.weight(1f),
       )
     } else {
       RateBentoPill(
         label = stringResource(Res.string.overs),
         value = record.totalOvers,
-        container = scheme.surfaceContainerLow,
-        onContainer = scheme.onSurface,
+        accentHue = null,
+        glowing = false,
         modifier = Modifier.weight(1f),
       )
     }
@@ -144,18 +150,26 @@ private fun splitLabelValue(formatted: String, delimiter: Char): Pair<String, St
 private fun RateBentoPill(
   label: String,
   value: String,
-  container: Color,
-  onContainer: Color,
+  accentHue: EnergyHue?,
+  glowing: Boolean,
   modifier: Modifier = Modifier,
 ) {
-  Surface(
-    shape = MaterialTheme.shapes.large,
-    color = container,
-    contentColor = onContainer,
+  val dark = isDarkEnergy
+  val scheme = MaterialTheme.colorScheme
+  val valueColor =
+    if (accentHue != null) {
+      if (dark) accentHue.darkInk else accentHue.ink
+    } else {
+      scheme.onSurface
+    }
+  GlassPanel(
+    shape = RoundedCornerShape(18.dp),
+    hue = accentHue,
+    glow = { if (glowing) 0.65f else 0f },
     modifier = modifier,
   ) {
     Column(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -164,7 +178,7 @@ private fun RateBentoPill(
           text = label,
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
-          color = onContainer.copy(alpha = 0.78f),
+          color = scheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
         )
       }
@@ -172,7 +186,7 @@ private fun RateBentoPill(
         text = value,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        color = onContainer,
+        color = valueColor,
         textAlign = TextAlign.Center,
       )
     }
@@ -189,35 +203,46 @@ internal fun MatchHeader(
   matchId: String,
   modifier: Modifier = Modifier,
 ) {
-  Surface(
-    shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    modifier =
-      // The glowing outline has no twin on the card, so it drops as the screen closes.
-      modifier.luminousEnergyBorder(
-        active = !isScreenClosing(),
-        shape = MaterialTheme.shapes.large,
-        seed = MaterialTheme.colorScheme.primary,
-      ),
+  val closing = isScreenClosing()
+  val appHue = LocalAppEnergyHue.current
+  val statusBadge = record.matchStatus.toStatusBadge()
+  val isLive = statusBadge.tone == StatusTone.Active
+  val statusHue =
+    when (statusBadge.tone) {
+      StatusTone.Active,
+      StatusTone.Positive -> appHue
+      StatusTone.Negative -> EnergyHue.Coral
+      StatusTone.Neutral,
+      StatusTone.Muted -> null
+    }
+  val time = rememberContinuousEnergyTime(active = !closing && isLive, periodSeconds = 10f)
+
+  GlassPanel(
+    shape = RoundedCornerShape(22.dp),
+    hue = appHue,
+    glow = { if (!closing) 0.65f else 0f },
+    modifier = modifier,
   ) {
     Column(
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .aurora(
+            hue = { appHue },
+            shape = AuroraShape.HORIZON,
+            time = time,
+            gain = { if (!closing && isLive) 0.24f else 0f },
+          )
+          .padding(horizontal = 16.dp, vertical = 12.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      val statusBadge = record.matchStatus.toStatusBadge()
-      StatusPill(
-        text = stringResource(statusBadge.labelRes),
-        tone = statusBadge.tone,
-        modifier =
-          Modifier.sharedContent(matchStatusKey(matchId))
-            .luminousEnergyBorder(
-              active = statusBadge.tone == StatusTone.Active,
-              shape = MaterialTheme.shapes.small,
-              seed = MaterialTheme.colorScheme.primary,
-              strokeWidth = 1.25.dp,
-            ),
-      )
-      Spacer(modifier = Modifier.height(6.dp))
+      EnergyBadge(
+        hue = statusHue,
+        filled = isLive,
+        modifier = Modifier.sharedContent(matchStatusKey(matchId)),
+      ) {
+        Text(text = stringResource(statusBadge.labelRes))
+      }
+      Spacer(modifier = Modifier.height(8.dp))
       Row(modifier = Modifier.fillMaxWidth()) {
         listOf(true, false).forEach { team1 ->
           val batting = team1 == record.isTeam1

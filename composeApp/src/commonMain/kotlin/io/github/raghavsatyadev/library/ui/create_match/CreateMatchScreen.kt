@@ -2,9 +2,10 @@
 
 package io.github.raghavsatyadev.library.ui.create_match
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +21,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.library.support.components.AppToolBar
 import io.github.raghavsatyadev.library.support.components.COPY_BUTTON_CORNER
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
@@ -256,7 +260,9 @@ fun CreateMatchContent(
     if (fromSheet) modifier
     else modifier.sharedContainer(sharedKey, fullScreen = true, corner = corner)
 
-  Scaffold(
+  val appHue = LocalAppEnergyHue.current
+
+  EnergyScaffold(
     modifier = containerModifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       // Nothing on this screen has a twin on the button it shrinks into, so the bar and the form
@@ -269,20 +275,23 @@ fun CreateMatchContent(
       )
     },
   ) { innerPadding ->
-    CreateMatchForm(
-      state = state,
-      matchDateTime = matchDateTime,
-      scaffoldPadding = innerPadding,
-      onMatchDateTimeClick = onMatchDateTimeClick,
-      onTeam1NameChange = onTeam1NameChange,
-      onTeam2NameChange = onTeam2NameChange,
-      onInningOverChange = onInningOverChange,
-      onMatchLocationChange = onMatchLocationChange,
-      onTossWonByTeam1Change = onTossWonByTeam1Change,
-      onBatFirstByTeam1Change = onBatFirstByTeam1Change,
-      onSaveClick = onSaveClick,
-      modifier = Modifier.screenChrome(),
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+      StageLight(hue = { appHue }, gain = { 0.30f })
+      CreateMatchForm(
+        state = state,
+        matchDateTime = matchDateTime,
+        scaffoldPadding = innerPadding,
+        onMatchDateTimeClick = onMatchDateTimeClick,
+        onTeam1NameChange = onTeam1NameChange,
+        onTeam2NameChange = onTeam2NameChange,
+        onInningOverChange = onInningOverChange,
+        onMatchLocationChange = onMatchLocationChange,
+        onTossWonByTeam1Change = onTossWonByTeam1Change,
+        onBatFirstByTeam1Change = onBatFirstByTeam1Change,
+        onSaveClick = onSaveClick,
+        modifier = Modifier.screenChrome(),
+      )
+    }
   }
 }
 

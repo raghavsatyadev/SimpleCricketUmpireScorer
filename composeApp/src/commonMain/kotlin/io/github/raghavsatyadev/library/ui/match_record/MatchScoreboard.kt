@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,8 +49,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.motion.flyTarget
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.InningsProgressBar
@@ -224,9 +223,8 @@ internal fun MatchScore(
       if (!isFirstInningComplete) {
         val editOversLabel = stringResource(Res.string.edit_total_overs)
         IconTooltip(editOversLabel) {
-          IconButton(
+          EnergyIconButton(
             onClick = showEditOversDialog,
-            shapes = IconButtonDefaults.shapes(),
             modifier = Modifier.size(EDIT_BUTTON_SIZE).screenChrome(),
           ) {
             Icon(
@@ -246,11 +244,12 @@ internal fun MatchScore(
     )
     if (isInningsOver) {
       Spacer(modifier = Modifier.height(10.dp))
-      StatusPill(
-        text = stringResource(Res.string.innings_over),
-        tone = StatusTone.Neutral,
+      EnergyBadge(
+        hue = EnergyHue.Gold,
         modifier = Modifier.screenChrome(),
-      )
+      ) {
+        Text(text = stringResource(Res.string.innings_over))
+      }
     }
   }
 }

@@ -8,8 +8,6 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Text
@@ -22,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.library.support.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -38,19 +38,12 @@ fun AppToolBar(
   scrollBehavior: TopAppBarScrollBehavior? = null,
   centerTitle: Boolean = true,
 ) {
-  val colors =
-    TopAppBarDefaults.topAppBarColors(
-      containerColor = MaterialTheme.colorScheme.surface,
-      scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-      navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-      titleContentColor = MaterialTheme.colorScheme.onSurface,
-      actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+  val colors = energyTopBarColors()
   val navigationIcon: @Composable () -> Unit = {
     if (onNavigateBack != null) {
       val backLabel = stringResource(Res.string.back)
       IconTooltip(backLabel) {
-        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+        EnergyIconButton(onClick = onNavigateBack) {
           Icon(
             painter = painterResource(Res.drawable.ic_arrow_back),
             contentDescription = backLabel,

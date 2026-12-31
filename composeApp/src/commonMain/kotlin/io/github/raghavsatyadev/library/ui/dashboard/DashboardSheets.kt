@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.library.ui.dashboard
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,20 +20,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,7 +42,14 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.EcosystemApps
 import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.library.support.Constants
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.LightPreview
@@ -103,7 +101,7 @@ internal fun MatchHistoryBottomSheet(
     }
   }
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  EnergySheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
       Text(
         text = stringResource(Res.string.match_history_count, matchRecords.size),
@@ -148,7 +146,7 @@ internal fun UmpireSettingsBottomSheet(
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   val scope = rememberCoroutineScope()
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+  EnergySheet(onDismissRequest = onDismiss, sheetState = sheetState) {
     UmpireSettingsSheetContent(
       preset = preset,
       onUpdatePreset = onUpdatePreset,
@@ -204,45 +202,45 @@ internal fun UmpireSettingsSheetContent(
         verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         oversChoices.forEach { overs ->
-          FilterChip(
+          EnergyChip(
             selected = preset.defaultOvers == overs,
             onClick = { onUpdatePreset { it.copy(defaultOvers = overs) } },
-            label = { Text(stringResource(Res.string.overs_chip, overs)) },
-          )
+          ) {
+            Text(stringResource(Res.string.overs_chip, overs))
+          }
         }
       }
     }
 
     val ruleSwitchCd =
       stringResource(Res.string.switch_wide_no_ball_rule_cd, preset.extrasRule.label)
-    Row(
-      modifier =
-        inset
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(18.dp))
-          .background(colors.surfaceContainerHigh)
-          .padding(horizontal = 14.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+    GlassPanel(
+      modifier = inset.fillMaxWidth(),
+      shape = RoundedCornerShape(18.dp),
     ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = stringResource(Res.string.wide_no_ball_rule),
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-          text = preset.extrasRule.label,
-          style = MaterialTheme.typography.bodySmall,
-          color = colors.onSurfaceVariant,
-        )
-      }
-      TextButton(
-        onClick = { onUpdatePreset { it.copy(extrasRule = it.extrasRule.next()) } },
-        shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.semantics { contentDescription = ruleSwitchCd },
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        Text(stringResource(Res.string.switch_rule))
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = stringResource(Res.string.wide_no_ball_rule),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+          )
+          Text(
+            text = preset.extrasRule.label,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+          )
+        }
+        EnergyGhostButton(
+          onClick = { onUpdatePreset { it.copy(extrasRule = it.extrasRule.next()) } },
+          modifier = Modifier.semantics { contentDescription = ruleSwitchCd },
+        ) {
+          Text(stringResource(Res.string.switch_rule))
+        }
       }
     }
 
@@ -261,20 +259,22 @@ internal fun UmpireSettingsSheetContent(
       modifier = inset,
     )
 
-    HorizontalDivider(modifier = inset)
+    EnergyDivider(modifier = inset)
 
     LocalAppearance.current?.let { appearance ->
-      ExpressiveThemeSwitchRow(
-        mode = appearance.mode,
-        onModeChange = { appearance.mode = it },
-        modifier = Modifier.padding(horizontal = 4.dp),
-        title = stringResource(Res.string.appearance),
-      )
+      GlassPanel(shape = RoundedCornerShape(20.dp), modifier = inset.fillMaxWidth()) {
+        EnergyThemeSwitchRow(
+          mode = appearance.mode,
+          onModeChange = { appearance.mode = it },
+          title = stringResource(Res.string.appearance),
+          lightLabel = "Light",
+          darkLabel = "Dark",
+        )
+      }
     }
 
-    FilledTonalButton(
+    EnergySecondaryButton(
       onClick = onReplayOnboarding,
-      shapes = ButtonDefaults.shapes(),
       modifier = inset.fillMaxWidth(),
     ) {
       Text(stringResource(Res.string.rerun_setup_guide))
@@ -288,9 +288,8 @@ internal fun UmpireSettingsSheetContent(
       modifier = Modifier.padding(horizontal = 4.dp),
     )
 
-    OutlinedButton(
+    EnergySecondaryButton(
       onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },
-      shapes = ButtonDefaults.shapes(),
       modifier = inset.fillMaxWidth().padding(bottom = 12.dp),
     ) {
       Icon(
@@ -334,7 +333,7 @@ private fun SettingsSwitchRow(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    Switch(checked = checked, onCheckedChange = null)
+    EnergySwitch(checked = checked, onCheckedChange = null)
   }
 }
 

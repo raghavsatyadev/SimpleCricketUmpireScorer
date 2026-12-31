@@ -12,14 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +29,11 @@ import androidx.constraintlayout.compose.Visibility
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.StatusPill
 import io.github.raghavsatyadev.appkit.components.StatusTone
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.appkit.motion.luminousEnergyBorder
 import io.github.raghavsatyadev.library.support.components.COPY_BUTTON_CORNER
 import io.github.raghavsatyadev.library.support.components.DarkPreview
@@ -93,33 +92,14 @@ fun MatchRecordItem(
   onMatchClick: (MatchRecord) -> Unit,
 ) {
   val motion = MaterialTheme.motionScheme
-  val copyShape =
-    RoundedCornerShape(
-      topStartPercent = 50,
-      bottomStartPercent = 50,
-      topEndPercent = 15,
-      bottomEndPercent = 15,
-    )
-  val deleteShape =
-    RoundedCornerShape(
-      topStartPercent = 15,
-      bottomStartPercent = 15,
-      topEndPercent = 50,
-      bottomEndPercent = 50,
-    )
   val isLiveMatch = matchRecord.status == MatchStatus.IN_PROGRESS
-  Card(
+  val appHue = LocalAppEnergyHue.current
+  GlassPanel(
     onClick = { onMatchClick(matchRecord) },
-    modifier =
-      modifier.luminousEnergyBorder(
-        active = isLiveMatch,
-        shape = MaterialTheme.shapes.large,
-        seed = MaterialTheme.colorScheme.primary,
-      ),
+    modifier = modifier,
     shape = MaterialTheme.shapes.large,
-    colors =
-      CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    elevation = CardDefaults.cardElevation(),
+    hue = if (isLiveMatch) appHue else null,
+    glow = { if (isLiveMatch) 0.8f else 0f },
   ) {
     // The size animates inside the card: animateContentSize clips to its bounds, and on the card
     // itself it would cut off the card's elevation shadow.
@@ -361,59 +341,46 @@ fun MatchRecordItem(
             width = Dimension.preferredWrapContent
           },
       )
-      val actionButtonSize =
-        IconButtonDefaults.smallContainerSize(IconButtonDefaults.IconButtonWidthOption.Wide)
       val copyLabel = stringResource(Res.string.copy_match_record)
       IconTooltip(
         text = copyLabel,
         modifier = Modifier.constrainAs(btnCopy) { top.linkTo(txtMatchDuration.bottom, 10.dp) },
       ) {
-        FilledTonalIconButton(
+        EnergyIconButton(
           onClick = { onCopyClick(matchRecord) },
-          shapes =
-            IconButtonDefaults.shapes(shape = copyShape, pressedShape = MaterialTheme.shapes.small),
           modifier =
             // A copy opens the create screen, which grows out of this button.
-            Modifier.size(actionButtonSize)
-              .sharedContainer(
-                copyMatchKey(matchRecord.matchRecordId),
-                corner = COPY_BUTTON_CORNER,
-              ),
+            Modifier.sharedContainer(
+              copyMatchKey(matchRecord.matchRecordId),
+              corner = COPY_BUTTON_CORNER,
+            ),
         ) {
           Icon(
             painter = painterResource(Res.drawable.ic_copy),
             contentDescription = copyLabel,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
           )
         }
       }
       val deleteLabel = stringResource(Res.string.delete_match_record)
+      val dark = isDarkEnergy
       IconTooltip(
         text = deleteLabel,
         modifier =
           Modifier.constrainAs(btnDelete) {
             top.linkTo(txtMatchDuration.bottom, 10.dp)
-            start.linkTo(btnCopy.end, margin = ButtonGroupDefaults.ConnectedSpaceBetween)
+            start.linkTo(btnCopy.end, margin = 8.dp)
           },
       ) {
-        FilledTonalIconButton(
+        EnergyIconButton(
           onClick = { onDeleteClick(matchRecord) },
-          modifier = Modifier.size(actionButtonSize),
-          shapes =
-            IconButtonDefaults.shapes(
-              shape = deleteShape,
-              pressedShape = MaterialTheme.shapes.small,
-            ),
-          colors =
-            IconButtonDefaults.filledTonalIconButtonColors(
-              containerColor = MaterialTheme.colorScheme.errorContainer,
-              contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            ),
+          hue = EnergyHue.Coral,
         ) {
           Icon(
             painter = painterResource(Res.drawable.ic_delete),
             contentDescription = deleteLabel,
-            modifier = Modifier.size(20.dp),
+            tint = if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink,
+            modifier = Modifier.size(18.dp),
           )
         }
       }

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.library.ui.match_record
 
@@ -9,13 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.library.support.models.BasicMatchUIDetails
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecordExtensions.oversToBalls
 import org.jetbrains.compose.resources.stringResource
@@ -79,15 +78,16 @@ internal fun ConfirmEndDialog(
       stringResource(Res.string.end_match)
     }
 
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = dismissDialog,
+    hue = EnergyHue.Gold,
     title = { Text(title) },
     text = { Text(message) },
     confirmButton = {
-      TextButton(
-        shapes = ButtonDefaults.shapes(),
+      EnergyButton(
+        hue = EnergyHue.Gold,
         onClick = {
           onConfirm()
           dismissDialog()
@@ -97,7 +97,7 @@ internal fun ConfirmEndDialog(
       }
     },
     dismissButton = {
-      TextButton(shapes = ButtonDefaults.shapes(), onClick = dismissDialog) {
+      EnergyGhostButton(onClick = dismissDialog) {
         Text(stringResource(Res.string.cancel))
       }
     },
@@ -110,10 +110,11 @@ internal fun ResetDialog(
   onReset: (Boolean) -> Unit,
   dismissDialog: () -> Unit,
 ) {
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = dismissDialog,
+    hue = EnergyHue.Coral,
     title = { Text(stringResource(Res.string.reset_match)) },
     text = {
       Text(
@@ -125,12 +126,12 @@ internal fun ResetDialog(
       )
     },
     confirmButton = {
-      val destructive =
-        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-      FlowRow(horizontalArrangement = Arrangement.End) {
-        TextButton(
-          shapes = ButtonDefaults.shapes(),
-          colors = destructive,
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        EnergyGhostButton(
+          danger = true,
           onClick = {
             onReset(false)
             dismissDialog()
@@ -139,9 +140,8 @@ internal fun ResetDialog(
           Text(stringResource(Res.string.reset_inning))
         }
         if (record.isFirstInningComplete) {
-          TextButton(
-            shapes = ButtonDefaults.shapes(),
-            colors = destructive,
+          EnergyButton(
+            hue = EnergyHue.Coral,
             onClick = {
               onReset(true)
               dismissDialog()
@@ -153,10 +153,7 @@ internal fun ResetDialog(
       }
     },
     dismissButton = {
-      TextButton(
-        shapes = ButtonDefaults.shapes(),
-        onClick = dismissDialog,
-      ) {
+      EnergyGhostButton(onClick = dismissDialog) {
         Text(stringResource(Res.string.cancel))
       }
     },
@@ -198,24 +195,24 @@ internal fun EditOversDialog(
       else -> null
     }
 
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = dismissDialog,
     title = { Text(stringResource(Res.string.edit_total_overs)) },
     text = {
-      OutlinedTextField(
+      EnergyTextField(
         value = editedOvers,
         onValueChange = { editedOvers = it },
         singleLine = true,
         isError = errorMessage != null,
-        supportingText = errorMessage?.let { msg -> { Text(msg) } },
+        supportingText = errorMessage,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth(),
       )
     },
     confirmButton = {
-      TextButton(
-        shapes = ButtonDefaults.shapes(),
+      EnergyButton(
         enabled = errorMessage == null && parsedBalls != null,
         onClick = { parsedBalls?.let(editedOversInBalls) },
       ) {
@@ -223,10 +220,7 @@ internal fun EditOversDialog(
       }
     },
     dismissButton = {
-      TextButton(
-        shapes = ButtonDefaults.shapes(),
-        onClick = dismissDialog,
-      ) {
+      EnergyGhostButton(onClick = dismissDialog) {
         Text(stringResource(Res.string.cancel))
       }
     },

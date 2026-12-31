@@ -48,6 +48,7 @@ kotlin {
       implementation(appkit.appkit.diagnostics.ui)
       implementation(appkit.bundles.appkit.theme)
       implementation(appkit.bundles.appkit.ui)
+      implementation(appkit.bundles.appkit.energy)
       implementation(appkit.appkit.onboarding)
       implementation(appkit.bundles.compose.mp)
       implementation(appkit.compose.constraint.mp)
