@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.StatusTone
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
@@ -40,9 +39,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
-import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.library.support.components.CREATE_MATCH_KEY
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.FAB_CORNER
@@ -175,25 +172,16 @@ internal fun HeroLiveMatchCard(
   val isLive = matchRecord.status == MatchStatus.IN_PROGRESS
   val statusBadge = matchRecord.status.toStatusBadge()
   val cardShape = RoundedCornerShape(MatchCardCorner)
-  val cardTime = rememberEnergyTime(matchRecord.matchRecordId)
 
   GlassPanel(
     onClick = onResumeClick,
     modifier = modifier.fillMaxWidth().sharedMatchContainer(matchRecord.matchRecordId),
     shape = cardShape,
     hue = appHue,
-    glow = { if (isLive) 0.95f else 0.65f },
+    glow = { if (isLive) 0.72f else 0.48f },
   ) {
     Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .aurora(
-            hue = { appHue },
-            shape = AuroraShape.HORIZON,
-            time = cardTime,
-            gain = { if (isLive) 0.56f else 0.36f },
-          )
-          .padding(20.dp),
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       Row(
@@ -320,18 +308,14 @@ internal fun HeroQuickStartCard(
   val colors = MaterialTheme.colorScheme
   val appHue = LocalAppEnergyHue.current
   val dark = isDarkEnergy
-  val time = rememberEnergyTime(preset.defaultOvers)
   GlassPanel(
     modifier = modifier.fillMaxWidth(),
     shape = RoundedCornerShape(MatchCardCorner),
     hue = appHue,
-    glow = { 0.8f },
+    glow = { 0.60f },
   ) {
     Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .aurora(hue = { appHue }, shape = AuroraShape.HORIZON, time = time, gain = { 0.45f })
-          .padding(horizontal = 22.dp, vertical = 26.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 26.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

@@ -24,14 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.StatusTone
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
-import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
-import io.github.raghavsatyadev.appkit.energy.rememberContinuousEnergyTime
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.LightPreview
 import io.github.raghavsatyadev.library.support.components.isScreenClosing
@@ -215,24 +212,14 @@ internal fun MatchHeader(
       StatusTone.Neutral,
       StatusTone.Muted -> null
     }
-  val time = rememberContinuousEnergyTime(active = !closing && isLive, periodSeconds = 10f)
-
   GlassPanel(
     shape = RoundedCornerShape(22.dp),
     hue = appHue,
-    glow = { if (!closing) 0.65f else 0f },
+    glow = { if (!closing) 0.55f else 0f },
     modifier = modifier,
   ) {
     Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .aurora(
-            hue = { appHue },
-            shape = AuroraShape.HORIZON,
-            time = time,
-            gain = { if (!closing && isLive) 0.24f else 0f },
-          )
-          .padding(horizontal = 16.dp, vertical = 12.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       EnergyBadge(

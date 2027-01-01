@@ -285,7 +285,7 @@ internal fun UmpireSettingsSheetContent(
 
     RelatedAppsSection(
       apps = if (LocalSelfUpdateEnabled.current) listOf(EcosystemApps.ReleaseDeck) else emptyList(),
-      modifier = Modifier.padding(horizontal = 4.dp),
+      modifier = inset,
     )
 
     EnergySecondaryButton(

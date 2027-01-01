@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -49,16 +51,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyDivider
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.appkit.energy.OnEnergy
-import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.fill
-import io.github.raghavsatyadev.appkit.energy.rememberContinuousEnergyTime
 import io.github.raghavsatyadev.appkit.motion.LiquidRippleState
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.motion.liquidRipple
@@ -106,13 +105,15 @@ private fun <T> AnimatedContentTransitionScope<T>.dataSwap(
 @Composable
 internal fun MatchCompleteResultBody(
   matchRecord: MatchRecord?,
-  details: BasicMatchUIDetails?,
+  team1Details: BasicMatchUIDetails?,
+  team2Details: BasicMatchUIDetails?,
   matchId: String,
   showTeam1: Boolean,
   contentAlpha: Float,
   ripple: LiquidRippleState,
   modifier: Modifier = Modifier,
 ) {
+  val details = if (showTeam1) team1Details else team2Details
   val motion = MaterialTheme.motionScheme
   val dataSlide = AppMotion.dataSpec<IntOffset>()
   val dataFade = AppMotion.dataSpec<Float>()
@@ -130,12 +131,10 @@ internal fun MatchCompleteResultBody(
       matchRecord?.status == MatchStatus.DRAW -> EnergyHue.Gold
       else -> appHue
     }
-  val time = rememberContinuousEnergyTime(active = true, periodSeconds = 11f)
-
   GlassPanel(
     shape = RoundedCornerShape(28.dp),
     hue = resultHue,
-    glow = { if (shownTeamWon || matchRecord?.status == MatchStatus.DRAW) 0.85f else 0.45f },
+    glow = { if (shownTeamWon || matchRecord?.status == MatchStatus.DRAW) 0.65f else 0.42f },
     modifier =
       modifier
         .fillMaxWidth()
@@ -147,15 +146,7 @@ internal fun MatchCompleteResultBody(
         ),
   ) {
     Box(
-      modifier =
-        Modifier.fillMaxWidth()
-          .aurora(
-            hue = { resultHue },
-            shape = AuroraShape.HALO,
-            time = time,
-            gain = { if (shownTeamWon) 0.36f else 0.20f },
-          )
-          .padding(horizontal = 20.dp, vertical = 24.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
       contentAlignment = Alignment.Center,
     ) {
       // Every result gets its hero shape, told apart by shape as well as colour: a sunny cookie
@@ -179,109 +170,186 @@ internal fun MatchCompleteResultBody(
           DriftingShape(color = shown.second, shape = shown.first, size = 280.dp)
         }
       }
-      Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        details?.let { d ->
-          ResultStatusPill(
-            status = matchRecord?.status,
-            matchId = matchId,
-            showTeam1 = showTeam1,
-          )
 
-          // Team Name
-          AnimatedContent(
-            targetState = d.currentTeamName,
-            modifier = Modifier.sharedContent(teamNameKey(matchId, showTeam1)),
-            transitionSpec = { verticalSwap(motion) },
-            label = "teamName",
-          ) { teamName ->
-            Text(
-              text = teamName,
-              style = MaterialTheme.typography.displayMedium,
-              fontWeight = FontWeight.Bold,
-              textAlign = TextAlign.Center,
-            )
-          }
+      // Invisible sizers measure both teams' layouts so the card height never jumps when toggling.
+      team1Details?.let { d1 ->
+        ResultCardContent(
+          matchRecord = matchRecord,
+          details = d1,
+          matchId = matchId,
+          showTeam1 = true,
+          resultHue = resultHue,
+          motion = motion,
+          dataSlide = dataSlide,
+          dataFade = dataFade,
+          interactive = false,
+          modifier = Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics {},
+        )
+      }
+      team2Details?.let { d2 ->
+        ResultCardContent(
+          matchRecord = matchRecord,
+          details = d2,
+          matchId = matchId,
+          showTeam1 = false,
+          resultHue = resultHue,
+          motion = motion,
+          dataSlide = dataSlide,
+          dataFade = dataFade,
+          interactive = false,
+          modifier = Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics {},
+        )
+      }
 
-          Spacer(modifier = Modifier.height(16.dp))
-
-          matchRecord?.let { record ->
-            val isBattingFirst = record.isTeam1BattingFirst
-            val showRequired = (showTeam1 && !isBattingFirst) || (!showTeam1 && isBattingFirst)
-
-            if (showRequired) {
-              Text(
-                text = stringResource(Res.string.required_runs_balls_at_end, d.requiredRunsBalls),
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-              )
-            }
-          }
-
-          Spacer(modifier = Modifier.height(16.dp))
-          EnergyDivider(modifier = Modifier.fillMaxWidth(0.8f), hue = resultHue)
-          Spacer(modifier = Modifier.height(16.dp))
-
-          matchRecord?.let { record ->
-            val isBattingFirst = record.isTeam1BattingFirst
-            val showRequired = (showTeam1 && !isBattingFirst) || (!showTeam1 && isBattingFirst)
-
-            if (showRequired) {
-              Text(
-                text = stringResource(Res.string.rrr_at_start, record.rrrAtSecondInningStart),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-              )
-              Spacer(modifier = Modifier.height(4.dp))
-            }
-            Text(
-              text = stringResource(Res.string.crr, d.currentCRR),
-              style = MaterialTheme.typography.titleMedium,
-              textAlign = TextAlign.Center,
-            )
-          }
-
-          Spacer(modifier = Modifier.height(16.dp))
-          EnergyDivider(modifier = Modifier.fillMaxWidth(0.8f), hue = resultHue)
-          Spacer(modifier = Modifier.height(16.dp))
-
-          // Score
-          AnimatedContent(
-            targetState = d.currentRunsAndWickets,
-            modifier = Modifier.sharedContent(teamScoreKey(matchId, showTeam1)),
-            transitionSpec = { dataSwap(dataSlide, dataFade) },
-            label = "score",
-          ) { score ->
-            Text(
-              text = score,
-              style = MaterialTheme.typography.displayLarge,
-              fontWeight = FontWeight.Bold,
-              textAlign = TextAlign.Center,
-            )
-          }
-
-          Spacer(modifier = Modifier.height(8.dp))
-
-          // Overs
-          Text(
-            text = d.currentFormattedOvers,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.sharedContent(teamOversKey(matchId, showTeam1)),
-          )
-        }
+      details?.let { d ->
+        ResultCardContent(
+          matchRecord = matchRecord,
+          details = d,
+          matchId = matchId,
+          showTeam1 = showTeam1,
+          resultHue = resultHue,
+          motion = motion,
+          dataSlide = dataSlide,
+          dataFade = dataFade,
+          interactive = true,
+        )
       }
     }
   }
 }
 
 @Composable
-private fun ResultStatusPill(status: MatchStatus?, matchId: String, showTeam1: Boolean) {
+private fun ResultCardContent(
+  matchRecord: MatchRecord?,
+  details: BasicMatchUIDetails,
+  matchId: String,
+  showTeam1: Boolean,
+  resultHue: EnergyHue,
+  motion: MotionScheme,
+  dataSlide: FiniteAnimationSpec<IntOffset>,
+  dataFade: FiniteAnimationSpec<Float>,
+  interactive: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    ResultStatusPill(
+      status = matchRecord?.status,
+      matchId = matchId,
+      showTeam1 = showTeam1,
+      shared = interactive,
+    )
+
+    // Team Name
+    if (interactive) {
+      AnimatedContent(
+        targetState = details.currentTeamName,
+        modifier = Modifier.sharedContent(teamNameKey(matchId, showTeam1)),
+        transitionSpec = { verticalSwap(motion) },
+        label = "teamName",
+      ) { teamName ->
+        Text(
+          text = teamName,
+          style = MaterialTheme.typography.displayMedium,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+        )
+      }
+    } else {
+      Text(
+        text = details.currentTeamName,
+        style = MaterialTheme.typography.displayMedium,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+      )
+    }
+
+    val isBattingFirst = matchRecord?.isTeam1BattingFirst ?: true
+    val showRequired =
+      matchRecord != null && ((showTeam1 && !isBattingFirst) || (!showTeam1 && isBattingFirst))
+
+    if (showRequired) {
+      Spacer(modifier = Modifier.height(16.dp))
+      Text(
+        text = stringResource(Res.string.required_runs_balls_at_end, details.requiredRunsBalls),
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Center,
+      )
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
+    EnergyDivider(modifier = Modifier.fillMaxWidth(0.8f), hue = resultHue)
+    Spacer(modifier = Modifier.height(16.dp))
+
+    matchRecord?.let { record ->
+      if (showRequired) {
+        Text(
+          text = stringResource(Res.string.rrr_at_start, record.rrrAtSecondInningStart),
+          style = MaterialTheme.typography.titleMedium,
+          textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+      }
+      Text(
+        text = stringResource(Res.string.crr, details.currentCRR),
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+      )
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
+    EnergyDivider(modifier = Modifier.fillMaxWidth(0.8f), hue = resultHue)
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // Score
+    if (interactive) {
+      AnimatedContent(
+        targetState = details.currentRunsAndWickets,
+        modifier = Modifier.sharedContent(teamScoreKey(matchId, showTeam1)),
+        transitionSpec = { dataSwap(dataSlide, dataFade) },
+        label = "score",
+      ) { score ->
+        Text(
+          text = score,
+          style = MaterialTheme.typography.displayLarge,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+        )
+      }
+    } else {
+      Text(
+        text = details.currentRunsAndWickets,
+        style = MaterialTheme.typography.displayLarge,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+      )
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    // Overs
+    Text(
+      text = details.currentFormattedOvers,
+      style = MaterialTheme.typography.displaySmall,
+      fontWeight = FontWeight.Normal,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+      modifier =
+        if (interactive) Modifier.sharedContent(teamOversKey(matchId, showTeam1)) else Modifier,
+    )
+  }
+}
+
+@Composable
+private fun ResultStatusPill(
+  status: MatchStatus?,
+  matchId: String,
+  showTeam1: Boolean,
+  shared: Boolean = true,
+) {
   status ?: return
   val isWin =
     (showTeam1 && status == MatchStatus.TEAM_1_WON) ||
@@ -310,7 +378,8 @@ private fun ResultStatusPill(status: MatchStatus?, matchId: String, showTeam1: B
     EnergyBadge(
       hue = hue,
       filled = isWin,
-      modifier = Modifier.sharedContent(teamStatusKey(matchId, showTeam1)),
+      modifier =
+        if (shared) Modifier.sharedContent(teamStatusKey(matchId, showTeam1)) else Modifier,
     ) {
       Text(text = stringResource(textRes).uppercase())
     }
@@ -350,6 +419,7 @@ internal fun MatchCompleteTeamToggle(
         Box(
           modifier =
             Modifier.weight(1f)
+              .heightIn(min = 44.dp)
               .clip(CircleShape)
               .then(
                 if (isSelected) Modifier.background(Brush.linearGradient(activeFill))

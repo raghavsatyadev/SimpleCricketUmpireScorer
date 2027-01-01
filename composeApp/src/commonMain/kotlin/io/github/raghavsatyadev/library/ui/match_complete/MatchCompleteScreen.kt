@@ -239,7 +239,8 @@ fun MatchCompleteContent(
 
             MatchCompleteResultBody(
               matchRecord = matchRecord,
-              details = details,
+              team1Details = team1Details,
+              team2Details = team2Details,
               matchId = matchId,
               showTeam1 = showTeam1,
               contentAlpha = contentAlpha.value,
