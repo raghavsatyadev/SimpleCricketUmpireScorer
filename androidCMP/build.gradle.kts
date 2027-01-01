@@ -5,9 +5,13 @@ plugins {
   alias(appkit.plugins.baselineprofile)
   alias(appkit.plugins.compose.multiplatform)
   alias(appkit.plugins.compose.compiler)
-  alias(appkit.plugins.hotswan.compiler)
   alias(appkit.plugins.kotlin.serialization)
   alias(appkit.plugins.ksp)
+}
+
+// Compose HotSwan hot reload is opt-in (-Photswan=true), matching sibling apps.
+if (providers.gradleProperty("hotswan").orNull == "true") {
+  apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 }
 
 kotlin { jvmToolchain(21) }
