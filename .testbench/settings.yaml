@@ -18,15 +18,14 @@
     - { action: tap_text_optional, target: "Switch to dark theme", note: "Normalise to Dark" }
     - { action: wait, value: "1.5" }
     - { action: tap_text, target: "Switch to light theme" }
+    - { action: wait_for_ui_text, value: '"Switch to dark theme"' }
     - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: '"Switch to dark theme"' }
     - { action: relaunch }
     - { action: tap_text_optional, target: "Not now" }
-    - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: '"Switch to dark theme"' }
+    - { action: wait_for_ui_text, value: '"Switch to dark theme"' }
     - { action: tap_text, target: "Switch to dark theme" }
+    - { action: wait_for_ui_text, value: '"Switch to light theme"' }
     - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: '"Switch to light theme"' }
   visual_expectations:
     - "A circular reveal from the toggle turns the whole screen light with readable contrast"
     - "The light theme is still there after restart, then dark returns"
