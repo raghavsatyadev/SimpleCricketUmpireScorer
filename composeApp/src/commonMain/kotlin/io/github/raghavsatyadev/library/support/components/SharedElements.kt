@@ -4,37 +4,32 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
-import io.github.raghavsatyadev.appkit.nav3.rememberSeekableSharedContentState
+import io.github.raghavsatyadev.appkit.nav.LocalNavAnimatedVisibilityScope
+import io.github.raghavsatyadev.appkit.nav.LocalSharedTransitionScope as AppKitSharedTransitionScope
+import io.github.raghavsatyadev.appkit.nav.sharedContainer as appKitSharedContainer
 import io.github.raghavsatyadev.library.support.theme.AppMotion
 
-/** The [SharedTransitionScope] around the nav host, or null outside it (previews). */
-// The nav host provides both scopes; the cards and screens that share bounds sit several layers
-// down, and a parameter would have to pass through every screen in between.
-@Suppress("CompositionLocalAllowlist")
-val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
+/** The [SharedTransitionScope] around the nav host, or null outside it (previews / sheets). */
+val LocalSharedTransitionScope: ProvidableCompositionLocal<SharedTransitionScope?> =
+  AppKitSharedTransitionScope
 
 /** The visibility scope of the nav entry this content is in, or null outside the nav host. */
-@Suppress("CompositionLocalAllowlist")
-val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+val LocalEntryVisibilityScope: ProvidableCompositionLocal<AnimatedVisibilityScope?> =
+  LocalNavAnimatedVisibilityScope
 
 /** The shared key of the create-match screen opened from the dashboard's add button. */
 const val CREATE_MATCH_KEY = "create-match"
@@ -82,91 +77,36 @@ fun Modifier.sharedMatchContainer(matchId: String, fullScreen: Boolean = false):
   sharedContainer(key = "match-$matchId", fullScreen = fullScreen)
 
 /**
- * A container transform: the small side (a card, a FAB) and the screen it opens mark their
- * containers with the same [key], and the screen grows out of the small side.
+ * Pure Compose container transform paired with `NavHost`'s `SeekableTransitionState`.
  *
- * Each side keeps its own final layout, clipped by the moving bounds, so text never reflows
- * mid-flight (remeasuring a screen to every in-between size is what makes a transform judder). The
- * bounds move on [AppMotion.screenTransformSpec], which does not bounce: a screen edge that
- * overshoots reads as a glitch. A [fullScreen] side rounds its corners from [corner] to square as
- * it opens, so nothing snaps at the end.
- *
- * Does nothing outside the nav host or with motion reduced, where the screens just fade.
+ * Delegates directly to AppKit `:ui-nav` with zero `SeekToTarget` or `0.99f` alpha workarounds.
  */
 @Composable
 fun Modifier.sharedContainer(
   key: String,
   fullScreen: Boolean = false,
   corner: Dp = MatchCardCorner,
-): Modifier {
-  val transition = LocalSharedTransitionScope.current ?: return this
-  val visibility = LocalEntryVisibilityScope.current ?: return this
-  if (!animationsEnabled()) return this
-  val spec = AppMotion.screenTransformSpec<Rect>()
-  val cornerSpec = AppMotion.screenTransformSpec<Dp>()
-  // Closing mirrors opening: the screen stays opaque while it shrinks and fades only at the end,
-  // where the small side fades back in. On open the small side fades out fast and the screen fades
-  // in, so the two are never both clearly visible at once. Every fade is a fixed tween, not a
-  // spring, so predictive back can seek it by duration.
-  val enter =
-    if (fullScreen) fadeIn(tween(FULL_SCREEN_ENTER_MILLIS))
-    else fadeIn(tween(LATE_FADE_MILLIS, delayMillis = LATE_FADE_DELAY_MILLIS))
-  val exit =
-    if (fullScreen) fadeOut(tween(LATE_FADE_MILLIS, delayMillis = LATE_FADE_DELAY_MILLIS))
-    else fadeOut(tween(CARD_EXIT_MILLIS))
-  val animatedCorner by
-    visibility.transition.animateDp(transitionSpec = { cornerSpec }, label = "container corner") {
-      if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
-    }
-  val containerShape = RoundedCornerShape(animatedCorner)
-  val backdrop = MaterialTheme.colorScheme.surface
-  return with(transition) {
-    val sharedState = rememberSeekableSharedContentState(key = key)
-    this@sharedContainer.sharedBounds(
-        sharedContentState = sharedState,
-        animatedVisibilityScope = visibility,
-        enter = enter,
-        exit = exit,
-        boundsTransform = BoundsTransform { _, _ -> spec },
-        resizeMode =
-          SharedTransitionScope.ResizeMode.scaleToBounds(
-            ContentScale.FillWidth,
-            Alignment.TopCenter,
-          ),
-        clipInOverlayDuringTransition = OverlayClip(containerShape),
-      )
-      // Each side keeps its own final layout (no reflow) and the moving bounds clip it. Unlike a
-      // scaled container, the pieces inside stay where they are drawn, so they fly true.
-      .skipToLookaheadSize()
-      // A screen shrinking into its card is an opaque, crisply rounded surface the whole way, so
-      // the list behind never shows through it and nothing inside draws past its corners. The clip
-      // only applies while a twin is on screen to shrink into, and is read in the draw phase, so a
-      // screen with no twin (its card scrolled away or gone) leaves square instead of rounding.
-      .then(
-        if (fullScreen) {
-          Modifier.graphicsLayer {
-              val shouldClip = sharedState.isMatchFound && animatedCorner > 0.dp
-              shape = containerShape
-              clip = shouldClip
-            }
-            .background(backdrop)
-        } else {
-          Modifier
-        }
-      )
-  }
-}
+): Modifier =
+  appKitSharedContainer(
+    key = key,
+    animatedVisibilityScope = LocalEntryVisibilityScope.current,
+    fullScreen = fullScreen,
+    cardCorner = corner,
+    backdrop = MaterialTheme.colorScheme.surface,
+    durationMillis = AppMotion.SCREEN_TRANSFORM_MILLIS,
+  )
 
 /**
  * Screen chrome that has no twin on the card a screen shrinks into (the top bar, rate pills,
- * scoring buttons). It fades out fast as the screen starts to close, so the shrinking container
- * reads as a clean surface carrying only the shared pieces back into the card, instead of scaled
- * controls colliding with the card mid-swipe. Opening is unchanged.
+ * scoring buttons). It fades out fast as the screen starts to close into a card, so the shrinking
+ * container reads as a clean surface carrying only the shared pieces back into the card.
  *
- * A fixed tween, not a spring: predictive back seeks the closing transition by duration.
+ * When [LocalSharedTransitionScope] is null (screens opened from the history sheet), the whole
+ * screen slides as one piece without pre-fading its inner chrome.
  */
 @Composable
 fun Modifier.screenChrome(): Modifier {
+  if (LocalSharedTransitionScope.current == null) return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!animationsEnabled()) return this
   return with(visibility) {
@@ -188,20 +128,13 @@ fun isScreenClosing(): Boolean =
 /** How quickly non-shared chrome leaves a closing screen. */
 private const val CHROME_FADE_MILLIS = 70
 
-/** How long the closing screen holds before it fades, and how long the fade takes. */
-private const val LATE_FADE_DELAY_MILLIS = 120
-private const val LATE_FADE_MILLIS = 90
-
-/** How long an opening screen takes to fade in, and its small side to fade out. */
-private const val FULL_SCREEN_ENTER_MILLIS = 150
-private const val CARD_EXIT_MILLIS = 80
-
 /**
  * A piece of content, such as a score, that moves from where it sits on one screen to where it sits
  * on the next, on top of the container transform around it. Both sides use the same [key]; the two
  * versions crossfade (a card's "167-6 (10.0)" becomes the screen's "167-6") and are scaled, never
  * reflowed, while they move. Does nothing outside the nav host or with motion reduced.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun Modifier.sharedContent(key: String): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
@@ -210,7 +143,7 @@ fun Modifier.sharedContent(key: String): Modifier {
   val spec = AppMotion.screenTransformSpec<Rect>()
   return with(transition) {
     this@sharedContent.sharedBounds(
-      sharedContentState = rememberSeekableSharedContentState(key = key),
+      sharedContentState = rememberSharedContentState(key = key),
       animatedVisibilityScope = visibility,
       boundsTransform = BoundsTransform { _, _ -> spec },
       resizeMode =

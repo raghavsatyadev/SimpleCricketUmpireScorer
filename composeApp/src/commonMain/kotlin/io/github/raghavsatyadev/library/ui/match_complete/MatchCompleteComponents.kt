@@ -419,7 +419,7 @@ internal fun MatchCompleteTeamToggle(
         Box(
           modifier =
             Modifier.weight(1f)
-              .heightIn(min = 44.dp)
+              .heightIn(min = 48.dp)
               .clip(CircleShape)
               .then(
                 if (isSelected) Modifier.background(Brush.linearGradient(activeFill))

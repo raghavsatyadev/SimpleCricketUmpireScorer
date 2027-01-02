@@ -70,6 +70,6 @@ object AppMotion {
   private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
   private const val SCRUB_DURATION_MILLIS = 350
-  private const val SCREEN_TRANSFORM_MILLIS = 260
+  internal const val SCREEN_TRANSFORM_MILLIS = 260
   private const val DRIFT_PERIOD_MILLIS = 60_000
 }

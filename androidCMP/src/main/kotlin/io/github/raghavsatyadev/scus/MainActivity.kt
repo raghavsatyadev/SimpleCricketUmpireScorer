@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
     // Baseline profile and benchmark build types must not get a dialog in their way.
     val checkOnStart = BuildConfig.BUILD_TYPE == "release" || BuildConfig.BUILD_TYPE == "debug"
     setContent {
-      AppRoot(selfUpdateEnabled = updates.isEnabled) {
+      AppRoot(appUpdates = updates) {
         MainScreen()
         if (updates.isEnabled) {
           if (checkOnStart) LaunchedEffect(Unit) { updates.check(manual = false) }

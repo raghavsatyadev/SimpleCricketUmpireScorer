@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.EcosystemApps
 import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyDivider
@@ -50,6 +51,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.updater.ui.UpdateSettingsRow
 import io.github.raghavsatyadev.library.support.Constants
 import io.github.raghavsatyadev.library.support.components.DarkPreview
 import io.github.raghavsatyadev.library.support.components.LightPreview
@@ -58,6 +60,7 @@ import io.github.raghavsatyadev.library.support.components.LocalSharedTransition
 import io.github.raghavsatyadev.library.support.models.db.match_record.MatchRecord
 import io.github.raghavsatyadev.library.support.preferences.UmpirePreset
 import io.github.raghavsatyadev.library.support.theme.AppTheme
+import io.github.raghavsatyadev.library.support.theme.LocalAppUpdates
 import io.github.raghavsatyadev.library.support.theme.LocalAppearance
 import io.github.raghavsatyadev.library.support.theme.LocalSelfUpdateEnabled
 import kotlinx.coroutines.launch
@@ -199,7 +202,7 @@ internal fun UmpireSettingsSheetContent(
       )
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         oversChoices.forEach { overs ->
           EnergyChip(
@@ -273,6 +276,14 @@ internal fun UmpireSettingsSheetContent(
       }
     }
 
+    LocalAppUpdates.current
+      ?.takeIf { it.isEnabled }
+      ?.let { updates ->
+        GlassPanel(shape = RoundedCornerShape(20.dp), modifier = inset.fillMaxWidth()) {
+          UpdateSettingsRow(updates = updates)
+        }
+      }
+
     EnergySecondaryButton(
       onClick = onReplayOnboarding,
       modifier = inset.fillMaxWidth(),
@@ -289,7 +300,16 @@ internal fun UmpireSettingsSheetContent(
     )
 
     EnergySecondaryButton(
-      onClick = { runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) } },
+      onClick = {
+        runCatching { uriHandler.openUri(Constants.Links.PRIVACY_POLICY) }
+          .onFailure { error ->
+            DiagnosticsManager.recordNonFatal(
+              "Settings",
+              "Failed to open Privacy Policy URI",
+              error,
+            )
+          }
+      },
       modifier = inset.fillMaxWidth().padding(bottom = 12.dp),
     ) {
       Icon(

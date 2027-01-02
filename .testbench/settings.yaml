@@ -61,10 +61,10 @@
     - { action: assert_ui_text, value: "Local crash" }
     - { action: assert_ui_text, value: '"Privacy Policy"' }
     - { action: assert_ui_not_text, value: "Follow System|System default" }
-    - { action: tap_text, target: "Dark theme" }
+    - { action: tap_text, target: "Appearance" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"Light"' }
-    - { action: tap_text, target: "Dark theme" }
+    - { action: tap_text, target: "Appearance" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"Dark"' }
     - { action: tap_text, target: "Report Bug / Feedback" }

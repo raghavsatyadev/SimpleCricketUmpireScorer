@@ -105,24 +105,45 @@ fun AppToolBar(
 }
 
 @LightPreview
-@DarkPreview
 @Composable
 fun AppToolBarPreview() {
   AppTheme(darkTheme = false) { AppToolBar(title = "SCUS", onNavigateBack = {}) }
 }
 
-@LightPreview
 @DarkPreview
+@Composable
+fun AppToolBarDarkPreview() {
+  AppTheme(darkTheme = true) { AppToolBar(title = "SCUS", onNavigateBack = {}) }
+}
+
+@LightPreview
 @Composable
 fun AppToolBarWithoutBackButtonPreview() {
   AppTheme(darkTheme = false) { AppToolBar(title = "SCUS", onNavigateBack = null) }
 }
 
-@LightPreview
 @DarkPreview
+@Composable
+fun AppToolBarWithoutBackButtonDarkPreview() {
+  AppTheme(darkTheme = true) { AppToolBar(title = "SCUS", onNavigateBack = null) }
+}
+
+@LightPreview
 @Composable
 fun AppToolBarCollapsingPreview() {
   AppTheme(darkTheme = false) {
+    AppToolBar(
+      title = "SCUS",
+      onNavigateBack = {},
+      scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
+    )
+  }
+}
+
+@DarkPreview
+@Composable
+fun AppToolBarCollapsingDarkPreview() {
+  AppTheme(darkTheme = true) {
     AppToolBar(
       title = "SCUS",
       onNavigateBack = {},

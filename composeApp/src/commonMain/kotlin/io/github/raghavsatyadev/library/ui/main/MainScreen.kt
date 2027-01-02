@@ -12,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -37,7 +38,9 @@ fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
   val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
   val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
   val onboardingCompleted = LocalUmpirePreset.current?.preset?.onboardingCompleted ?: true
-  val startRoute: AppRoutes = if (onboardingCompleted) AppRoutes.Dashboard else AppRoutes.Onboarding
+  val startRoute = remember {
+    if (onboardingCompleted) AppRoutes.Dashboard else AppRoutes.Onboarding
+  }
 
   MainScreenContent(
     isLoading = isLoading,

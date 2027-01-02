@@ -36,6 +36,7 @@ import scus.composeapp.generated.resources.confirm_end_match_title
 import scus.composeapp.generated.resources.edit_total_overs
 import scus.composeapp.generated.resources.end_inning
 import scus.composeapp.generated.resources.end_match
+import scus.composeapp.generated.resources.overs_per_inning
 import scus.composeapp.generated.resources.reset_full
 import scus.composeapp.generated.resources.reset_full_match_message
 import scus.composeapp.generated.resources.reset_inning
@@ -204,6 +205,7 @@ internal fun EditOversDialog(
       EnergyTextField(
         value = editedOvers,
         onValueChange = { editedOvers = it },
+        label = stringResource(Res.string.overs_per_inning),
         singleLine = true,
         isError = errorMessage != null,
         supportingText = errorMessage,

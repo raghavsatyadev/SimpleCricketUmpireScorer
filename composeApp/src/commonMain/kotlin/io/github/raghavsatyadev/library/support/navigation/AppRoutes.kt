@@ -1,10 +1,9 @@
 package io.github.raghavsatyadev.library.support.navigation
 
-import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed interface AppRoutes : NavKey {
+sealed interface AppRoutes {
   val openedFromSheet: Boolean
     get() = false
 

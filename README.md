@@ -34,9 +34,9 @@
 
 1. Open **[Releases](../../releases/latest)** on your Android phone (Android 8.0 / API 26 or newer).
 2. Download the APK matching your phone ABI:
-   - `SCUS-1.1.9-arm64-v8a.apk` for almost all modern phones.
-   - `SCUS-1.1.9-armeabi-v7a.apk` for older 32-bit phones.
-   - `SCUS-1.1.9-x86_64.apk` or `SCUS-1.1.9-x86.apk` for emulators.
+   - `SCUS-1.1.15-arm64-v8a.apk` for almost all modern phones.
+   - `SCUS-1.1.15-armeabi-v7a.apk` for older 32-bit phones.
+   - `SCUS-1.1.15-x86_64.apk` or `SCUS-1.1.15-x86.apk` for emulators.
 3. Optional: check the file against `SHA256SUMS.txt` on the same release page.
 4. Open the downloaded APK and install it.
 
@@ -50,8 +50,8 @@ There is no iOS download yet; build `iosApp` from source on macOS with Xcode. Th
 - **Quick Toss instant start:** One tap on the Home card creates a `Team A` vs `Team B` match using your saved default overs and venue.
 - **Quick match setup and rematch copy:** Set date and time, team names, overs per innings (1 to 100, decimals supported), toss winner, batting order, and ground, or copy a past match for a rematch.
 - **One-handed live scoring and landscape layout:** Large bottom buttons add runs, legal balls, and wickets with smaller minus buttons for instant undo, haptic feedback, and automatic over rollovers. Rotating to a compact height below `480 dp` switches to a two-pane landscape layout.
-- **Wide and no-ball rules:** Switch between `Re-ball + 1 run`, `Re-ball only`, and `+1 run, no re-ball` from the live scoring screen or Settings.
-- **Run rates, chase progress, and milestones:** Shows CRR in both innings plus RRR and required runs/balls in the second innings. The innings progress bar stays wavy (static when animations are off) and turns crimson when the chasing side falls behind RRR. Wickets trigger a burst animation and every 50 runs plays a confetti shower.
+- **Wide and no-ball rules:** Choose between `Re-ball + 1 run`, `Re-ball only`, and `+1 run, no re-ball` in Settings; the live scoring button applies your active rule.
+- **Run rates, chase progress, and milestones:** Shows CRR in both innings plus RRR and required runs/balls in the second innings. The innings progress bar glows emerald on pace and shifts to coral when the chasing side falls behind RRR. Wickets trigger a burst animation and every 50 runs plays a confetti shower.
 - **Mid-match controls:** Edit total overs during the first innings, reset the current innings or the full match, and confirm before ending an innings, ending a match, or deleting history.
 - **Scorecard sharing:** Share a plain-text summary of the result, scores, overs, and venue from the finished match screen.
 - **Match history:** Home shows up to two recent finished matches with a `View all (N)` sheet for older results.
@@ -61,7 +61,7 @@ There is no iOS download yet; build `iosApp` from source on macOS with Xcode. Th
 
 ## Privacy and Permissions
 
-- Matches are stored on Android in an encrypted database (on-device SQLite on iOS). There are no ads, accounts, or analytics. See the [privacy policy](https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html).
+- Matches are stored on-device in an encrypted Room database on Android and iOS. There are no ads, accounts, or analytics. See the [privacy policy](https://raghavsatyadev.github.io/other-apps/scus/privacy_policy.html).
 - **Android Auto Backup:** `ScusBackupAgent` exports and imports a JSON snapshot for Android Auto Backup and device transfer.
 - **Internet and install apps (GitHub APK only):** Lets the `Git` and `Dev` builds check for and install updates from GitHub Releases. The `Prod` flavor removes `REQUEST_INSTALL_PACKAGES`.
 - **Crash logs:** Disabled by default. Turning on Local crash and diagnostic logs saves traces on the device for bug reports.

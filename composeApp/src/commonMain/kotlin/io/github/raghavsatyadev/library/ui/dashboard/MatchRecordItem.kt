@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ChainStyle
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
@@ -63,23 +63,31 @@ import scus.composeapp.generated.resources.delete_match_record
 import scus.composeapp.generated.resources.ic_copy
 import scus.composeapp.generated.resources.ic_delete
 
+@Composable
+private fun MatchRecordItemPreviewContent() {
+  val matchRecord = getSampleMatchRecord(1)
+  val properties = MatchRecordProperties.rememberMatchRecordProperties()
+  MatchRecordItem(
+    matchRecord = matchRecord,
+    properties = properties,
+    onCopyClick = {},
+    onDeleteClick = {},
+    onMatchClick = {},
+    modifier =
+      Modifier.padding(vertical = 8.dp, horizontal = 16.dp).fillMaxWidth().wrapContentHeight(),
+  )
+}
+
 @LightPreview
-@DarkPreview
 @Composable
 fun MatchRecordItemPreview() {
-  AppTheme(darkTheme = false) {
-    val matchRecord = getSampleMatchRecord(1)
-    val properties = MatchRecordProperties.rememberMatchRecordProperties()
-    MatchRecordItem(
-      matchRecord = matchRecord,
-      properties = properties,
-      onCopyClick = {},
-      onDeleteClick = {},
-      onMatchClick = {},
-      modifier =
-        Modifier.padding(vertical = 8.dp, horizontal = 16.dp).fillMaxWidth().wrapContentHeight(),
-    )
-  }
+  AppTheme(darkTheme = false) { MatchRecordItemPreviewContent() }
+}
+
+@DarkPreview
+@Composable
+fun MatchRecordItemDarkPreview() {
+  AppTheme(darkTheme = true) { MatchRecordItemPreviewContent() }
 }
 
 @Composable
@@ -121,12 +129,9 @@ fun MatchRecordItem(
         txtTeam2Score,
         txtMatchLocation,
         txtMatchDuration,
-        btnCopy,
-        btnDelete,
+        actionsRow,
         separatorTeam,
       ) = createRefs()
-
-      createHorizontalChain(btnCopy, btnDelete, chainStyle = ChainStyle.Packed)
 
       var team1Status = ""
       var team2Status = ""
@@ -341,47 +346,48 @@ fun MatchRecordItem(
             width = Dimension.preferredWrapContent
           },
       )
-      val copyLabel = stringResource(Res.string.copy_match_record)
-      IconTooltip(
-        text = copyLabel,
-        modifier = Modifier.constrainAs(btnCopy) { top.linkTo(txtMatchDuration.bottom, 10.dp) },
-      ) {
-        EnergyIconButton(
-          onClick = { onCopyClick(matchRecord) },
-          modifier =
-            // A copy opens the create screen, which grows out of this button.
-            Modifier.sharedContainer(
-              copyMatchKey(matchRecord.matchRecordId),
-              corner = COPY_BUTTON_CORNER,
-            ),
-        ) {
-          Icon(
-            painter = painterResource(Res.drawable.ic_copy),
-            contentDescription = copyLabel,
-            modifier = Modifier.size(18.dp),
-          )
-        }
-      }
-      val deleteLabel = stringResource(Res.string.delete_match_record)
-      val dark = isDarkEnergy
-      IconTooltip(
-        text = deleteLabel,
+      Row(
         modifier =
-          Modifier.constrainAs(btnDelete) {
+          Modifier.constrainAs(actionsRow) {
             top.linkTo(txtMatchDuration.bottom, 10.dp)
-            start.linkTo(btnCopy.end, margin = 8.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
           },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        EnergyIconButton(
-          onClick = { onDeleteClick(matchRecord) },
-          hue = EnergyHue.Coral,
-        ) {
-          Icon(
-            painter = painterResource(Res.drawable.ic_delete),
-            contentDescription = deleteLabel,
-            tint = if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink,
-            modifier = Modifier.size(18.dp),
-          )
+        val copyLabel = stringResource(Res.string.copy_match_record)
+        IconTooltip(text = copyLabel) {
+          EnergyIconButton(
+            onClick = { onCopyClick(matchRecord) },
+            modifier =
+              // A copy opens the create screen, which grows out of this button.
+              Modifier.sharedContainer(
+                copyMatchKey(matchRecord.matchRecordId),
+                corner = COPY_BUTTON_CORNER,
+              ),
+          ) {
+            Icon(
+              painter = painterResource(Res.drawable.ic_copy),
+              contentDescription = copyLabel,
+              modifier = Modifier.size(18.dp),
+            )
+          }
+        }
+        val deleteLabel = stringResource(Res.string.delete_match_record)
+        val dark = isDarkEnergy
+        IconTooltip(text = deleteLabel) {
+          EnergyIconButton(
+            onClick = { onDeleteClick(matchRecord) },
+            hue = EnergyHue.Coral,
+          ) {
+            Icon(
+              painter = painterResource(Res.drawable.ic_delete),
+              contentDescription = deleteLabel,
+              tint = if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink,
+              modifier = Modifier.size(18.dp),
+            )
+          }
         }
       }
     }

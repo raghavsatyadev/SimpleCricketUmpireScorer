@@ -1,35 +1,14 @@
 <resources>
     <string name="app_name">SCUS</string>
-    <!--Permission Dialog-->
-    <string name="permission_positive_button">OK</string>
-    <string name="permission_negative_button">Cancel</string>
-    <string name="permission_deny_reason_message">These permissions are required for the application to work
-        successfully
-    </string>
-    <string name="permission_forward_settings_message">You need to allow necessary permissions in Settings manually
-    </string>
-
-    <!--Notification-->
-    <string name="general_notification_channel_name">General</string>
-    <string name="general_notification_channel_description">General Notifications</string>
-    <string name="default_notification_message">You have received a notification</string>
 
     <!-- Warnings -->
-    <string name="warning_connect_internet">Please connect to internet.</string>
-    <string name="warning_update_play_service">Update Play Service and Restart app</string>
-    <string name="warning_unknown_error">Unknown Error</string>
-    <string name="warning_network_error">Please connect to a stable internet connection</string>
-    <string name="warning_auth_failed">Authentication failed</string>
     <string name="warning_match_location">Please enter match location</string>
-    <string name="warning_match_date_time">Please enter match date &amp; time</string>
     <string name="warning_overs">Please enter overs</string>
     <string name="warning_team_1_name">Please enter team 1 name</string>
     <string name="warning_team_2_name">Please enter team 2 name</string>
     <string name="warning_same_team_names">Team 1 and team 2 need different names</string>
     <string name="warning_overs_range">Overs per inning must be from 1 to %1$d</string>
     <string name="warning_overs_invalid">Enter valid overs (e.g. 10 or 5.3)</string>
-    <string name="warning_please_login">Please login first</string>
-    <string name="dialog_already_logged_in_title">Already logged in?</string>
 
     <!-- General -->
     <string name="error">Error</string>
@@ -163,11 +142,7 @@
     <string name="theme_to_light">Switch to light theme</string>
     <string name="theme_to_dark">Switch to dark theme</string>
 
-    <string name="empty_matches_title">No matches yet</string>
-    <string name="empty_matches_message">Tap Add Match to score your first game.</string>
     <string name="warning_overs_below_bowled">Overs cannot be fewer than already bowled</string>
-    <string name="diagnostics_and_feedback">Diagnostics and feedback</string>
-    <string name="diagnostics_close">Close</string>
     <string name="extra_reball_plus_one">Wide / No ball · +1 run</string>
     <string name="extra_reball_only">Wide / No ball · re-bowl, no run</string>
     <string name="extra_run_only">Wide / No ball · +1 run, +1 ball</string>

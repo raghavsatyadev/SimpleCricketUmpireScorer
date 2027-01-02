@@ -247,7 +247,7 @@ fun DashboardContent(
         }
       }
 
-      if (matchRecords.isNotEmpty()) {
+      if (recentInlineMatches.isNotEmpty()) {
         item(key = "recent_header") {
           EnergySectionHeader(
             title = stringResource(Res.string.recent_matches),

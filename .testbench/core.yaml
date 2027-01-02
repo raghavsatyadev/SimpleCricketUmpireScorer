@@ -94,7 +94,7 @@
     - { action: tap_text, target: "Cancel" }
     - { action: press_back }
     - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: '"Live Match"' }
+    - { action: assert_ui_text, value: '"In Progress"' }
     - { action: assert_ui_text, value: '"0.2 / 6.0 ov"' }
     - { action: relaunch }
     - { action: tap_text_optional, target: "Not now" }
@@ -119,7 +119,7 @@
   visual_expectations:
     - "The big score and overs update after every tap and undo"
     - "A wicket shows a short 'Wicket!' celebration that does not block the buttons"
-    - "Home hero shows 'Live Match' with the same score after Back and after restart"
+    - "Home hero shows 'In Progress' with the same score after Back and after restart"
     - "Reset returns the score to 0-0 and 0.0 overs only after confirmation"
   forbidden_visuals: *forbidden
 
@@ -159,9 +159,11 @@
     - { action: assert_ui_text, value: '"4-0"' }
     - { action: assert_ui_text, value: '"0.3 / 6.0"' }
     - { action: tap_text, target: "End Innings" }
+    - { action: wait_for_ui_text, value: '"End innings?"' }
+    - { action: tap_text, target: "End Innings" }
     - { action: wait_for_ui_text, value: '"End Match"' }
     - { action: wait, value: "1.5" }
-    - { action: assert_ui_text, value: '"5 (36)"' }
+    - { action: assert_ui_text, value: '"5 runs from 36 balls"' }
     - { action: assert_ui_text, value: '"End Match"' }
     - { action: tap_text, target: "Add Run", screenshot: false }
     - { action: tap_text, target: "Add Run", screenshot: false }
@@ -171,7 +173,9 @@
     - { action: tap_text, target: "Add Ball" }
     - { action: wait, value: "1.5" }
     - { action: assert_ui_text, value: '"5-0"' }
-    - { action: assert_ui_text, value: '"0 (35)"' }
+    - { action: assert_ui_text, value: '"0 runs from 35 balls"' }
+    - { action: tap_text, target: "End Match" }
+    - { action: wait_for_ui_text, value: '"End match?"' }
     - { action: tap_text, target: "End Match" }
     - { action: wait_for_ui_text, value: '"Match Details"' }
     - { action: wait, value: "1.5" }
@@ -215,7 +219,11 @@
     - { action: wait_for_ui_text, value: '"Team A"' }
     - { action: tap_text, target: "Add Run" }
     - { action: tap_text, target: "End Innings" }
+    - { action: wait_for_ui_text, value: '"End innings?"' }
+    - { action: tap_text, target: "End Innings" }
     - { action: wait_for_ui_text, value: '"End Match"' }
+    - { action: tap_text, target: "End Match" }
+    - { action: wait_for_ui_text, value: '"End match?"' }
     - { action: tap_text, target: "End Match" }
     - { action: wait_for_ui_text, value: '"Match Details"' }
     - { action: tap_text, target: "Back" }
@@ -233,7 +241,7 @@
     - { action: assert_ui_text, value: '"0-0"' }
     - { action: press_back }
     - { action: wait_for_ui_text, value: '"View all (2)"' }
-    - { action: assert_ui_text, value: '"Ready for Toss"' }
+    - { action: assert_ui_text, value: '"Not started"' }
     - { action: tap_text, target: "View all (2)" }
     - { action: wait_for_ui_text, value: '"Match History (2)"' }
     - { action: wait, value: "1.5" }

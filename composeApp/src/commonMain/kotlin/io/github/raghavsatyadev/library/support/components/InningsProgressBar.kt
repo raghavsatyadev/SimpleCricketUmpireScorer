@@ -34,18 +34,26 @@ fun InningsProgressBar(progress: Float, behind: Boolean, modifier: Modifier = Mo
   )
 }
 
+@Composable
+private fun InningsProgressBarPreviewContent() {
+  Column(modifier = Modifier.padding(16.dp)) {
+    InningsProgressBar(progress = 0.4f, behind = false)
+    InningsProgressBar(
+      progress = 0.7f,
+      behind = true,
+      modifier = Modifier.padding(top = 16.dp),
+    )
+  }
+}
+
 @LightPreview
+@Composable
+private fun InningsProgressBarLightPreview() {
+  AppTheme(darkTheme = false) { InningsProgressBarPreviewContent() }
+}
+
 @DarkPreview
 @Composable
-private fun InningsProgressBarPreview() {
-  AppTheme(darkTheme = false) {
-    Column(modifier = Modifier.padding(16.dp)) {
-      InningsProgressBar(progress = 0.4f, behind = false)
-      InningsProgressBar(
-        progress = 0.7f,
-        behind = true,
-        modifier = Modifier.padding(top = 16.dp),
-      )
-    }
-  }
+private fun InningsProgressBarDarkPreview() {
+  AppTheme(darkTheme = true) { InningsProgressBarPreviewContent() }
 }

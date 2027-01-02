@@ -5,8 +5,10 @@ package io.github.raghavsatyadev.library.ui.match_record
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -70,7 +72,7 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
   val crrParts = splitLabelValue(stringResource(Res.string.crr, record.currentCRR), ':')
 
   Row(
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -79,7 +81,7 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
       value = crrParts.second,
       accentHue = EnergyHue.Gold,
       glowing = false,
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).fillMaxHeight(),
     )
 
     if (record.isFirstInningComplete) {
@@ -94,7 +96,7 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
         value = reqParts.second,
         accentHue = if (behind) EnergyHue.Coral else appHue,
         glowing = true,
-        modifier = Modifier.weight(1.2f),
+        modifier = Modifier.weight(1.2f).fillMaxHeight(),
       )
 
       val rrrParts = splitLabelValue(stringResource(Res.string.rrr, record.currentRRR), ':')
@@ -103,7 +105,7 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
         value = rrrParts.second,
         accentHue = if (behind) EnergyHue.Coral else null,
         glowing = false,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).fillMaxHeight(),
       )
     } else {
       RateBentoPill(
@@ -111,7 +113,7 @@ internal fun MatchRates(record: BasicMatchUIDetails, modifier: Modifier = Modifi
         value = record.totalOvers,
         accentHue = null,
         glowing = false,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).fillMaxHeight(),
       )
     }
   }
@@ -166,9 +168,10 @@ private fun RateBentoPill(
     modifier = modifier,
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      modifier =
+        Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 12.dp, vertical = 10.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(2.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
       if (label.isNotEmpty()) {
         Text(

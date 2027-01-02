@@ -1,9 +1,15 @@
 package io.github.raghavsatyadev.library.ui.create_match
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,12 +20,16 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,23 +38,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
-import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyMotionSpecs
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import org.jetbrains.compose.resources.stringResource
 import scus.composeapp.generated.resources.Res
 import scus.composeapp.generated.resources.match_date_time
@@ -227,8 +252,9 @@ internal fun CreateMatchForm(
       singleLine = true,
     )
 
+    val tossLabel = stringResource(Res.string.toss_won_by)
     Text(
-      text = stringResource(Res.string.toss_won_by),
+      text = tossLabel,
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.SemiBold,
       modifier =
@@ -239,7 +265,8 @@ internal fun CreateMatchForm(
         },
     )
 
-    EnergySegmentedRow(
+    LabeledSegmentedRow(
+      groupLabel = tossLabel,
       options = options,
       selectedIndex = if (state.tossWonByTeam1) 0 else 1,
       onSelect = { onTossWonByTeam1Change(it == 0) },
@@ -252,8 +279,9 @@ internal fun CreateMatchForm(
         },
     )
 
+    val batLabel = stringResource(Res.string.which_team_bats_first)
     Text(
-      text = stringResource(Res.string.which_team_bats_first),
+      text = batLabel,
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.SemiBold,
       modifier =
@@ -264,7 +292,8 @@ internal fun CreateMatchForm(
         },
     )
 
-    EnergySegmentedRow(
+    LabeledSegmentedRow(
+      groupLabel = batLabel,
       options = options,
       selectedIndex = if (state.batFirstByTeam1) 0 else 1,
       onSelect = { onBatFirstByTeam1Change(it == 0) },
@@ -330,6 +359,92 @@ internal fun CreateMatchForm(
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
       )
+    }
+  }
+}
+
+/**
+ * Borealis smoked-glass segmented pill matching `EnergySegmentedRow`, adding distinct group
+ * [stateDescription] and per-option [contentDescription] so two team pickers on the same screen
+ * never collide in TalkBack or duplicate-label accessibility audits.
+ */
+@Composable
+private fun LabeledSegmentedRow(
+  groupLabel: String,
+  options: List<String>,
+  selectedIndex: Int,
+  onSelect: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  hue: EnergyHue = LocalAppEnergyHue.current,
+) {
+  if (options.isEmpty()) return
+  val scheme = MaterialTheme.colorScheme
+  val safeIndex = selectedIndex.coerceIn(0, options.lastIndex)
+  val lead =
+    animateFloatAsState(
+      safeIndex.toFloat(),
+      EnergyMotionSpecs.spatial(fast = true),
+      label = "seg-lead",
+    )
+  val follow =
+    animateFloatAsState(safeIndex.toFloat(), EnergyMotionSpecs.spatial(), label = "seg-follow")
+  val fill = remember(hue) { hue.fill() }
+
+  Row(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(CircleShape)
+        .drawBehind { drawRect(scheme.surfaceContainerLow) }
+        .border(1.dp, scheme.outline.copy(alpha = 0.80f), CircleShape)
+        .padding(4.dp)
+        .selectableGroup()
+        .semantics { stateDescription = "$groupLabel ${options[safeIndex]}" }
+        .drawBehind {
+          val step = size.width / options.size.toFloat()
+          val rtl = layoutDirection == LayoutDirection.Rtl
+          fun x(i: Float) = (if (rtl) options.size - 1 - i else i) * step
+          val left = minOf(x(lead.value), x(follow.value))
+          val right = maxOf(x(lead.value), x(follow.value)) + step
+          drawRoundRect(
+            brush = Brush.linearGradient(fill, Offset(left, 0f), Offset(right, size.height)),
+            topLeft = Offset(left, 0f),
+            size = Size((right - left).coerceAtLeast(1f), size.height),
+            cornerRadius = CornerRadius(size.height / 2f),
+          )
+        },
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    options.forEachIndexed { index, text ->
+      val selected = index == safeIndex
+      val fg by
+        animateColorAsState(
+          if (selected) OnEnergy else scheme.onSurfaceVariant,
+          EnergyMotionSpecs.effects(fast = true),
+          label = "seg-fg-$index",
+        )
+      Box(
+        modifier =
+          Modifier.weight(1f)
+            .minimumInteractiveComponentSize()
+            .clip(CircleShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(index) })
+            .semantics(mergeDescendants = true) { contentDescription = "$groupLabel $text" }
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(
+          text = text,
+          style =
+            MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = (-0.1).sp),
+          fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+          color = fg,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.clearAndSetSemantics {},
+        )
+      }
     }
   }
 }
